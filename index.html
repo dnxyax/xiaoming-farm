@@ -2490,7 +2490,7 @@ function applySaveRaw(raw){
     });
     if (!BATTLE_PET_BY_ID[state.arenaPet] || !state.battlePets[state.arenaPet].owned) state.arenaPet = 'bdog';
     /* ---- 海上漂流筏存档兼容 ---- */
-    state.scene = s.scene === 'raft' ? 'raft' : 'farm';
+    state.scene = 'farm'; // 木筏已移除：读档一律回农场场景
     const sr = (s.raft && typeof s.raft === 'object') ? s.raft : {};
     const raft = freshRaftState();
     raft.visited = !!sr.visited;
@@ -10558,6 +10558,7 @@ function renderRaftEvent(){
 
 /* ---------- 管理面板 ---------- */
 function openRaft(tab){
+  return; // 木筏玩法已移除：禁止打开木筏面板
   if (seedDrawerOpen) setSeedDrawer(false);
   if (state.scene !== 'raft') switchScene('raft');
   raftTab = tab || raftTab || 'stock';
