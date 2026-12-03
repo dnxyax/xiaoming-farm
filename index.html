@@ -5388,7 +5388,7 @@ function findTarget(){
   // 小生灵（无惩罚惊喜事件）与休息点
   if (critter){
     const cd = Math.hypot(critter.x - p.x, critter.y - (p.y - 8));
-    if (cd < 58 && cd < bestD){ bestD = cd; best = {type: 'critter'}; }
+    if (cd < 58 && cd < bestD){ bestD = cd; best = {type: 'critter', kind: critter.kind}; }
   }
   for (let i = 0; i < REST_SPOTS.length; i++){
     const rs = REST_SPOTS[i];
@@ -5397,12 +5397,16 @@ function findTarget(){
     if (rd < 62 && rd < bestD){ bestD = rd; best = {type: 'rest', i}; }
   }
   // 可砍的树（冷却中不作为目标）
-  for (let i = 0; i < TREES.length; i++){
-    const tr = TREES[i];
-    if ((state.treeChop[tr.x + ',' + tr.y] || 0) > Date.now()) continue;
-    const tp = {x: (tr.x + 0.5) * TILE, y: (tr.y + 1) * TILE};
-    const td = Math.hypot(tp.x - p.x, tp.y - (p.y - 8));
-    if (td < 48 && td < bestD){ bestD = td; best = {type: 'tree', i}; }
+  // 注意：附近有小生灵（如野蘑菇）时让位——樱花林里树很密，否则采蘑菇永远被"砍木材"抢占
+  const critterNear = critter && Math.hypot(critter.x - p.x, critter.y - (p.y - 8)) < 58;
+  if (!critterNear){
+    for (let i = 0; i < TREES.length; i++){
+      const tr = TREES[i];
+      if ((state.treeChop[tr.x + ',' + tr.y] || 0) > Date.now()) continue;
+      const tp = {x: (tr.x + 0.5) * TILE, y: (tr.y + 1) * TILE};
+      const td = Math.hypot(tp.x - p.x, tp.y - (p.y - 8));
+      if (td < 48 && td < bestD){ bestD = td; best = {type: 'tree', i}; }
+    }
   }
   // 矿洞入口
   const mnp = {x: (MINE_ENTRANCE.x + 0.5) * TILE, y: (MINE_ENTRANCE.y + 1) * TILE + 8};
@@ -5451,10 +5455,11 @@ function getAction(tgt){
   if (tgt.type === 'arena') return {kind: 'arena', label: state.arenaBuilt ? '斗兽场' : '建斗兽场', icon: '#i-arena'};
   if (tgt.type === 'pet') return {kind: 'carrypet', label: '抱起宠物', icon: '#i-heart'};
   if (tgt.type === 'animal') return {kind: 'carryan', label: '抱起', icon: '#i-heart'};
-  if (tgt.type === 'critter' && critter){
-    if (critter.kind === 'cat') return {kind: 'critter', label: countItem('feed') > 0 ? '喂小猫' : '摸摸猫', icon: '#i-heart'};
-    if (critter.kind === 'squirrel') return {kind: 'critter', label: '捡起坚果', icon: '#i-bag'};
-    if (critter.kind === 'bard') return {kind: 'critter', label: '听一首', icon: '#i-sound-on'};
+  if (tgt.type === 'critter'){
+    const k = (critter && critter.kind) || tgt.kind || 'mushroom';
+    if (k === 'cat') return {kind: 'critter', label: countItem('feed') > 0 ? '喂小猫' : '摸摸猫', icon: '#i-heart'};
+    if (k === 'squirrel') return {kind: 'critter', label: '捡起坚果', icon: '#i-bag'};
+    if (k === 'bard') return {kind: 'critter', label: '听一首', icon: '#i-sound-on'};
     return {kind: 'critter', label: '采蘑菇', icon: '#i-sprout'};
   }
   if (tgt.type === 'rest') return {kind: 'rest', label: '休息一会儿', icon: '#i-heart'};
@@ -5464,6 +5469,7 @@ function getAction(tgt){
   if (tgt.type === 'workshop') return {kind: 'workshop', label: '工坊合成', icon: '#i-shop'};
   if (tgt.type === 'water') return {kind: 'fish', label: '钓鱼', icon: '#i-fish'};
   const plot = state.plots[tgt.i];
+  if (!plot) return null; // 防御：任何未知/陈旧目标都不应让循环崩溃
   if (!plot.unlocked){
     return {kind: 'land', label: '开垦', icon: '#i-shovel', cost: landPrice()};
   }
