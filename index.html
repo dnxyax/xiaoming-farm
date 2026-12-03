@@ -290,6 +290,7 @@
     transition:transform .18s ease;pointer-events:none;touch-action:manipulation;
   }
   .wish-btn.show{transform:translateX(-50%) scale(1);pointer-events:auto;animation:wishPulse 1.2s infinite;}
+  #skyBtn{top:calc(166px + var(--safe-t));}
   @keyframes wishPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.3)}}
 
   /* ---------- 纯休闲模式：隐藏所有经营数字与任务提示，只留风景与互动 ---------- */
@@ -1313,6 +1314,7 @@
       </div>
     </div>
     <button class="wish-btn tap" id="wishBtn" aria-label="对着流星许愿">🌠 许愿</button>
+    <button class="wish-btn tap" id="skyBtn" aria-label="收录星座">✨ 收录星座</button>
     <div class="toast-wrap" id="toastWrap"></div>
     <div class="intro-note" id="introNote">摇杆或 WASD 走路，靠近田边按右下角按钮</div>
 
@@ -2497,6 +2499,7 @@ function freshState(){
     workshop: false,
     charms: 0,
     treeChop: {},
+    sky: {found: {}, seen: 0},
     arenaBuilt: false,
     arenaCoins: 0,
     arenaStage: 0,
@@ -2574,6 +2577,8 @@ function applySaveRaw(raw){
     if (!s || typeof s !== 'object') throw new Error('bad save');
     lastLoadedSaveVersion = Math.max(0, Math.floor(+s.sv || 0));
     const base = freshState();
+    // Object.assign 会污染 base，先留一份干净的玩家兜底数据
+    const safePlayer = {x: base.player.x, y: base.player.y, dir: base.player.dir};
     state = Object.assign(base, s);
     state.plots = Array.from({length: PLOT_COUNT}, (_, i) => {
       const p = (s.plots && s.plots[i]) || {};
@@ -2715,7 +2720,10 @@ function applySaveRaw(raw){
     state.decor = Array.isArray(state.decor) ? state.decor.filter(d => d && DECOR_BY_ID[d.id] &&
       typeof d.x === 'number' && typeof d.y === 'number') : [];
     state.coins = Math.max(0, Math.floor(+state.coins || 0));
-    state.player = state.player && isFinite(state.player.x) ? state.player : base.player;
+    state.player = (state.player && typeof state.player === 'object' && isFinite(state.player.x) && isFinite(state.player.y))
+      ? state.player
+      : safePlayer;
+    if (['up', 'down', 'left', 'right'].indexOf(state.player.dir) < 0) state.player.dir = 'down';
     if (!CROP_BY_ID[state.selected]) state.selected = 'carrot';
     state.seedDrawerOpen = !!state.seedDrawerOpen;
     state.buffs = state.buffs || {sellUntil: 0};
@@ -2740,6 +2748,11 @@ function applySaveRaw(raw){
     state.workshop = !!state.workshop;
     state.charms = Math.min(5, Math.max(0, Math.floor(+state.charms || 0)));
     state.treeChop = (state.treeChop && typeof state.treeChop === 'object') ? state.treeChop : {};
+    /* ---- 星座图鉴存档兼容 ---- */
+    state.sky = (state.sky && typeof state.sky === 'object') ? state.sky : {};
+    state.sky.found = (state.sky.found && typeof state.sky.found === 'object') ? state.sky.found : {};
+    Object.keys(state.sky.found).forEach(k => { if (!CONST_BY_ID[k]) delete state.sky.found[k]; });
+    state.sky.seen = Math.max(0, Math.floor(+state.sky.seen || 0));
     state.stats = Object.assign({harvested:0, planted:0, earned:0, adopted:0, productsMade:0, slaughtered:0}, state.stats || {});
     state.achievements = (state.achievements && typeof state.achievements === 'object') ? state.achievements : {};
     Object.keys(state.achievements).forEach(id => {
@@ -5373,6 +5386,7 @@ let carried = null;
 let nextCarryHeart = 0;
 function findTarget(){
   const p = state.player;
+  if (!p || !isFinite(p.x) || !isFinite(p.y)) return null; // 防御：玩家数据异常时不索敌
   let best = null, bestD = Infinity;
   for (let i = 0; i < state.plots.length; i++){
     const c = plotCenter(i);
@@ -5487,6 +5501,8 @@ function getAction(tgt){
     if (k === 'cat') return {kind: 'critter', label: countItem('feed') > 0 ? '喂小猫' : '摸摸猫', icon: '#i-heart'};
     if (k === 'squirrel') return {kind: 'critter', label: '捡起坚果', icon: '#i-bag'};
     if (k === 'bard') return {kind: 'critter', label: '听一首', icon: '#i-sound-on'};
+    if (k === 'snail') return {kind: 'critter', label: '看蜗牛', icon: '#i-heart'};
+    if (k === 'shelter') return {kind: 'critter', label: countItem('feed') > 0 ? '喂它吃的' : '陪它避雨', icon: '#i-heart'};
     return {kind: 'critter', label: '采蘑菇', icon: '#i-sprout'};
   }
   if (tgt.type === 'rest') return {kind: 'rest', label: '休息一会儿', icon: '#i-heart'};
@@ -9852,6 +9868,7 @@ function renderGuide(){
       <b>小惊喜：</b>散步时偶尔会遇到迷路的小猫、掉坚果的松鼠、弹小曲的流浪艺人和树荫下的野蘑菇——全部只有惊喜没有失败，碰到就是赚到。<br>
       <b>休息一会儿：</b>樱花林里有吊床、田边有稻草堆、池塘边有长椅，走近按动作键就能休息。小睡一觉作物会悄悄加速生长 90 秒；纯发呆看云什么都不用干。醒来大概率捡到好看的叶子、野果或羽毛，纯粹的小纪念。<br>
       <b>挖矿与秘境：</b>砍树得木材（每棵 3 分钟恢复）；东南山坡有矿洞入口，进去点岩壁敲石头、铁矿和稀有星晶，镐力用完就出洞歇 3 分钟，攒素材还能升级镐子、在田边盖一间小工坊（合成肥料、饲料、装扮和永久 +2% 收益的星尘护符）。樱花林深处藏着秘境鸟居，进去做三个小选择，条条路都有奖励，10 分钟能再探一次。<br>
+      <b>看星星与雨天：</b>晴天的夜晚满天繁星，偶尔会浮现一个星座，点「收录星座」收进手账图鉴（共 ${CONSTELLATIONS.length} 个，首次收录有金币和小礼物）。下雨天蜗牛会爬出来散步，小屋屋檐下还会有小动物来避雨——喂它点饲料，它会留下小礼物。<br>
       <b>小提示：</b>越长久的作物越值钱；偶尔会有春雨、集市热潮、流星之类的小事件。<br>
       <b>存档：</b>自动保存。关掉网页再回来，作物会按真实时间继续长大。<br>
       <b>成就：</b>种植、收获、钓鱼、养殖、金币、小屋升级等方向都有成就，达成的瞬间会弹出提示，进度会一直保留。
@@ -9878,7 +9895,8 @@ function renderGuide(){
       镐子 <b>Lv.${(state.mine && state.mine.pickLv) || 1}</b> ·
       挖掘 <b>${(state.mine && state.mine.totalDigs) || 0}</b> 次 ·
       秘境 <b>${(state.realm && state.realm.visits) || 0}</b> 次 ·
-      护符 <b>${state.charms || 0}/5</b>
+      护符 <b>${state.charms || 0}/5</b><br>
+      ✨ 星座 <b>${Object.keys((state.sky && state.sky.found) || {}).length}/${CONSTELLATIONS.length}</b>：${CONSTELLATIONS.map(c => ((state.sky && state.sky.found && state.sky.found[c.id]) ? c.name : '？？？')).join(' · ')}
     </div>
     <div style="margin-top:8px;font-size:11px;color:#8a6a4a;line-height:1.5">
       <b>存档：</b>版本 v${state.sv || SAVE_VERSION} · 上次保存 ${formatSaveTime(state.savedAt)} ·
@@ -9997,7 +10015,9 @@ function refreshHUD(force){
       cat: '迷路的小猫<br><span style="opacity:.75;font-weight:600">按动作键喂它或摸摸它</span>',
       squirrel: '慌张的松鼠<br><span style="opacity:.75;font-weight:600">帮它捡起坚果，会有回礼</span>',
       bard: '流浪艺人<br><span style="opacity:.75;font-weight:600">听一首小曲，心情会变好</span>',
-      mushroom: '野蘑菇簇<br><span style="opacity:.75;font-weight:600">按动作键采蘑菇</span>'
+      mushroom: '野蘑菇簇<br><span style="opacity:.75;font-weight:600">按动作键采蘑菇</span>',
+      snail: '雨天的蜗牛<br><span style="opacity:.75;font-weight:600">蹲下来陪它慢一会儿</span>',
+      shelter: '屋檐下避雨的小动物<br><span style="opacity:.75;font-weight:600">喂它吃的，会留下小礼物</span>'
     };
     html = (critter && tips[critter.kind]) || '';
   }else if (tgt.type === 'rest'){
@@ -10595,7 +10615,9 @@ const CRITTER_MSGS = {
   cat: '一只迷路的小猫蹭到了你腿边，喵喵叫着',
   squirrel: '一只松鼠慌慌张张跑过，掉了一颗坚果！',
   bard: '一位流浪艺人路过农场，向你点头微笑',
-  mushroom: '树荫下悄悄冒出了一簇野蘑菇'
+  mushroom: '树荫下悄悄冒出了一簇野蘑菇',
+  snail: '雨天里，一只小蜗牛慢悠悠地爬了出来',
+  shelter: '一只淋了雨的小动物，正躲在你家屋檐下避雨'
 };
 function updateCritter(now){
   if (critter){
@@ -10609,14 +10631,25 @@ function updateCritter(now){
   nextCritterAt = now + rand(80, 160) * 1000;
   if (document.hidden || modalOpen() || fishing.active || photoMode.active || carried) return;
   const p = state.player;
-  const kind = pick(['cat', 'squirrel', 'bard', 'mushroom']);
-  const ang = rand(0, Math.PI * 2);
-  const dist = rand(70, 130);
-  let x = clamp(p.x + Math.cos(ang) * dist, TILE, (WORLD_W - 1) * TILE);
-  let y = clamp(p.y + Math.sin(ang) * dist, TILE, (WORLD_H - 1) * TILE);
-  const t = tileAt(x, y);
-  if (isBlockedTile(t.x, t.y) || isPlotTile(t.x, t.y)){ x = p.x + 46; y = p.y + 24; }
-  critter = {kind, x, y, until: now + 50000, born: now};
+  const raining = now < rainUntil;
+  const kind = raining
+    ? pick(['snail', 'snail', 'shelter', 'mushroom', 'cat'])
+    : pick(['cat', 'squirrel', 'bard', 'mushroom']);
+  let x, y;
+  if (kind === 'shelter'){
+    // 避雨的小动物固定出现在小屋屋檐下
+    x = (HOUSE.x + HOUSE.w) * TILE + 14;
+    y = (HOUSE.y + HOUSE.h) * TILE + 10;
+  }else{
+    const ang = rand(0, Math.PI * 2);
+    const dist = rand(70, 130);
+    x = clamp(p.x + Math.cos(ang) * dist, TILE, (WORLD_W - 1) * TILE);
+    y = clamp(p.y + Math.sin(ang) * dist, TILE, (WORLD_H - 1) * TILE);
+    const t = tileAt(x, y);
+    if (isBlockedTile(t.x, t.y) || isPlotTile(t.x, t.y)){ x = p.x + 46; y = p.y + 24; }
+  }
+  const lifeMs = kind === 'shelter' ? 150000 : (kind === 'snail' ? 90000 : 50000);
+  critter = {kind, x, y, until: now + lifeMs, born: now};
   toast(CRITTER_MSGS[kind], 'gold');
   sfx('event');
 }
@@ -10663,6 +10696,33 @@ function interactCritter(){
     spawnParticles(x, y - 20, 'sparkle', 12);
     sfx('levelup');
     toast(casual ? '艺人弹了一首欢快的小曲，你跟着哼了很久，心情特别好' : '艺人弹了一首欢快的小曲，心情大好：4 分钟内收获金币 +10%', 'gold');
+  }else if (kind === 'snail'){
+    if (!state.trinkets) state.trinkets = {leaf: 0, berry: 0, feather: 0};
+    const gift = pick(['leaf', 'berry']);
+    state.trinkets[gift] = (state.trinkets[gift] || 0) + 1;
+    spawnParticles(x, y - 8, 'sparkle', 8);
+    spawnFloat(x, y - 24, '慢悠悠~', '#d8f5a8');
+    toast('你蹲下看了会儿蜗牛，它送你' + (gift === 'leaf' ? '一片亮晶晶的叶子' : '一颗小野果') + '（收藏品 +1）', 'gold');
+  }else if (kind === 'shelter'){
+    if (countItem('feed') > 0){
+      state.items.feed = countItem('feed') - 1;
+      refreshItemBar();
+      const coins = Math.round(rand(40, 90));
+      state.coins += coins;
+      updateCoins(true);
+      if (!state.trinkets) state.trinkets = {leaf: 0, berry: 0, feather: 0};
+      const gift = pick(['feather', 'berry', 'leaf']);
+      state.trinkets[gift] = (state.trinkets[gift] || 0) + 1;
+      spawnParticles(x, y - 14, 'heart', 10);
+      const giftName = gift === 'feather' ? '一根柔软的羽毛' : (gift === 'berry' ? '一颗野果' : '一片好看的叶子');
+      toast(casual ? '小动物吃饱了，蹭蹭你的手心，留下' + giftName + '作谢礼' : '小动物吃饱了，留下' + giftName + '和 ' + coins + ' 金币作谢礼', 'gold');
+    }else{
+      const coins = Math.round(rand(15, 35));
+      state.coins += coins;
+      updateCoins(true);
+      spawnParticles(x, y - 14, 'heart', 8);
+      toast(casual ? '你安静地陪小动物避了会儿雨，它走时回头望了你一眼' : '你安静地陪小动物避了会儿雨，它谢了你 ' + coins + ' 金币', 'gold');
+    }
   }else{
     const coins = Math.round(rand(30, 90));
     state.coins += coins;
@@ -10712,6 +10772,28 @@ function drawCritter(c, t){
       px(x + 12, y - 34, 2, 4, '#5a3a72');
       px(x + 11, y - 31, 3, 2, '#5a3a72');
     }
+  }else if (c.kind === 'snail'){
+    px(x - 7, y - 4, 14, 4, '#e8d8b0');
+    px(x - 10, y - 6, 4, 4, '#eee0bc');
+    px(x - 10, y - 9, 1, 3, '#c8b890');
+    px(x - 8, y - 9, 1, 3, '#c8b890');
+    px(x - 10, y - 10, 1, 1, '#3b2414');
+    px(x - 8, y - 10, 1, 1, '#3b2414');
+    px(x - 4, y - 12, 11, 9, '#c98752');
+    px(x - 2, y - 10, 7, 5, '#a9683b');
+    px(x - 1, y - 9, 3, 2, '#e0b184');
+    px(x - 9, y - 5, 1, 1, '#3b2414');
+  }else if (c.kind === 'shelter'){
+    px(x - 6, y - 10, 12, 9, '#c8bfae');
+    px(x + 4, y - 7, 4, 4, '#e8e0d0');
+    px(x - 8, y - 16, 8, 7, '#d6cdbd');
+    px(x - 8, y - 22, 2, 6, '#d6cdbd');
+    px(x - 5, y - 22, 2, 6, '#d6cdbd');
+    px(x - 8, y - 21, 2, 4, '#f2c9d4');
+    px(x - 5, y - 21, 2, 4, '#f2c9d4');
+    px(x - 7, y - 14, 2, 2, '#3b2414');
+    px(x - 4, y - 14, 2, 2, '#3b2414');
+    px(x - 6, y - 12, 2, 1, '#f2a0b0');
   }else{
     px(x - 2, y - 8, 4, 7, '#f0e6d2');
     px(x - 6, y - 13, 12, 6, '#c0563c');
@@ -10951,6 +11033,7 @@ function renderMineGrid(){
   const c = document.getElementById('mineCanvas');
   if (!c || !mineRun) return;
   const g = c.getContext('2d');
+  if (!g) return;
   g.clearRect(0, 0, c.width, c.height);
   g.fillStyle = '#2c2420';
   g.fillRect(0, 0, c.width, c.height);
@@ -11203,6 +11286,120 @@ function drawWorkshop(t){
   px(bx - 19, by - 9, 4, 3, '#5a5a66');
 }
 
+/* ================= 夜晚星空与星座图鉴 ================= */
+const CONSTELLATIONS = [
+  {id:'hoe',   name:'锄头座', desc:'像一把悬在夜空的小锄头，守护丰收', pts:[[0.10,0.30],[0.18,0.24],[0.26,0.30],[0.22,0.42],[0.16,0.50],[0.09,0.44]]},
+  {id:'fish',  name:'飞鱼座', desc:'一条跃出星海的鱼，尾巴还甩着光', pts:[[0.40,0.20],[0.48,0.26],[0.56,0.22],[0.64,0.30],[0.58,0.38],[0.48,0.36],[0.41,0.29]]},
+  {id:'cat',   name:'小猫座', desc:'蜷着睡觉的猫，尾巴尖还在轻轻晃', pts:[[0.72,0.24],[0.78,0.19],[0.84,0.23],[0.82,0.33],[0.74,0.37],[0.68,0.31]]},
+  {id:'wheat', name:'麦穗座', desc:'一株金灿灿的麦穗，风一吹就亮', pts:[[0.30,0.62],[0.34,0.54],[0.30,0.48],[0.35,0.42],[0.31,0.36],[0.36,0.30]]},
+  {id:'meteor',name:'流星座', desc:'传说在这里数过流星的人，愿望都会实现', pts:[[0.55,0.58],[0.62,0.53],[0.70,0.55],[0.78,0.49],[0.85,0.53],[0.80,0.61]]},
+  {id:'crown', name:'花冠座', desc:'樱花编成的王冠，送给最温柔的人', pts:[[0.45,0.70],[0.50,0.64],[0.57,0.68],[0.62,0.62],[0.68,0.68],[0.60,0.74],[0.50,0.74]]}
+];
+const CONST_BY_ID = {};
+CONSTELLATIONS.forEach(c => { CONST_BY_ID[c.id] = c; });
+let constellation = null;
+let nextConstAt = Date.now() + rand(60, 150) * 1000;
+function updateConstellation(now){
+  const night = lightLevel < 0.38;
+  const raining = now < rainUntil;
+  if (!constellation){
+    if (night && !raining && !document.hidden && now > nextConstAt){
+      if (!state.sky) state.sky = {found: {}, seen: 0};
+      const undis = CONSTELLATIONS.filter(c => !state.sky.found[c.id]);
+      const c = undis.length ? pick(undis) : pick(CONSTELLATIONS);
+      constellation = {c, until: now + 50000};
+      nextConstAt = now + rand(150, 300) * 1000;
+      const sb = document.getElementById('skyBtn');
+      if (sb) sb.classList.add('show');
+      toast('抬头看！夜空中浮现出「' + c.name + '」，点「收录星座」收进图鉴', 'gold');
+      sfx('event');
+    }else if (now > nextConstAt){
+      nextConstAt = now + rand(40, 90) * 1000; // 白天/雨天到点了就顺延
+    }
+    return;
+  }
+  if (now > constellation.until || lightLevel >= 0.45 || raining){
+    constellation = null;
+    const sb = document.getElementById('skyBtn');
+    if (sb) sb.classList.remove('show');
+  }
+}
+function recordConstellation(){
+  if (!constellation) return;
+  const c = constellation.c;
+  constellation = null;
+  const sb = document.getElementById('skyBtn');
+  if (sb) sb.classList.remove('show');
+  if (!state.sky) state.sky = {found: {}, seen: 0};
+  state.sky.seen = (state.sky.seen || 0) + 1;
+  const first = !state.sky.found[c.id];
+  state.sky.found[c.id] = true;
+  const coins = first ? Math.round(rand(120, 220)) : Math.round(rand(30, 60));
+  state.coins += coins;
+  updateCoins(true);
+  sfx('levelup');
+  PF.vibrate('light');
+  spawnParticles(state.player.x, state.player.y - 30, 'sparkle', 14);
+  const casual = !!state.casual;
+  if (first){
+    if (!state.trinkets) state.trinkets = {leaf: 0, berry: 0, feather: 0};
+    const gift = pick(['leaf', 'berry', 'feather']);
+    state.trinkets[gift] = (state.trinkets[gift] || 0) + 1;
+    const giftName = gift === 'leaf' ? '一片好看的叶子' : (gift === 'berry' ? '一颗野果' : '一根柔软的羽毛');
+    toast(casual
+      ? '收录了新星座「' + c.name + '」！' + c.desc + '，' + giftName + '飘进了口袋'
+      : '收录了新星座「' + c.name + '」！' + c.desc + '（+' + coins + ' 金币，还捡到' + giftName + '）', 'gold');
+  }else{
+    toast(casual ? '又看了一次「' + c.name + '」，夜空真好看' : '又看了一次「' + c.name + '」，+' + coins + ' 金币', 'gold');
+  }
+  saveGame(true);
+}
+function drawNightSky(w, h, t){
+  // 满天繁星
+  const bright = clamp((0.42 - lightLevel) / 0.4, 0, 1);
+  for (let i = 0; i < 46; i++){
+    const sx = hash2(i, 7) * w;
+    const sy = hash2(i, 31) * h * 0.72;
+    const tw = 0.3 + 0.6 * Math.abs(Math.sin(t * 0.0011 + i * 1.7));
+    ctx.globalAlpha = tw * bright;
+    ctx.fillStyle = i % 5 === 0 ? '#ffe9a6' : '#ffffff';
+    const s = i % 7 === 0 ? 2.6 : 1.8;
+    ctx.fillRect(sx, sy, s, s);
+  }
+  ctx.globalAlpha = 1;
+  if (!constellation) return;
+  // 星座：连线 + 亮星 + 名字
+  const c = constellation.c;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,240,190,0.45)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  c.pts.forEach((p, i) => {
+    const X = p[0] * w, Y = p[1] * h * 0.8;
+    if (i === 0) ctx.moveTo(X, Y); else ctx.lineTo(X, Y);
+  });
+  ctx.stroke();
+  let mx = 0, my = 0;
+  c.pts.forEach((p, i) => {
+    const X = p[0] * w, Y = p[1] * h * 0.8;
+    mx += X; my += Y;
+    const tw = 0.7 + 0.3 * Math.sin(t * 0.004 + i * 2.1);
+    ctx.globalAlpha = tw;
+    ctx.fillStyle = '#fff6d8';
+    ctx.fillRect(X - 2, Y - 2, 4, 4);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(X - 0.9, Y - 0.9, 1.8, 1.8);
+  });
+  ctx.globalAlpha = 0.9;
+  ctx.font = '700 12px sans-serif';
+  ctx.fillStyle = '#ffe9a6';
+  ctx.textAlign = 'center';
+  ctx.fillText(c.name, mx / c.pts.length, my / c.pts.length - 12);
+  ctx.restore();
+  ctx.globalAlpha = 1;
+  ctx.textAlign = 'left';
+}
+
 /* ================= 渲染 ================= */
 function clampCamera(){
   const maxX = WORLD_W * TILE - VW;
@@ -11395,6 +11592,7 @@ function render(){
     ctx.fillStyle = `rgba(22,34,82,${nightAlpha.toFixed(3)})`;
     ctx.fillRect(0, 0, cv.width, cv.height);
   }
+  if (lightLevel < 0.42 && t >= rainUntil && seasonNow.id !== 'winter') drawNightSky(cv.width / dpr, cv.height / dpr, t);
   if (t < rainUntil) drawRain();
   if (seasonNow.id === 'winter') drawSnow(t);
   if (meteorShower) drawMeteors();
@@ -13490,6 +13688,7 @@ function update(dt){
   // 探索发现与夜晚流星雨
   checkExploreDiscovery();
   updateMeteorShower(nowMs);
+  updateConstellation(nowMs);
 
   // 路过的无惩罚小事件
   updateCritter(nowMs);
@@ -13781,6 +13980,7 @@ function bindInput(){
   $('#placeCancel').addEventListener('click', () => cancelPlaceMode(true));
   $('#btnQuickFarm').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); quickHarvestPlant(); });
   $('#wishBtn').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); makeWish(); });
+  $('#skyBtn').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); recordConstellation(); });
 
   // 海上漂流筏 UI
   document.querySelectorAll('#sceneSwitch button').forEach(btn => {
