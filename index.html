@@ -177,6 +177,7 @@
   #app.seed-open .joystick,
   #app.seed-open .action-wrap,
   #app.seed-open .place-bar,
+  #app.seed-open .auto-toggle,
   #app.seed-open .intro-note{display:none !important;}
   .seedbar{
     display:flex;gap:6px;padding:6px;overflow-x:auto;overflow-y:hidden;
@@ -381,8 +382,9 @@
   .item-btn.empty .it-cnt{background:#9b825f;color:#fff3d2;}
   .item-btn[hidden]{display:none;}
   /* 自动种田机开关（右上角，远离动作键与摇杆） */
+  /* 自动种田机开关（左下角、摇杆上方——右上角会与季节芯片重叠遮挡） */
   .auto-toggle{
-    position:absolute;top:calc(58px + var(--safe-t));right:calc(12px + var(--safe-r));
+    position:absolute;left:calc(16px + var(--safe-l));bottom:calc(146px + var(--safe-b));
     display:flex;align-items:center;gap:7px;padding:5px 11px 5px 6px;
     border:3px solid var(--ink);border-radius:999px;background:#eaf6db;
     box-shadow:0 3px 0 #8fbf68,0 4px 0 var(--ink);z-index:7;
@@ -745,6 +747,7 @@
     .joystick{width:96px;height:96px;}
     .joystick .knob{width:44px;height:44px;margin:-22px 0 0 -22px;}
     .joystick .base-ring{inset:20px;}
+    .auto-toggle{bottom:calc(118px + var(--safe-b));}
     .action-btn{width:76px;height:76px;font-size:12.5px;}
     .action-btn svg{width:25px;height:25px;}
     .seed-dock{bottom:calc(6px + var(--safe-b));}
@@ -796,7 +799,7 @@
     .item-btn{width:46px;height:46px;}
     .item-btn canvas{width:20px;height:20px;}
     .item-btn .it-name{font-size:8.5px;}
-    .auto-toggle{top:calc(56px + var(--safe-t));gap:6px;padding:4px 9px 4px 5px;}
+    .auto-toggle{bottom:calc(118px + var(--safe-b));gap:6px;padding:4px 9px 4px 5px;}
     .auto-toggle canvas{width:20px;height:20px;}
   }
   @media (max-height:560px) and (max-width:620px){
