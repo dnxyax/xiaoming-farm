@@ -8,7 +8,7 @@
    ============================================================ */
 'use strict';
 
-const CACHE = 'farm-cache-v1';
+const CACHE = 'farm-cache-v2';
 const PRECACHE_URLS = [
   './',
   './index.html',
