@@ -292,6 +292,17 @@
   .wish-btn.show{transform:translateX(-50%) scale(1);pointer-events:auto;animation:wishPulse 1.2s infinite;}
   @keyframes wishPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.3)}}
 
+  /* ---------- 纯休闲模式：隐藏所有经营数字与任务提示，只留风景与互动 ---------- */
+  #app.casual-mode .coin,
+  #app.casual-mode .buff-chip,
+  #app.casual-mode .pest-chip,
+  #app.casual-mode .farm-chip,
+  #app.casual-mode .action-info,
+  #app.casual-mode .auto-toggle,
+  #app.casual-mode .quick-btn,
+  #app.casual-mode .item-bar{display:none !important;}
+  .icon-btn.on-casual{background:#d2f0b6;box-shadow:0 4px 0 #6fae4a,0 5px 0 var(--ink),inset 0 0 0 2px #eaffd6;}
+
   /* ---------- 道具栏 ---------- */
   .action-row{display:flex;align-items:flex-end;justify-content:center;gap:9px;}
   .item-bar{display:flex;flex-direction:column;gap:7px;}
@@ -706,6 +717,17 @@
     .icon-btn svg{width:23px;height:23px;}
     .top-actions{gap:5px;}
     .coin{min-width:92px;padding:7px 10px 8px 8px;font-size:18px;}
+  }
+  /* 顶栏 6 个按钮在窄屏上的收缩方案 */
+  @media (max-width:400px){
+    .top-actions{gap:4px;}
+    .icon-btn{width:39px;height:39px;}
+    .icon-btn svg{width:21px;height:21px;}
+    .coin{min-width:0;padding:7px 9px 8px 7px;font-size:17px;}
+  }
+  @media (max-width:345px){
+    .icon-btn{width:35px;height:35px;}
+    .icon-btn svg{width:19px;height:19px;}
   }
   @media (max-height:560px) and (max-width:520px){
     .item-bar{gap:5px;}
@@ -1165,6 +1187,10 @@
     <path d="M12 4l7 4-7 4z" fill="#fff6df" stroke="#3b2414" stroke-width="2" stroke-linejoin="round"/>
     <path d="M2 21c2-1.4 3.4-1.4 5 0s3 1.4 5 0 3.4-1.4 5 0 3 1.4 5 0" fill="none" stroke="#5bb7e8" stroke-width="1.6"/>
   </symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24">
+    <path d="M20 4c0 9-5.5 14-11 14-2.5 0-4-1-4-1 0-6 4-13 15-13z" fill="#6fbf4f" stroke="#3b2414" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M5 20c3-6 7-9 12-11" fill="none" stroke="#3b2414" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
 </svg>
 
 <div id="app">
@@ -1185,6 +1211,9 @@
         </button>
         <button id="btnGuide" class="icon-btn tap" aria-label="图鉴与玩法" title="图鉴与玩法">
           <svg><use href="#i-book"/></svg>
+        </button>
+        <button id="btnCasual" class="icon-btn tap" aria-label="纯休闲模式开关" title="纯休闲模式">
+          <svg><use href="#i-leaf"/></svg>
         </button>
         <button id="btnShare" class="icon-btn tap" aria-label="分享" title="分享">
           <svg><use href="#i-share"/></svg>
@@ -2311,6 +2340,7 @@ function freshState(){
     buffs: {sellUntil: 0},
     market: {hold: false, pressure: {}, stock: {}, fest: null, lastDecay: Date.now()},
     explore: {},
+    casual: false,
     arenaBuilt: false,
     arenaCoins: 0,
     arenaStage: 0,
@@ -2450,6 +2480,7 @@ function applySaveRaw(raw){
     }
     state.market.lastDecay = mNow;
     state.explore = (state.explore && typeof state.explore === 'object') ? state.explore : {};
+    state.casual = !!state.casual;
     const baseItems = {fertilizer: 0, pesticide: 0, feed: 0};
     state.items = Object.assign(baseItems, (state.items && typeof state.items === 'object') ? state.items : {});
     Object.keys(state.items).forEach(id => {
@@ -5020,6 +5051,7 @@ function spawnParticles(wx, wy, kind, n){
   }
 }
 function spawnFloat(wx, wy, text, color){
+  if (state.casual && /^\+/.test(String(text))) return; // 纯休闲模式不显示收益数字
   floaters.push({x: wx, y: wy, text, color: color || '#fff6b8', life: 1.15, max: 1.15});
 }
 function updateParticles(dt){
@@ -6466,7 +6498,7 @@ function checkAchievements(quiet){
   });
   if (unlocked.length){
     saveGame(true);
-    if (!quiet){
+    if (!quiet && !state.casual){
       unlocked.forEach((a, i) => {
         setTimeout(() => {
           toast(`达成成就「${a.name}」`, 'gold');
@@ -6747,8 +6779,10 @@ function harvestPlot(i, silent){
     setPlayerExpr('joy', 1500);
     sfx('harvest');
     PF.vibrate('light');
-    if (double) setTimeout(() => toast(`大丰收！${def.name}卖出了双倍价钱 +${gain}`, 'gold'), 120);
-    if (springBonus) setTimeout(() => toast(`春雨丰收！${def.name}多卖了 50% +${gain}`, 'gold'), 220);
+    if (double && !state.casual) setTimeout(() => toast(`大丰收！${def.name}卖出了双倍价钱 +${gain}`, 'gold'), 120);
+    if (double && state.casual) setTimeout(() => toast(`大丰收！${def.name}长得格外饱满`, 'gold'), 120);
+    if (springBonus && !state.casual) setTimeout(() => toast(`春雨丰收！${def.name}多卖了 50% +${gain}`, 'gold'), 220);
+    if (springBonus && state.casual) setTimeout(() => toast(`春雨润过的${def.name}，收成格外好`, 'gold'), 220);
     updateCoins(true);
     saveGame(true);
   }
@@ -7207,7 +7241,8 @@ function startRandomFestival(){
   const dur = rand(100, 150) * 1000;
   state.market.fest = {id, mult, name: FEST_NAMES[id] || '丰收节', until: Date.now() + dur};
   sfx('event');
-  toast(`${FEST_NAMES[id] || '丰收节'}开幕！${def.name} 收购价 ×${mult.toFixed(1)}，限时 ${Math.round(dur / 1000)} 秒，囤了货的快去行情页出手`, 'gold');
+  if (state.casual) toast(`村里办起了${FEST_NAMES[id] || '丰收节'}，到处张灯结彩，热闹极了`, 'gold');
+  else toast(`${FEST_NAMES[id] || '丰收节'}开幕！${def.name} 收购价 ×${mult.toFixed(1)}，限时 ${Math.round(dur / 1000)} 秒，囤了货的快去行情页出手`, 'gold');
 }
 /* 真实日期节日（当天全天生效） */
 function realDateFest(ts){
@@ -7234,7 +7269,8 @@ function checkRealDateFest(now){
   const dayEnd = new Date(now); dayEnd.setHours(23, 59, 59, 999);
   m.fest = {id: rf.id, mult: rf.mult, name: rf.name, until: dayEnd.getTime()};
   sfx('levelup');
-  toast(`${rf.name}到啦！${CROP_BY_ID[rf.id].name} 今日收购价 ×${rf.mult}，囤货的快去行情页出售`, 'gold');
+  if (state.casual) toast(`${rf.name}到啦！农场里喜气洋洋`, 'gold');
+  else toast(`${rf.name}到啦！${CROP_BY_ID[rf.id].name} 今日收购价 ×${rf.mult}，囤货的快去行情页出售`, 'gold');
 }
 /* 未来 5 天内的真实节日（行情预告） */
 function upcomingRealFest(now){
@@ -9501,6 +9537,7 @@ function renderGuide(){
       <b>一键农活：</b>右下角「一键收获播种」按钮：收获所有成熟作物，并用当前选中的种子把空田全部种好、浇好水；种子不够时会提示去商店补货。<br>
       <b>市场行情：</b>商店「行情」页可以看每种作物的实时价格和预测。价格随季节、供需、节日波动：集中抛售会压价，等一会儿会回升，囤货跨季卖 +35%，节日会暴涨（感恩节南瓜、万圣节、圣诞星空果……）。切到「囤货入库」模式后，收获的作物先存仓库，之后择机高价出售，低买高卖赚差价。<br>
       <b>探索地图：</b>农场东边是樱花林（深处藏着隐藏小花海），南边有小溪与小山坡；站在小木桥上也能钓鱼。夜里偶尔有流星雨，点「许愿」能收到小惊喜。四处走走，处处都是彩蛋。<br>
+      <b>纯休闲模式：</b>顶栏的叶子按钮一键切换：收起金币、提示条和所有经营按钮，作物不生虫、屏幕不跳收益数字，只保留风景与互动。想赚钱随时切回来，进度一直都在。<br>
       <b>小提示：</b>越长久的作物越值钱；偶尔会有春雨、集市热潮、流星之类的小事件。<br>
       <b>存档：</b>自动保存。关掉网页再回来，作物会按真实时间继续长大。<br>
       <b>成就：</b>种植、收获、钓鱼、养殖、金币、小屋升级等方向都有成就，达成的瞬间会弹出提示，进度会一直保留。
@@ -9689,6 +9726,7 @@ function runPestTick(){
   const now = Date.now();
   nextPestAt = now + rand(11000, 17000);
   if (document.hidden) return;
+  if (state.casual) return; // 纯休闲模式不生虫，零烦恼
   const pestPlots = [];
   const healthy = [];
   state.plots.forEach((p, i) => {
@@ -9843,11 +9881,12 @@ function runRandomEvent(){
     spawnParticles(p.x, p.y - 8, 'coin', 12);
     spawnFloat(p.x, p.y - 26, '+' + gain, '#ffe27a');
     sfx('coin');
-    toast(`在田边捡到一只小钱袋，+${gain} 金币`, 'gold');
+    toast(state.casual ? '在田边捡到一只小钱袋，收好啦' : `在田边捡到一只小钱袋，+${gain} 金币`, 'gold');
   }else if (roll < 0.48){
     state.buffs.sellUntil = Date.now() + 90000;
     sfx('event');
-    toast('集市热潮！90 秒内收获作物金币翻倍', 'gold');
+    if (state.casual) toast('集市上热闹起来了，空气里都是欢快的味道');
+    else toast('集市热潮！90 秒内收获作物金币翻倍', 'gold');
   }else if (roll < 0.65){
     const ids = ['carrot','wheat','potato','tomato'];
     const id = pick(ids);
@@ -9867,7 +9906,7 @@ function runRandomEvent(){
     state.plots.forEach((plot, idx) => {
       if (plot.crop && !plot.crop.pest && cropGrowth(plot, Date.now()) < 0.98) candidates.push(idx);
     });
-    if (candidates.length){
+    if (candidates.length && !state.casual){
       const idx = pick(candidates);
       if (infectPlot(idx, true)){
         sfx('error');
@@ -9882,7 +9921,7 @@ function runRandomEvent(){
       state.coins += 15;
       updateCoins(true);
       sfx('coin');
-      toast('乌鸦什么也没偷到，还丢下 15 金币', 'warn');
+      toast(state.casual ? '乌鸦来逛了一圈，什么也没偷到' : '乌鸦什么也没偷到，还丢下 15 金币', 'warn');
     }
   }else{
     addSeeds('starfruit', 1);
@@ -12409,13 +12448,14 @@ function bindInput(){
   $('#btnShop').addEventListener('click', () => openShop('seeds'));
   $('#btnBag').addEventListener('click', () => openBag('seeds'));
   $('#btnGuide').addEventListener('click', () => openGuide());
+  $('#btnCasual').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); toggleCasualMode(); });
   const shareBtn = $('#btnShare');
   if (shareBtn) shareBtn.addEventListener('click', () => {
     ensureAudio();
     sfx('click');
     const mode = PF.share({
       title: '小铭的奇妙农场 · 像素种田摸鱼',
-      desc: `我已经赚了 ${state.coins} 金币，来一起种田吧！`,
+      desc: state.casual ? '我在农场里散步看风景，一起来放松吧！' : `我已经赚了 ${state.coins} 金币，来一起种田吧！`,
       query: 'from=share'
     });
     if (mode === 'clipboard') toast('分享链接已复制到剪贴板', 'gold');
@@ -12579,6 +12619,38 @@ function bindInput(){
   document.addEventListener('freeze', () => saveGame(true));
 }
 
+/* ================= 纯休闲模式 =================
+   开启后隐藏金币数、行情/任务提示条、道具栏与经营快捷键，
+   不生虫、不弹收益数字，只保留风景与互动。随时可切回。 */
+function applyCasualMode(){
+  const app = document.getElementById('app');
+  if (app) app.classList.toggle('casual-mode', !!state.casual);
+  const btn = document.getElementById('btnCasual');
+  if (btn) btn.classList.toggle('on-casual', !!state.casual);
+}
+function toggleCasualMode(){
+  state.casual = !state.casual;
+  if (state.casual){
+    // 进入休闲模式：悄悄清除现有虫害，之后也不会再生虫
+    const now = Date.now();
+    state.plots.forEach(p => {
+      if (p.crop && p.crop.pest){
+        freezeCrop(p, now);
+        p.crop.pest = false;
+        p.crop.pestSince = 0;
+        p.crop.grownSince = now;
+      }
+    });
+    toast('已进入纯休闲模式：收起所有数字和任务提示，慢慢逛吧', 'gold');
+  }else{
+    toast('已回到经营模式：行情、提示和收益数字都回来了', 'gold');
+  }
+  applyCasualMode();
+  refreshHUD(true);
+  sfx('click');
+  saveGame(true);
+}
+
 function updateSoundBtn(){
   const use = $('#btnSound use');
   use.setAttribute('href', state.sound ? '#i-sound-on' : '#i-sound-off');
@@ -12638,6 +12710,7 @@ function init(){
   nextAchieveAt = Date.now() + 1600;
   nextAutoAt = Date.now() + AUTO_INTERVAL;
   updateSoundBtn();
+  applyCasualMode();
   bindInput();
   refreshHUD(true);
   if (state.tutorialDone) introNote.classList.add('hide');
