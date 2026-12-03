@@ -1395,6 +1395,40 @@
     </div>
   </div>
 
+  <div class="modal-mask" id="mineMask">
+    <div class="modal pixel-panel">
+      <div class="modal-head">
+        <div class="modal-title"><svg><use href="#i-shovel"/></svg><span>山坡矿洞</span></div>
+        <button class="close-btn" data-close="mineMask" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="tips" id="mineInfo"></div>
+        <canvas id="mineCanvas" width="342" height="234" style="width:100%;max-width:342px;border:3px solid var(--ink);border-radius:5px;background:#2c2420;display:block;margin:0 auto;cursor:crosshair;image-rendering:pixelated;touch-action:manipulation;"></canvas>
+        <div class="rest-btns" id="mineBtns" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="realmMask">
+    <div class="modal pixel-panel">
+      <div class="modal-head">
+        <div class="modal-title"><svg><use href="#i-sprout"/></svg><span>林间秘境</span></div>
+        <button class="close-btn" data-close="realmMask" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body" id="realmBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="workshopMask">
+    <div class="modal pixel-panel">
+      <div class="modal-head">
+        <div class="modal-title"><svg><use href="#i-shop"/></svg><span>小工坊</span></div>
+        <button class="close-btn" data-close="workshopMask" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body" id="workshopBody"></div>
+    </div>
+  </div>
+
   <div class="modal-mask" id="restMask">
     <div class="modal pixel-panel">
       <div class="modal-head">
@@ -2373,6 +2407,10 @@ const REST_SPOTS = [
   {id:'haystack', name:'稻草堆',        x:10, y:18, text:'钻进软软的稻草堆，阳光晒得暖洋洋…'},
   {id:'bench',    name:'池塘边长椅',    x:21, y:9,  text:'坐在池塘边的长椅上，风里有水的味道…'}
 ];
+/* ---------- 矿洞（东南山坡）/ 秘境（樱花林深处）/ 工坊（建造后出现在田边）---------- */
+const MINE_ENTRANCE = {x: 40, y: 24};
+const REALM_GATE = {x: 44, y: 16};
+const WORKSHOP_POS = {x: 17, y: 6};
 
 /* ---------- 工具 ---------- */
 const clamp = (v,a,b) => v < a ? a : (v > b ? b : v);
@@ -2453,6 +2491,12 @@ function freshState(){
     casual: false,
     rest: {naps: 0, idles: 0},
     trinkets: {leaf: 0, berry: 0, feather: 0},
+    res: {wood: 0, stone: 0, iron: 0, star: 0},
+    mine: {lastVisit: 0, pickLv: 1, totalDigs: 0},
+    realm: {lastVisit: 0, visits: 0},
+    workshop: false,
+    charms: 0,
+    treeChop: {},
     arenaBuilt: false,
     arenaCoins: 0,
     arenaStage: 0,
@@ -2683,6 +2727,19 @@ function applySaveRaw(raw){
     state.rest.idles = Math.max(0, Math.floor(+state.rest.idles || 0));
     state.trinkets = (state.trinkets && typeof state.trinkets === 'object') ? state.trinkets : {leaf: 0, berry: 0, feather: 0};
     ['leaf', 'berry', 'feather'].forEach(k => { state.trinkets[k] = Math.max(0, Math.floor(+state.trinkets[k] || 0)); });
+    /* ---- 资源链（木/石/铁/星晶、矿洞、秘境、工坊）存档兼容 ---- */
+    state.res = (state.res && typeof state.res === 'object') ? state.res : {};
+    ['wood', 'stone', 'iron', 'star'].forEach(k => { state.res[k] = Math.max(0, Math.floor(+state.res[k] || 0)); });
+    state.mine = (state.mine && typeof state.mine === 'object') ? state.mine : {};
+    state.mine.lastVisit = +state.mine.lastVisit || 0;
+    state.mine.pickLv = Math.min(3, Math.max(1, Math.floor(+state.mine.pickLv || 1)));
+    state.mine.totalDigs = Math.max(0, Math.floor(+state.mine.totalDigs || 0));
+    state.realm = (state.realm && typeof state.realm === 'object') ? state.realm : {};
+    state.realm.lastVisit = +state.realm.lastVisit || 0;
+    state.realm.visits = Math.max(0, Math.floor(+state.realm.visits || 0));
+    state.workshop = !!state.workshop;
+    state.charms = Math.min(5, Math.max(0, Math.floor(+state.charms || 0)));
+    state.treeChop = (state.treeChop && typeof state.treeChop === 'object') ? state.treeChop : {};
     state.stats = Object.assign({harvested:0, planted:0, earned:0, adopted:0, productsMade:0, slaughtered:0}, state.stats || {});
     state.achievements = (state.achievements && typeof state.achievements === 'object') ? state.achievements : {};
     Object.keys(state.achievements).forEach(id => {
@@ -5233,6 +5290,9 @@ function isBlockedTile(tx, ty){
   for (let i = 0; i < REST_SPOTS.length; i++){
     if (REST_SPOTS[i].x === tx && REST_SPOTS[i].y === ty) return true;
   }
+  if (tx === MINE_ENTRANCE.x && ty === MINE_ENTRANCE.y) return true;
+  if (tx === REALM_GATE.x && ty === REALM_GATE.y) return true;
+  if (state.workshop && tx === WORKSHOP_POS.x && ty === WORKSHOP_POS.y) return true;
   if (tx >= HOUSE.x && tx < HOUSE.x + HOUSE.w && ty >= HOUSE.y && ty < HOUSE.y + HOUSE.h) return true;
   if (tx >= SHOP.x && tx < SHOP.x + SHOP.w && ty >= SHOP.y && ty < SHOP.y + SHOP.h) return true;
   if (state.barn && tx >= BARN.x && tx < BARN.x + BARN.w && ty >= BARN.y && ty < BARN.y + BARN.h) return true;
@@ -5336,6 +5396,28 @@ function findTarget(){
     const rd = Math.hypot(rp.x - p.x, rp.y - (p.y - 8));
     if (rd < 62 && rd < bestD){ bestD = rd; best = {type: 'rest', i}; }
   }
+  // 可砍的树（冷却中不作为目标）
+  for (let i = 0; i < TREES.length; i++){
+    const tr = TREES[i];
+    if ((state.treeChop[tr.x + ',' + tr.y] || 0) > Date.now()) continue;
+    const tp = {x: (tr.x + 0.5) * TILE, y: (tr.y + 1) * TILE};
+    const td = Math.hypot(tp.x - p.x, tp.y - (p.y - 8));
+    if (td < 48 && td < bestD){ bestD = td; best = {type: 'tree', i}; }
+  }
+  // 矿洞入口
+  const mnp = {x: (MINE_ENTRANCE.x + 0.5) * TILE, y: (MINE_ENTRANCE.y + 1) * TILE + 8};
+  const mnd = Math.hypot(mnp.x - p.x, mnp.y - (p.y - 8));
+  if (mnd < 72 && mnd < bestD){ bestD = mnd; best = {type: 'mine'}; }
+  // 秘境入口
+  const rgp = {x: (REALM_GATE.x + 0.5) * TILE, y: (REALM_GATE.y + 1) * TILE + 8};
+  const rgd = Math.hypot(rgp.x - p.x, rgp.y - (p.y - 8));
+  if (rgd < 72 && rgd < bestD){ bestD = rgd; best = {type: 'realmgate'}; }
+  // 小工坊
+  if (state.workshop){
+    const wsp = {x: (WORKSHOP_POS.x + 0.5) * TILE, y: (WORKSHOP_POS.y + 1) * TILE + 8};
+    const wsd = Math.hypot(wsp.x - p.x, wsp.y - (p.y - 8));
+    if (wsd < 66 && wsd < bestD){ bestD = wsd; best = {type: 'workshop'}; }
+  }
   // 抱宠物：只在空旷处、且不在水边时作为目标，避免挡住商店/钓鱼
   if (state.pet && !best && !nearWater()){
     const pd = Math.hypot(petPos.x - p.x, petPos.y - (p.y - 8));
@@ -5376,6 +5458,10 @@ function getAction(tgt){
     return {kind: 'critter', label: '采蘑菇', icon: '#i-sprout'};
   }
   if (tgt.type === 'rest') return {kind: 'rest', label: '休息一会儿', icon: '#i-heart'};
+  if (tgt.type === 'tree') return {kind: 'chop', label: '砍木材', icon: '#i-shovel'};
+  if (tgt.type === 'mine') return {kind: 'minego', label: '进矿洞', icon: '#i-shovel'};
+  if (tgt.type === 'realmgate') return {kind: 'realmgo', label: '探秘境', icon: '#i-sprout'};
+  if (tgt.type === 'workshop') return {kind: 'workshop', label: '工坊合成', icon: '#i-shop'};
   if (tgt.type === 'water') return {kind: 'fish', label: '钓鱼', icon: '#i-fish'};
   const plot = state.plots[tgt.i];
   if (!plot.unlocked){
@@ -6898,6 +6984,7 @@ function harvestPlot(i, silent){
   const boosted = state.buffs.sellUntil > now;
   if (boosted) gain *= 2;
   if ((state.buffs.moodUntil || 0) > now) gain = Math.round(gain * 1.1); // 艺人小曲的心情加成
+  if (state.charms > 0) gain = Math.round(gain * (1 + 0.02 * Math.min(5, state.charms))); // 星尘护符永久加成
   if (Math.random() < 0.10){
     gain *= 2;
     double = true;
@@ -6988,6 +7075,10 @@ function doAction(){
   if (tgt.type === 'animal'){ pickUpAnimal(tgt.uid); return; }
   if (act.kind === 'critter'){ interactCritter(); return; }
   if (act.kind === 'rest'){ openRest(tgt.i); return; }
+  if (act.kind === 'chop'){ chopTree(tgt.i); return; }
+  if (act.kind === 'minego'){ enterMine(); return; }
+  if (act.kind === 'realmgo'){ enterRealm(); return; }
+  if (act.kind === 'workshop'){ openWorkshop(); return; }
   if (tgt.type === 'water'){ startFishing(); return; }
   if (act.kind === 'land'){ unlockPlot(tgt.i); return; }
   if (act.kind === 'plant'){ plantCrop(tgt.i); return; }
@@ -9685,6 +9776,7 @@ function renderGuide(){
       <b>拍照：</b>顶栏相机按钮进入拍照模式。风景模式是第一人称视角（隐藏人物、放大取景），走动构图后按快门；翻转可切自拍模式，角色会站到镜头前。内置暖阳/清冷/复古/黑白滤镜，照片自动存入相册（最多 ${PHOTO_MAX} 张），可随时下载保存。樱花林、流星雨夜里拍照最出片。<br>
       <b>小惊喜：</b>散步时偶尔会遇到迷路的小猫、掉坚果的松鼠、弹小曲的流浪艺人和树荫下的野蘑菇——全部只有惊喜没有失败，碰到就是赚到。<br>
       <b>休息一会儿：</b>樱花林里有吊床、田边有稻草堆、池塘边有长椅，走近按动作键就能休息。小睡一觉作物会悄悄加速生长 90 秒；纯发呆看云什么都不用干。醒来大概率捡到好看的叶子、野果或羽毛，纯粹的小纪念。<br>
+      <b>挖矿与秘境：</b>砍树得木材（每棵 3 分钟恢复）；东南山坡有矿洞入口，进去点岩壁敲石头、铁矿和稀有星晶，镐力用完就出洞歇 3 分钟，攒素材还能升级镐子、在田边盖一间小工坊（合成肥料、饲料、装扮和永久 +2% 收益的星尘护符）。樱花林深处藏着秘境鸟居，进去做三个小选择，条条路都有奖励，10 分钟能再探一次。<br>
       <b>小提示：</b>越长久的作物越值钱；偶尔会有春雨、集市热潮、流星之类的小事件。<br>
       <b>存档：</b>自动保存。关掉网页再回来，作物会按真实时间继续长大。<br>
       <b>成就：</b>种植、收获、钓鱼、养殖、金币、小屋升级等方向都有成就，达成的瞬间会弹出提示，进度会一直保留。
@@ -9703,7 +9795,15 @@ function renderGuide(){
       野果 <b>${(state.trinkets && state.trinkets.berry) || 0}</b> ·
       羽毛 <b>${(state.trinkets && state.trinkets.feather) || 0}</b> ·
       小睡 <b>${(state.rest && state.rest.naps) || 0}</b> 次 ·
-      发呆 <b>${(state.rest && state.rest.idles) || 0}</b> 次
+      发呆 <b>${(state.rest && state.rest.idles) || 0}</b> 次<br>
+      ⛏ 木材 <b>${(state.res && state.res.wood) || 0}</b> ·
+      石头 <b>${(state.res && state.res.stone) || 0}</b> ·
+      铁矿 <b>${(state.res && state.res.iron) || 0}</b> ·
+      星晶 <b>${(state.res && state.res.star) || 0}</b> ·
+      镐子 <b>Lv.${(state.mine && state.mine.pickLv) || 1}</b> ·
+      挖掘 <b>${(state.mine && state.mine.totalDigs) || 0}</b> 次 ·
+      秘境 <b>${(state.realm && state.realm.visits) || 0}</b> 次 ·
+      护符 <b>${state.charms || 0}/5</b>
     </div>
     <div style="margin-top:8px;font-size:11px;color:#8a6a4a;line-height:1.5">
       <b>存档：</b>版本 v${state.sv || SAVE_VERSION} · 上次保存 ${formatSaveTime(state.savedAt)} ·
@@ -9816,10 +9916,31 @@ function refreshHUD(force){
     const a = state.animals.find(x => x.uid === tgt.uid);
     const def = a ? livestockInfo(a.species) : null;
     html = `${def ? def.name : '小动物'}<br><span style="opacity:.75;font-weight:600">按动作键抱起它</span>`;
+  }else if (tgt.type === 'critter'){
+    const tips = {
+      cat: '迷路的小猫<br><span style="opacity:.75;font-weight:600">按动作键喂它或摸摸它</span>',
+      squirrel: '慌张的松鼠<br><span style="opacity:.75;font-weight:600">帮它捡起坚果，会有回礼</span>',
+      bard: '流浪艺人<br><span style="opacity:.75;font-weight:600">听一首小曲，心情会变好</span>',
+      mushroom: '野蘑菇簇<br><span style="opacity:.75;font-weight:600">按动作键采蘑菇</span>'
+    };
+    html = (critter && tips[critter.kind]) || '';
+  }else if (tgt.type === 'rest'){
+    const rs = REST_SPOTS[tgt.i];
+    html = rs ? `${rs.name}<br><span style="opacity:.75;font-weight:600">按动作键休息一会儿</span>` : '';
+  }else if (tgt.type === 'tree'){
+    html = `大树<br><span style="opacity:.75;font-weight:600">按动作键砍点木材（每棵 3 分钟恢复）</span>`;
+  }else if (tgt.type === 'mine'){
+    html = `矿洞入口<br><span style="opacity:.75;font-weight:600">按动作键进去挖矿石</span>`;
+  }else if (tgt.type === 'realmgate'){
+    html = `秘境入口<br><span style="opacity:.75;font-weight:600">按动作键进去探索（只有惊喜）</span>`;
+  }else if (tgt.type === 'workshop'){
+    html = `小工坊<br><span style="opacity:.75;font-weight:600">用素材合成肥料、饲料、装扮和护符</span>`;
   }else{
     const plot = state.plots[tgt.i];
     const c = plotCenter(tgt.i);
-    if (!plot.unlocked){
+    if (!plot){
+      html = '';
+    }else if (!plot.unlocked){
       html = `未开垦的农田<br><span style="opacity:.75;font-weight:600">需要 ${landPrice()} 金币</span>`;
     }else if (!plot.crop){
       const def = CROP_BY_ID[state.selected];
@@ -10635,6 +10756,377 @@ function drawRestSpot(rs, t){
   }
 }
 
+/* ================= 资源链：砍树 / 矿洞 / 秘境 / 工坊 ================= */
+function gainRes(id, n){
+  if (!state.res) state.res = {wood: 0, stone: 0, iron: 0, star: 0};
+  state.res[id] = (state.res[id] || 0) + n;
+}
+function resName(id){ return ({wood:'木材', stone:'石头', iron:'铁矿', star:'星晶'})[id] || id; }
+function resCostText(cost){ return Object.keys(cost).map(k => resName(k) + '×' + cost[k]).join(' · '); }
+function canAffordRes(cost){ return Object.keys(cost).every(k => (state.res[k] || 0) >= cost[k]); }
+function payRes(cost){ Object.keys(cost).forEach(k => { state.res[k] = (state.res[k] || 0) - cost[k]; }); }
+function chopTree(i){
+  const tr = TREES[i];
+  if (!tr) return;
+  const key = tr.x + ',' + tr.y;
+  const now = Date.now();
+  if ((state.treeChop[key] || 0) > now){
+    toast('这棵树刚砍过，让它缓一缓再长');
+    return;
+  }
+  state.treeChop[key] = now + 180000;
+  const n = 1 + Math.floor(Math.random() * 3);
+  gainRes('wood', n);
+  const cx = (tr.x + 0.5) * TILE, cy = (tr.y + 0.4) * TILE;
+  spawnParticles(cx, cy, 'leaf', 10);
+  spawnFloat(cx, cy - 20, '木材+' + n, '#d8b25c');
+  setPlayerExpr('happy', 900);
+  sfx('harvest');
+  toast(state.casual ? '砍了些木材，收好了' : '砍到木材 ×' + n + '（这棵树 3 分钟后恢复）');
+  saveGame(true);
+}
+
+/* ---------- 矿洞 ---------- */
+let mineRun = null;
+const MINE_COLS = 6, MINE_ROWS = 4, MINE_CELL = 54, MINE_PAD = 9;
+function enterMine(){
+  const now = Date.now();
+  const cd = (state.mine.lastVisit || 0) + 180000 - now;
+  if (cd > 0){
+    toast('矿洞里的粉尘还没散，' + Math.ceil(cd / 1000) + ' 秒后再来', 'warn');
+    sfx('error');
+    return;
+  }
+  state.mine.lastVisit = now;
+  const pickLv = state.mine.pickLv || 1;
+  const bag = [];
+  const push = (type, n) => { for (let k = 0; k < n; k++) bag.push(type); };
+  push('stone', 8);
+  push('iron', 5);
+  push('wood', 4);
+  push('star', Math.min(3, pickLv));
+  push('rubble', Math.max(0, 24 - bag.length));
+  for (let k = bag.length - 1; k > 0; k--){
+    const j = Math.floor(Math.random() * (k + 1));
+    const t2 = bag[k]; bag[k] = bag[j]; bag[j] = t2;
+  }
+  const cells = [];
+  for (let k = 0; k < 24; k++) cells.push({type: bag[k], dug: false});
+  mineRun = {cells, swings: 12 + (pickLv - 1) * 4};
+  $('#mineMask').classList.add('show');
+  hideIntro();
+  renderMinePanel();
+  sfx('click');
+  saveGame(true);
+}
+function renderMinePanel(){
+  if (!mineRun) return;
+  const info = $('#mineInfo');
+  info.innerHTML = `剩余镐力 <b>${mineRun.swings}</b> 下 · 素材包：木材 <b>${state.res.wood || 0}</b> 石头 <b>${state.res.stone || 0}</b> 铁矿 <b>${state.res.iron || 0}</b> 星晶 <b>${state.res.star || 0}</b><br><span style="opacity:.7">点击岩壁敲格子：灰=石头 · 橙斑=铁矿 · 亮光=星晶 · 木纹=埋着的木材</span>`;
+  renderMineGrid();
+  const btns = $('#mineBtns');
+  btns.innerHTML = '';
+  const pickLv = state.mine.pickLv || 1;
+  if (pickLv < 3){
+    const up = pickLv === 1
+      ? {coins: 600, res: {stone: 15, wood: 20}}
+      : {coins: 1800, res: {iron: 12, star: 3}};
+    const b = document.createElement('button');
+    b.className = 'pixel-btn primary';
+    b.textContent = `镐子升到 Lv.${pickLv + 1}（${up.coins} 金 · ${resCostText(up.res)}）`;
+    b.disabled = state.coins < up.coins || !canAffordRes(up.res);
+    b.addEventListener('click', () => {
+      state.coins -= up.coins;
+      payRes(up.res);
+      state.mine.pickLv = pickLv + 1;
+      mineRun.swings += 4;
+      updateCoins(true);
+      sfx('levelup');
+      toast('镐子升到 Lv.' + (pickLv + 1) + '！每次进洞多 4 下镐力，星晶也更多', 'gold');
+      saveGame(true);
+      renderMinePanel();
+    });
+    btns.appendChild(b);
+  }
+  if (!state.workshop){
+    const cost = {wood: 30, stone: 20, iron: 5};
+    const b2 = document.createElement('button');
+    b2.className = 'pixel-btn green';
+    b2.textContent = '在田边盖一间小工坊（' + resCostText(cost) + '）';
+    b2.disabled = !canAffordRes(cost);
+    b2.addEventListener('click', () => {
+      payRes(cost);
+      state.workshop = true;
+      sfx('levelup');
+      PF.vibrate('medium');
+      toast('小工坊盖在了田边（小屋东侧）！走近就能用素材合成好东西', 'gold');
+      saveGame(true);
+      renderMinePanel();
+    });
+    btns.appendChild(b2);
+  }
+  const b3 = document.createElement('button');
+  b3.className = 'pixel-btn';
+  b3.textContent = '离开矿洞';
+  b3.addEventListener('click', () => { closeModal('mineMask'); mineRun = null; sfx('click'); });
+  btns.appendChild(b3);
+}
+function renderMineGrid(){
+  const c = document.getElementById('mineCanvas');
+  if (!c || !mineRun) return;
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, c.width, c.height);
+  g.fillStyle = '#2c2420';
+  g.fillRect(0, 0, c.width, c.height);
+  mineRun.cells.forEach((cell, idx) => {
+    const cx = MINE_PAD + (idx % MINE_COLS) * MINE_CELL;
+    const cy = MINE_PAD + Math.floor(idx / MINE_COLS) * MINE_CELL;
+    if (cell.dug){
+      g.fillStyle = '#1f1a16'; g.fillRect(cx + 4, cy + 4, MINE_CELL - 8, MINE_CELL - 8);
+      g.fillStyle = '#171210'; g.fillRect(cx + 8, cy + 8, MINE_CELL - 16, MINE_CELL - 16);
+      return;
+    }
+    const base = {stone:'#8b968e', iron:'#9a7a5a', star:'#5a6a8a', wood:'#8a5b38', rubble:'#6f6a62'}[cell.type] || '#6f6a62';
+    g.fillStyle = base; g.fillRect(cx + 3, cy + 8, MINE_CELL - 6, MINE_CELL - 12);
+    g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(cx + 6, cy + 11, MINE_CELL - 16, 6);
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(cx + 3, cy + MINE_CELL - 8, MINE_CELL - 6, 4);
+    if (cell.type === 'iron'){ g.fillStyle = '#d89a5a'; g.fillRect(cx + 12, cy + 20, 6, 6); g.fillRect(cx + 30, cy + 30, 5, 5); }
+    if (cell.type === 'star'){ g.fillStyle = '#ffe9a6'; g.fillRect(cx + 14, cy + 18, 4, 4); g.fillRect(cx + 32, cy + 28, 4, 4); g.fillRect(cx + 24, cy + 38, 3, 3); }
+    if (cell.type === 'wood'){ g.fillStyle = '#c9955f'; g.fillRect(cx + 8, cy + 22, MINE_CELL - 16, 8); g.fillStyle = '#6f4527'; g.fillRect(cx + 8, cy + 22, MINE_CELL - 16, 2); }
+    if (cell.type === 'stone'){ g.fillStyle = '#b6c0b8'; g.fillRect(cx + 20, cy + 16, 5, 5); }
+  });
+}
+function mineCanvasTap(clientX, clientY){
+  if (!mineRun) return;
+  const c = document.getElementById('mineCanvas');
+  const r = c.getBoundingClientRect();
+  const x = (clientX - r.left) * (c.width / r.width);
+  const y = (clientY - r.top) * (c.height / r.height);
+  const col = Math.floor((x - MINE_PAD) / MINE_CELL);
+  const row = Math.floor((y - MINE_PAD) / MINE_CELL);
+  if (col < 0 || col >= MINE_COLS || row < 0 || row >= MINE_ROWS) return;
+  const idx = row * MINE_COLS + col;
+  const cell = mineRun.cells[idx];
+  if (!cell || cell.dug) return;
+  if (mineRun.swings <= 0){
+    toast('镐力用完了，出去透透气，3 分钟后再来', 'warn');
+    sfx('error');
+    return;
+  }
+  mineRun.swings--;
+  cell.dug = true;
+  state.mine.totalDigs = (state.mine.totalDigs || 0) + 1;
+  const yields = {
+    stone: ['stone', 2 + Math.floor(Math.random() * 2)],
+    iron: ['iron', 1 + Math.floor(Math.random() * 2)],
+    star: ['star', 1],
+    wood: ['wood', 3 + Math.floor(Math.random() * 2)],
+    rubble: ['stone', 1]
+  };
+  const yd = yields[cell.type] || ['stone', 1];
+  gainRes(yd[0], yd[1]);
+  sfx(yd[0] === 'star' ? 'levelup' : 'harvest');
+  if (yd[0] === 'star'){
+    PF.vibrate('medium');
+    spawnParticles(state.player.x, state.player.y - 20, 'sparkle', 10);
+  }
+  toast(state.casual && yd[0] !== 'star' ? '敲开了岩块，收获素材' : '挖到 ' + resName(yd[0]) + ' ×' + yd[1], yd[0] === 'star' ? 'gold' : '');
+  renderMinePanel();
+  saveGame(true);
+  if (mineRun.swings <= 0){
+    setTimeout(() => toast('镐力用尽，心满意足地出洞吧', 'gold'), 350);
+  }
+}
+
+/* ---------- 秘境探险 ---------- */
+let realmRun = null;
+const REALM_STEPS = [
+  {text: '穿过鸟居，雾气里浮现出一条微微发光的小路。前方有两条岔路：', opts: [
+    {label: '跟着萤火虫走', r: {star: 1}, msg: '萤火虫把你带到一片小空地，地上躺着一块星晶！'},
+    {label: '顺着水声走', r: {iron: 2, stone: 2}, msg: '溪流的尽头是一小片矿脉，捡到了铁矿和石头。'}
+  ]},
+  {text: '老树洞里好像藏着什么，树洞旁卧着一头小鹿，正看着你：', opts: [
+    {label: '轻轻取出树洞里的东西', r: {wood: 5}, msg: '是一捆带着香气的沉木，小鹿眨眨眼没有生气。'},
+    {label: '先摸摸小鹿', r: {bless: true}, msg: '小鹿用鼻子蹭了蹭你的手心，心里暖暖的（祝福：接下来的收获更丰厚）。'}
+  ]},
+  {text: '路的尽头是一汪映着星光的小潭，潭边安静得能听见星星说话：', opts: [
+    {label: '掬一捧星光', r: {star: 1, coins: 150}, msg: '星光在掌心凝成了晶石，回去的路上还捡到了些金币。'},
+    {label: '在潭边坐一会儿', r: {seeds: 'starfruit', n: 2, coins: 80}, msg: '起身要走时，发现潭边放着 2 颗星空果种子，夜风刚刚好。'}
+  ]}
+];
+function enterRealm(){
+  const now = Date.now();
+  const cd = (state.realm.lastVisit || 0) + 600000 - now;
+  if (cd > 0){
+    toast('秘境里的雾还没散开，' + Math.ceil(cd / 60000) + ' 分钟后再来', 'warn');
+    sfx('error');
+    return;
+  }
+  state.realm.lastVisit = now;
+  state.realm.visits = (state.realm.visits || 0) + 1;
+  realmRun = {step: 0, blessed: false, log: []};
+  $('#realmMask').classList.add('show');
+  hideIntro();
+  renderRealmStep();
+  sfx('event');
+  saveGame(true);
+}
+function renderRealmStep(){
+  const body = $('#realmBody');
+  if (!realmRun) return;
+  if (realmRun.step >= REALM_STEPS.length){
+    let html = '<div class="tips" style="font-size:13px">雾气渐渐散开，你带着一兜子收获走回农场。<br><br>' +
+      realmRun.log.map(s => '· ' + s).join('<br>') + '</div>' +
+      '<div class="rest-btns"><button class="pixel-btn primary" id="realmDone">回家</button></div>';
+    body.innerHTML = html;
+    body.querySelector('#realmDone').addEventListener('click', () => { closeModal('realmMask'); realmRun = null; sfx('click'); });
+    return;
+  }
+  const st = REALM_STEPS[realmRun.step];
+  let html = `<div class="tips" style="font-size:13px">${realmRun.blessed ? '🌟 小鹿的祝福生效中：收获 ×1.5<br><br>' : ''}${st.text}</div><div class="rest-btns">`;
+  st.opts.forEach((o, i) => { html += `<button class="pixel-btn green" data-ropt="${i}">${o.label}</button>`; });
+  html += '</div>';
+  body.innerHTML = html;
+  body.querySelectorAll('[data-ropt]').forEach(b => {
+    b.addEventListener('click', () => realmChoose(+b.dataset.ropt));
+  });
+}
+function realmChoose(i){
+  if (!realmRun) return;
+  const st = REALM_STEPS[realmRun.step];
+  const opt = st.opts[i];
+  const r = opt.r || {};
+  const mult = realmRun.blessed ? 1.5 : 1;
+  const got = [];
+  if (r.bless){ realmRun.blessed = true; }
+  if (r.coins){ const c = Math.round(r.coins * mult); state.coins += c; updateCoins(true); got.push('金币+' + c); }
+  ['wood', 'stone', 'iron', 'star'].forEach(k => {
+    if (r[k]){ const n = Math.max(1, Math.round(r[k] * mult)); gainRes(k, n); got.push(resName(k) + '+' + n); }
+  });
+  if (r.seeds){
+    const n = Math.max(1, Math.round((r.n || 1) * mult));
+    addSeeds(r.seeds, n);
+    rebuildSeedbar();
+    got.push(CROP_BY_ID[r.seeds].name + '种子+' + n);
+  }
+  realmRun.log.push(opt.msg + (got.length ? '（' + got.join('，') + '）' : ''));
+  realmRun.step++;
+  sfx('event');
+  spawnParticles(state.player.x, state.player.y - 24, 'sparkle', 8);
+  saveGame(true);
+  renderRealmStep();
+}
+
+/* ---------- 小工坊 ---------- */
+const WORKSHOP_RECIPES = [
+  {id: 'fert',  name: '肥料 ×2',      cost: {stone: 3},              desc: '石头磨粉拌草木灰，作物很喜欢'},
+  {id: 'feed',  name: '饲料 ×4',      cost: {wood: 3},               desc: '草料拌树皮，动物们抢着吃'},
+  {id: 'decor', name: '随机装扮 ×1',  cost: {wood: 8, stone: 4},     desc: '给农场做一件装饰，带回家摆放'},
+  {id: 'charm', name: '星尘护符',     cost: {star: 1, iron: 3},      desc: '永久收获收益 +2%（最多 5 个）'}
+];
+function openWorkshop(){
+  if (!state.workshop) return;
+  $('#workshopMask').classList.add('show');
+  hideIntro();
+  renderWorkshop();
+  sfx('click');
+}
+function renderWorkshop(){
+  const body = $('#workshopBody');
+  body.innerHTML = `<div class="tips">素材：木材 <b>${state.res.wood || 0}</b> · 石头 <b>${state.res.stone || 0}</b> · 铁矿 <b>${state.res.iron || 0}</b> · 星晶 <b>${state.res.star || 0}</b>${state.charms ? ' · 护符 <b>' + state.charms + '/5</b>' : ''}<br><span style="opacity:.7">素材来源：砍树得木材，矿洞挖石头/铁矿/星晶，秘境也有惊喜</span></div>`;
+  const grid = document.createElement('div');
+  grid.className = 'shop-grid';
+  WORKSHOP_RECIPES.forEach(rc => {
+    const card = document.createElement('div');
+    card.className = 'item-card';
+    const info = document.createElement('div');
+    info.className = 'info';
+    info.innerHTML = `<div class="nm">${rc.name}</div><div class="meta">${rc.desc}<br>消耗：${resCostText(rc.cost)}</div>`;
+    card.appendChild(info);
+    const b = document.createElement('button');
+    b.className = 'buy';
+    const maxed = rc.id === 'charm' && (state.charms || 0) >= 5;
+    b.textContent = maxed ? '已满' : '合成';
+    b.disabled = maxed || !canAffordRes(rc.cost);
+    b.addEventListener('click', () => craftItem(rc.id));
+    card.appendChild(b);
+    grid.appendChild(card);
+  });
+  body.appendChild(grid);
+}
+function craftItem(id){
+  const rc = WORKSHOP_RECIPES.find(x => x.id === id);
+  if (!rc) return;
+  if (id === 'charm' && (state.charms || 0) >= 5){ toast('护符已经戴满啦', 'warn'); return; }
+  if (!canAffordRes(rc.cost)){
+    toast('素材不够，去砍树或矿洞挖一挖吧', 'warn');
+    sfx('error');
+    return;
+  }
+  payRes(rc.cost);
+  if (id === 'fert'){ state.items.fertilizer = countItem('fertilizer') + 2; toast('合成肥料 ×2', 'gold'); }
+  if (id === 'feed'){ state.items.feed = countItem('feed') + 4; toast('合成饲料 ×4', 'gold'); }
+  if (id === 'decor'){
+    const pool = DECORS.filter(d => !d.hidden && d.cost > 0);
+    const d = pick(pool);
+    closeModal('workshopMask');
+    placeMode = {id: d.id, refund: 0};
+    placeBar.classList.add('show');
+    placeText.textContent = '工坊出品：' + d.name + '（点击空地摆放）';
+    toast('做出了 ' + d.name + '，点击空地摆上', 'gold');
+  }
+  if (id === 'charm'){
+    state.charms = Math.min(5, (state.charms || 0) + 1);
+    toast('星尘护符完成！收获收益永久 +' + (state.charms * 2) + '%', 'gold');
+  }
+  sfx('levelup');
+  refreshItemBar();
+  saveGame(true);
+  renderWorkshop();
+}
+
+/* ---------- 新建筑绘制 ---------- */
+function drawMineEntrance(t){
+  const bx = (MINE_ENTRANCE.x + 0.5) * TILE, by = (MINE_ENTRANCE.y + 1) * TILE;
+  shadowUnder(bx, by - 2, 18, 6);
+  px(bx - 17, by - 30, 34, 29, '#6b6257');
+  px(bx - 13, by - 24, 26, 23, '#3a332c');
+  px(bx - 9, by - 18, 18, 17, '#241f19');
+  px(bx - 19, by - 34, 5, 33, '#8a5b38');
+  px(bx + 14, by - 34, 5, 33, '#8a5b38');
+  px(bx - 19, by - 38, 38, 5, '#a06a3c');
+  ctx.globalAlpha = 0.5 + 0.3 * Math.sin(t * 0.004);
+  px(bx + 9, by - 30, 5, 6, '#ffcc4d');
+  ctx.globalAlpha = 1;
+  px(bx + 9, by - 31, 5, 1, '#8a5b38');
+}
+function drawRealmGate(t){
+  const bx = (REALM_GATE.x + 0.5) * TILE, by = (REALM_GATE.y + 1) * TILE;
+  shadowUnder(bx, by - 2, 16, 5);
+  px(bx - 15, by - 34, 5, 33, '#c0563c');
+  px(bx + 10, by - 34, 5, 33, '#c0563c');
+  px(bx - 20, by - 40, 40, 5, '#a04030');
+  px(bx - 17, by - 32, 34, 4, '#a04030');
+  ctx.globalAlpha = 0.45 + 0.35 * Math.sin(t * 0.003);
+  px(bx - 3, by - 20, 6, 6, '#ffe9a6');
+  px(bx - 8, by - 12, 4, 4, '#c8ff8a');
+  px(bx + 6, by - 15, 4, 4, '#ffe9a6');
+  ctx.globalAlpha = 1;
+}
+function drawWorkshop(t){
+  const bx = (WORKSHOP_POS.x + 0.5) * TILE, by = (WORKSHOP_POS.y + 1) * TILE;
+  shadowUnder(bx, by - 2, 17, 6);
+  px(bx - 15, by - 20, 30, 19, '#b98a5a');
+  px(bx - 18, by - 27, 36, 8, '#8a5b38');
+  px(bx - 18, by - 29, 36, 3, '#a06a3c');
+  px(bx + 8, by - 36, 6, 10, '#7a5a3a');
+  px(bx - 5, by - 13, 10, 12, '#6f4527');
+  px(bx - 11, by - 15, 5, 5, '#dff2ff');
+  if (Math.sin(t * 0.003) > 0) px(bx + 9, by - 41, 4, 4, 'rgba(210,210,210,.55)');
+  px(bx - 21, by - 6, 8, 5, '#5a5a66');
+  px(bx - 19, by - 9, 4, 3, '#5a5a66');
+}
+
 /* ================= 渲染 ================= */
 function clampCamera(){
   const maxX = WORLD_W * TILE - VW;
@@ -10766,6 +11258,9 @@ function render(){
   TREES.forEach(tr => items.push({y: (tr.y + 1) * TILE, draw: () => drawTree(tr.x, tr.y, tr.v, at)}));
   ROCKS.forEach(rk => items.push({y: (rk.y + 1) * TILE, draw: () => drawRock(rk.x, rk.y)}));
   REST_SPOTS.forEach(rs => items.push({y: (rs.y + 1) * TILE, draw: () => drawRestSpot(rs, at)}));
+  items.push({y: (MINE_ENTRANCE.y + 1) * TILE, draw: () => drawMineEntrance(at)});
+  items.push({y: (REALM_GATE.y + 1) * TILE, draw: () => drawRealmGate(at)});
+  if (state.workshop) items.push({y: (WORKSHOP_POS.y + 1) * TILE, draw: () => drawWorkshop(at)});
   if (critter) items.push({y: critter.y, draw: () => drawCritter(critter, at)});
   state.plots.forEach((p, i) => {
     const row = Math.floor(i / PLOT_COLS);
@@ -13068,6 +13563,8 @@ function bindInput(){
   $('#photoAlbumBtn').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); openAlbum(); });
   const restClose = document.querySelector('#restMask .close-btn');
   if (restClose) restClose.addEventListener('click', cancelRest);
+  const mineCv = document.getElementById('mineCanvas');
+  if (mineCv) mineCv.addEventListener('pointerdown', e => { e.stopPropagation(); ensureAudio(); mineCanvasTap(e.clientX, e.clientY); });
   const shareBtn = $('#btnShare');
   if (shareBtn) shareBtn.addEventListener('click', () => {
     ensureAudio();
