@@ -268,6 +268,18 @@
   .quick-btn svg{width:18px;height:18px;flex:none;}
   .quick-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #c99a5b,0 2px 0 var(--ink);}
 
+  /* ---------- 市场行情 ---------- */
+  .mkt-bar{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+  .mkt-fest{
+    padding:8px 11px;margin-bottom:8px;border:2px dashed #c8862a;border-radius:5px;
+    background:#ffe9b8;font-size:12.5px;font-weight:800;color:#7a4a1a;line-height:1.5;
+  }
+  .mkt-tip{font-size:11.5px;color:#8a6a4a;margin:2px 0 9px;line-height:1.6;}
+  .mkt-price{font-weight:900;font-variant-numeric:tabular-nums;}
+  .mkt-price.up{color:#3f8a2a;}
+  .mkt-price.down{color:#c0563c;}
+  .mkt-price.flat{color:#7a5a34;}
+
   /* ---------- 道具栏 ---------- */
   .action-row{display:flex;align-items:flex-end;justify-content:center;gap:9px;}
   .item-bar{display:flex;flex-direction:column;gap:7px;}
@@ -1268,6 +1280,7 @@
         <button class="tab" data-tab="items">道具</button>
         <button class="tab" data-tab="land">农田</button>
         <button class="tab" data-tab="decor">装扮</button>
+        <button class="tab" data-tab="market">行情</button>
       </div>
       <div class="modal-body" id="shopBody"></div>
     </div>
@@ -2259,6 +2272,7 @@ function freshState(){
     achievements: {},
     stats: {harvested: 0, planted: 0, earned: 0, adopted: 0, productsMade: 0, slaughtered: 0},
     buffs: {sellUntil: 0},
+    market: {hold: false, pressure: {}, stock: {}, fest: null, lastDecay: Date.now()},
     arenaBuilt: false,
     arenaCoins: 0,
     arenaStage: 0,
@@ -2368,6 +2382,35 @@ function applySaveRaw(raw){
       if (!CROP_BY_ID[id]) delete state.pantry[id];
       else state.pantry[id] = Math.max(0, Math.floor(+state.pantry[id] || 0));
     });
+    /* ---- 市场行情存档兼容 ---- */
+    state.market = (state.market && typeof state.market === 'object') ? state.market : {};
+    state.market.hold = !!state.market.hold;
+    state.market.pressure = (state.market.pressure && typeof state.market.pressure === 'object') ? state.market.pressure : {};
+    state.market.stock = (state.market.stock && typeof state.market.stock === 'object') ? state.market.stock : {};
+    Object.keys(state.market.pressure).forEach(id => {
+      if (!CROP_BY_ID[id]) delete state.market.pressure[id];
+      else state.market.pressure[id] = Math.max(0, +state.market.pressure[id] || 0);
+    });
+    Object.keys(state.market.stock).forEach(id => {
+      if (!CROP_BY_ID[id]) delete state.market.stock[id];
+      else state.market.stock[id] = Math.max(0, Math.floor(+state.market.stock[id] || 0));
+      if (state.market.stock[id] <= 0) delete state.market.stock[id];
+    });
+    if (state.market.fest && (!CROP_BY_ID[state.market.fest.id] || !(+state.market.fest.mult > 1) || !(+state.market.fest.until > Date.now()))){
+      state.market.fest = null;
+    }
+    if (state.market.fest) state.market.fest.mult = +state.market.fest.mult;
+    // 离线期间供需压力按指数衰减补算
+    const mNow = Date.now();
+    const mLast = +state.market.lastDecay || mNow;
+    if (mNow > mLast){
+      const mk = Math.exp(-(mNow - mLast) / 210000);
+      Object.keys(state.market.pressure).forEach(id => {
+        state.market.pressure[id] *= mk;
+        if (state.market.pressure[id] < 0.02) delete state.market.pressure[id];
+      });
+    }
+    state.market.lastDecay = mNow;
     const baseItems = {fertilizer: 0, pesticide: 0, feed: 0};
     state.items = Object.assign(baseItems, (state.items && typeof state.items === 'object') ? state.items : {});
     Object.keys(state.items).forEach(id => {
@@ -6563,7 +6606,26 @@ function harvestPlot(i, silent){
   const now = Date.now();
   if (cropGrowth(plot, now) < 1) return 0;
   const def = CROP_BY_ID[plot.crop.id];
-  let gain = Math.round(def.sell * houseSellMult() * petSellMult());
+  const mkt = state.market || (state.market = {hold:false, pressure:{}, stock:{}, fest:null, lastDecay:Date.now()});
+  if (mkt.hold){
+    // 囤货模式：作物存入仓库，不立即换钱，之后去商店「行情」页择机出售
+    if (!mkt.stock) mkt.stock = {};
+    mkt.stock[def.id] = (mkt.stock[def.id] || 0) + 1;
+    state.stats.harvested++;
+    if (!state.pantry) state.pantry = {};
+    state.pantry[def.id] = countPantry(def.id) + 1;
+    const ch = plotCenter(i);
+    plot.crop = null;
+    spawnParticles(ch.x, ch.y, 'leaf', 10);
+    spawnFloat(ch.x, ch.y - 22, '入库+1', '#d8f5a8');
+    if (!silent){
+      sfx('plant');
+      toast(def.name + ' 已存入仓库，去商店「行情」页可以卖个好价钱');
+      saveGame(true);
+    }
+    return -1;
+  }
+  let gain = Math.round(marketUnitPrice(def, now) * houseSellMult() * petSellMult());
   let double = false;
   let springBonus = false;
   const boosted = state.buffs.sellUntil > now;
@@ -6577,6 +6639,7 @@ function harvestPlot(i, silent){
     springBonus = true;
   }
   state.coins += gain;
+  registerSale(def.id, 1);
   state.stats.harvested++;
   state.stats.earned += gain;
   if (!state.pantry) state.pantry = {};
@@ -6672,11 +6735,15 @@ function quickHarvestPlant(){
   const id = state.selected;
   const def = CROP_BY_ID[id];
   const offSeason = !!def && !inSeason(id);
-  let harvested = 0, planted = 0, lackSeed = 0;
-  // 1) 收获所有成熟作物（复用单块收获逻辑：双倍几率、集市热潮、春雨加成都生效）
+  let harvested = 0, stocked = 0, planted = 0, lackSeed = 0;
+  // 1) 收获所有成熟作物（复用单块收获逻辑：市价、双倍几率、集市热潮、春雨加成都生效）
   state.plots.forEach((p, i) => {
     if (!p.unlocked || !p.crop) return;
-    if (cropGrowth(p, now) >= 1 && harvestPlot(i, true) > 0) harvested++;
+    if (cropGrowth(p, now) >= 1){
+      const r = harvestPlot(i, true);
+      if (r > 0) harvested++;
+      else if (r === -1) stocked++;
+    }
   });
   // 2) 用当前选中的种子种满空田，并顺手浇好水
   if (def && !offSeason){
@@ -6693,7 +6760,7 @@ function quickHarvestPlant(){
       }
     });
   }
-  if (!harvested && !planted){
+  if (!harvested && !stocked && !planted){
     if (offSeason){
       toast('没有成熟的作物，而且' + def.name + '不是' + currentSeason().full + '的作物，种不下去', 'warn');
     }else if (lackSeed){
@@ -6707,13 +6774,14 @@ function quickHarvestPlant(){
   }
   const parts = [];
   if (harvested) parts.push('收获 ' + harvested + ' 块');
+  if (stocked) parts.push('入库 ' + stocked + ' 块');
   if (planted) parts.push('播种 ' + planted + ' 块（已浇水）');
   let msg = '一键农活：' + parts.join(' · ');
   if (lackSeed) msg += '，种子不够 ' + lackSeed + ' 块';
   if (offSeason) msg += '（' + def.name + '不合季，未播种）';
   toast(msg, 'gold');
-  if (harvested) setPlayerExpr('joy', 1400);
-  sfx(harvested ? 'harvest' : 'plant');
+  if (harvested || stocked) setPlayerExpr('joy', 1400);
+  sfx((harvested || stocked) ? 'harvest' : 'plant');
   PF.vibrate('medium');
   if (planted) hideIntro();
   updateCoins(true);
@@ -7005,6 +7073,238 @@ function rebuildSeedbar(){
 /* ================= 商店 ================= */
 let shopTab = 'seeds';
 let shopScroll = 0;
+/* ================= 市场行情系统 =================
+   价格 = 基础价 × 季节系数 × 供需系数 × 节日系数
+   - 季节：当季 1.0（丰收不压价），错季存货 1.35（囤货跨季卖更贵）
+   - 供需：集中抛售同一作物会压价（最低 0.55），放置几分钟自然回升
+   - 节日：游戏内随机丰收节 + 真实日期节日（感恩节南瓜暴涨等）
+   ================================================== */
+let nextMarketAt = Date.now() + 5000;
+const MARKET_TAU = 210000; // 供需压力衰减时间常数（约 2.4 分钟半衰）
+const FEST_NAMES = {
+  carrot:'春收节', wheat:'麦浪节', potato:'土豆狂欢节', tomato:'番茄节',
+  strawberry:'甜品节', corn:'金穗玉米节', sunflower:'向日葵花会', pumpkin:'南瓜节',
+  watermelon:'清凉西瓜节', grape:'葡萄酒节', blueberry:'浆果节', starfruit:'星空祭'
+};
+
+function marketUnitPrice(def, now){
+  now = now || Date.now();
+  const m = state.market || {};
+  const seasonMult = inSeason(def.id) ? 1 : 1.35;
+  const p = (m.pressure && m.pressure[def.id]) || 0;
+  const supplyMult = clamp(1.05 - 0.045 * p, 0.55, 1.05);
+  let festMult = 1;
+  if (m.fest && m.fest.id === def.id && m.fest.until > now) festMult = +m.fest.mult || 1;
+  return Math.max(1, Math.round(def.sell * seasonMult * supplyMult * festMult));
+}
+function registerSale(id, units){
+  if (!state.market) return;
+  if (!state.market.pressure) state.market.pressure = {};
+  state.market.pressure[id] = (state.market.pressure[id] || 0) + (units || 1) * 0.5;
+}
+function marketFestActive(now){
+  const f = state.market && state.market.fest;
+  return !!(f && f.until > (now || Date.now()));
+}
+function startRandomFestival(){
+  const id = pick(currentSeason().crops);
+  const def = CROP_BY_ID[id];
+  const mult = Math.round((2.2 + Math.random() * 0.8) * 10) / 10;
+  const dur = rand(100, 150) * 1000;
+  state.market.fest = {id, mult, name: FEST_NAMES[id] || '丰收节', until: Date.now() + dur};
+  sfx('event');
+  toast(`${FEST_NAMES[id] || '丰收节'}开幕！${def.name} 收购价 ×${mult.toFixed(1)}，限时 ${Math.round(dur / 1000)} 秒，囤了货的快去行情页出手`, 'gold');
+}
+/* 真实日期节日（当天全天生效） */
+function realDateFest(ts){
+  const d = new Date(ts);
+  const m = d.getMonth() + 1, day = d.getDate();
+  if (m === 10 && day === 31) return {id:'pumpkin', mult:2.5, name:'万圣节'};
+  if (m === 11){
+    const first = new Date(d.getFullYear(), 10, 1);
+    const thanksDay = 1 + ((4 - first.getDay() + 7) % 7) + 21; // 11月第4个星期四
+    if (day === thanksDay) return {id:'pumpkin', mult:3, name:'感恩节'};
+  }
+  if (m === 12 && (day === 24 || day === 25)) return {id:'starfruit', mult:2.5, name:'圣诞节'};
+  if (m === 2 && day === 14) return {id:'strawberry', mult:2.5, name:'情人节'};
+  if (m === 6 && day === 1) return {id:'corn', mult:2, name:'儿童节'};
+  if (m === 1 && day === 1) return {id:'sunflower', mult:2, name:'元旦'};
+  return null;
+}
+function checkRealDateFest(now){
+  now = now || Date.now();
+  const rf = realDateFest(now);
+  if (!rf) return;
+  const m = state.market;
+  if (m.fest && m.fest.name === rf.name) return;
+  const dayEnd = new Date(now); dayEnd.setHours(23, 59, 59, 999);
+  m.fest = {id: rf.id, mult: rf.mult, name: rf.name, until: dayEnd.getTime()};
+  sfx('levelup');
+  toast(`${rf.name}到啦！${CROP_BY_ID[rf.id].name} 今日收购价 ×${rf.mult}，囤货的快去行情页出售`, 'gold');
+}
+/* 未来 5 天内的真实节日（行情预告） */
+function upcomingRealFest(now){
+  for (let k = 1; k <= 5; k++){
+    const rf = realDateFest(now + k * 86400000);
+    if (rf) return {rf, days: k};
+  }
+  return null;
+}
+function marketTrend(id){
+  const p = (state.market.pressure && state.market.pressure[id]) || 0;
+  if (marketFestActive() && state.market.fest.id === id) return {arrow:'🔥', cls:'up', text:'节日暴涨中，手慢无'};
+  if (p > 3) return {arrow:'↓', cls:'down', text:'抛售过多，再卖会继续跌'};
+  if (p > 0.8) return {arrow:'↘', cls:'down', text:'供给偏多，稍等会回升'};
+  if (p > 0) return {arrow:'→', cls:'flat', text:'供需平稳'};
+  return {arrow:'↑', cls:'up', text:'需求旺盛，价格坚挺'};
+}
+/* 行情预测：趋势为主，带一点"小道消息"的不确定性（每 2 分钟一个口径） */
+function seededRand01(str){
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return ((h >>> 0) % 1000) / 1000;
+}
+function forecastOf(id){
+  const bucket = Math.floor(Date.now() / 120000);
+  const r = seededRand01(id + ':' + bucket);
+  const t = marketTrend(id);
+  if (t.cls === 'up' && r < 0.18) return '预测：短线可能回调（小道消息，仅供参考）';
+  if (t.cls === 'down' && r < 0.18) return '预测：随时可能反弹（小道消息，仅供参考）';
+  return '预测：' + t.text;
+}
+function toggleHoldMode(){
+  if (!state.market) return;
+  state.market.hold = !state.market.hold;
+  sfx('click');
+  toast(state.market.hold
+    ? '已切换为「囤货入库」：收获的作物存进仓库，来行情页择机高价出售'
+    : '已切换为「自动出售」：收获时按当前市价直接卖出', 'gold');
+  saveGame(true);
+  renderShop();
+}
+function sellStock(id, all){
+  const m = state.market;
+  if (!m || !m.stock) return;
+  const have = m.stock[id] || 0;
+  if (have <= 0) return;
+  const def = CROP_BY_ID[id];
+  const units = all ? have : 1;
+  const now = Date.now();
+  const boosted = state.buffs.sellUntil > now;
+  let total = 0;
+  for (let k = 0; k < units; k++){
+    // 逐个按当前价成交：一次性抛售会边卖边跌（供需机制）
+    total += Math.round(marketUnitPrice(def, now) * houseSellMult() * petSellMult() * (boosted ? 2 : 1));
+    registerSale(id, 1);
+  }
+  m.stock[id] = have - units;
+  if (m.stock[id] <= 0) delete m.stock[id];
+  state.coins += total;
+  state.stats.earned += total;
+  updateCoins(true);
+  sfx('coin');
+  PF.vibrate('light');
+  const p = state.player;
+  spawnParticles(p.x, p.y - 24, 'coin', 10);
+  spawnFloat(p.x, p.y - 34, '+' + total, '#ffe27a');
+  toast(`卖出 ${def.name} ×${units}，入账 ${total} 金币${boosted ? '（集市热潮翻倍中）' : ''}`, 'gold');
+  saveGame(true);
+  renderShop();
+}
+function marketTick(){
+  const now = Date.now();
+  const m = state.market;
+  if (!m) return;
+  const dt = Math.max(0, now - (m.lastDecay || now));
+  m.lastDecay = now;
+  if (dt > 0 && m.pressure){
+    const k = Math.exp(-dt / MARKET_TAU);
+    Object.keys(m.pressure).forEach(id => {
+      m.pressure[id] = (m.pressure[id] || 0) * k;
+      if (m.pressure[id] < 0.02) delete m.pressure[id];
+    });
+  }
+  if (m.fest && m.fest.until <= now){
+    const name = m.fest.name, cid = m.fest.id;
+    m.fest = null;
+    if (CROP_BY_ID[cid]) toast(`${name}落幕了，${CROP_BY_ID[cid].name} 价格回落`);
+  }
+  checkRealDateFest(now);
+  const mask = document.getElementById('shopMask');
+  if (mask && mask.classList.contains('show') && shopTab === 'market'){
+    const b = document.getElementById('shopBody');
+    const st = b ? b.scrollTop : 0;
+    renderShop();
+    if (b) b.scrollTop = st; // 自动刷新不打断玩家滚动浏览
+  }
+}
+function renderMarket(body){
+  const m = state.market || (state.market = {hold:false, pressure:{}, stock:{}, fest:null, lastDecay:Date.now()});
+  const now = Date.now();
+  const bar = document.createElement('div');
+  bar.className = 'mkt-bar';
+  const modeBtn = document.createElement('button');
+  modeBtn.className = 'pixel-btn ' + (m.hold ? 'primary' : 'green');
+  modeBtn.textContent = '收获模式：' + (m.hold ? '囤货入库' : '自动出售') + '（点击切换）';
+  modeBtn.addEventListener('click', toggleHoldMode);
+  bar.appendChild(modeBtn);
+  const stockTotal = Object.keys(m.stock || {}).reduce((s, k) => s + (m.stock[k] || 0), 0);
+  const stockInfo = document.createElement('span');
+  stockInfo.style.cssText = 'font-size:12px;font-weight:800;color:#7a5a34;';
+  stockInfo.textContent = '仓库 ' + stockTotal + ' 件';
+  bar.appendChild(stockInfo);
+  body.appendChild(bar);
+  const tip = document.createElement('div');
+  tip.className = 'mkt-tip';
+  tip.innerHTML = '价格随<b>季节 · 供需 · 节日</b>波动：集中抛售会压价，放一会儿会回升；<b>囤货跨季卖价 +35%</b>；节日暴涨别错过。切到「囤货入库」后收获进仓库，在这里择机出售。';
+  body.appendChild(tip);
+  if (m.fest && m.fest.until > now){
+    const fest = document.createElement('div');
+    fest.className = 'mkt-fest';
+    fest.textContent = `🎉 ${m.fest.name}进行中：${CROP_BY_ID[m.fest.id].name} 收购价 ×${(+m.fest.mult).toFixed(1)}，剩余 ${Math.ceil((m.fest.until - now) / 1000)} 秒`;
+    body.appendChild(fest);
+  }
+  const up = upcomingRealFest(now);
+  if (up && !(m.fest && m.fest.name === up.rf.name)){
+    const soon = document.createElement('div');
+    soon.className = 'mkt-fest';
+    soon.style.borderColor = '#7a9a5a';
+    soon.textContent = `📅 行情预告：${up.days} 天后是${up.rf.name}，${CROP_BY_ID[up.rf.id].name} 预计 ×${up.rf.mult} 暴涨，可以提前囤货`;
+    body.appendChild(soon);
+  }
+  const grid = document.createElement('div');
+  grid.className = 'shop-grid';
+  CROPS.forEach(def => {
+    const price = Math.round(marketUnitPrice(def, now) * houseSellMult() * petSellMult());
+    const base = Math.round(def.sell * houseSellMult() * petSellMult());
+    const t = marketTrend(def.id);
+    const stock = (m.stock && m.stock[def.id]) || 0;
+    const card = document.createElement('div');
+    card.className = 'item-card';
+    const icon = document.createElement('canvas');
+    icon.width = 48; icon.height = 48;
+    icon.setAttribute('data-crop', def.id);
+    card.appendChild(icon);
+    const info = document.createElement('div');
+    info.className = 'info';
+    const cls = price > base ? 'up' : (price < base ? 'down' : 'flat');
+    const arrow = price > base ? ' ↑' : (price < base ? ' ↓' : '');
+    info.innerHTML =
+      `<div class="nm">${def.name} <span class="mkt-price ${cls}">${price} 金${arrow}</span>${inSeason(def.id) ? '' : ' <span class="tag">错季 +35%</span>'}</div>` +
+      `<div class="meta">${t.arrow} ${forecastOf(def.id)}<br>库存 <b>${stock}</b> 件 · 基准价 ${base} 金</div>`;
+    card.appendChild(info);
+    const sell = document.createElement('button');
+    sell.className = 'buy';
+    sell.textContent = stock > 0 ? '卖 ' + stock : '无库存';
+    sell.disabled = stock <= 0;
+    sell.addEventListener('click', () => sellStock(def.id, true));
+    card.appendChild(sell);
+    grid.appendChild(card);
+    renderCropIcon(icon, def.id);
+  });
+  body.appendChild(grid);
+}
+
 function openShop(tab){
   if (seedDrawerOpen) setSeedDrawer(false);
   if (placeMode) cancelPlaceMode(true);
@@ -7028,6 +7328,7 @@ function setShopTab(tab){
 function renderShop(){
   const body = $('#shopBody');
   body.innerHTML = '';
+  if (shopTab === 'market'){ renderMarket(body); return; }
   if (shopTab === 'seeds'){
     const grid = document.createElement('div');
     grid.className = 'shop-grid';
@@ -7045,7 +7346,7 @@ function renderShop(){
       const ok = inSeason(def.id);
       info.innerHTML =
         `<div class="nm">${def.name} <span class="tag ${def.rarity >= 2 ? 'epic' : (def.rarity >= 1 ? 'rare' : '')}">${RARITY[def.rarity]}</span>${ok ? '' : `<span class="tag">${seasonNameOf(def.id)}季限定</span>`}</div>` +
-        `<div class="meta">${ok ? currentSeason().name + '季当季作物' : seasonNameOf(def.id) + '季才能种'} · 成熟 ${fmtTime(def.grow)}<br>卖 <b>${Math.round(def.sell * houseSellMult() * petSellMult())}</b> 金币 · 已有 ${countSeeds(def.id)} 颗</div>`;
+        `<div class="meta">${ok ? currentSeason().name + '季当季作物' : seasonNameOf(def.id) + '季才能种'} · 成熟 ${fmtTime(def.grow)}<br>当前市价 <b>${Math.round(marketUnitPrice(def) * houseSellMult() * petSellMult())}</b> 金币 · 已有 ${countSeeds(def.id)} 颗</div>`;
       card.appendChild(info);
       const buy = document.createElement('button');
       buy.className = 'buy';
@@ -9070,7 +9371,7 @@ function renderGuide(){
       <td><canvas width="24" height="24" data-crop="${d.id}"></canvas>${d.name}</td>
       <td>${fmtTime(d.grow)}</td>
       <td>${seedPrice(d)}</td>
-      <td><b>${Math.round(d.sell * houseSellMult() * petSellMult())}</b></td>
+      <td><b>${Math.round(marketUnitPrice(d) * houseSellMult() * petSellMult())}</b></td>
       <td class="muted">${RARITY[d.rarity]}</td>
     </tr>`;
   }).join('');
@@ -9104,6 +9405,7 @@ function renderGuide(){
       <b>我的小屋：</b>走到小屋门口按动作键，可以升级小屋、更换角色装扮和房屋外观；买过的都会保存，随时切回来。<br>
       <b>斗兽场：</b>农场右下角有块斗兽场空地。农场等级由日常劳作积累（收获、种植、养殖产出、钓鱼、屠宰都会加经验），达到 Lv.${ARENA_LEVEL_REQ} 并花 ${ARENA_COST} 金币就能修建。修好后可以带战宠闯关（含大肥毛毛虫、捣蛋萝卜怪两个 BOSS），也能参加三局两胜的轮盘赛。赢了拿斗兽币，换专属皮肤、场地装扮和宠物零食；作物也能加工成零食。战宠输了不会受伤，只会累垮，喂零食就能恢复。<br>
       <b>一键农活：</b>右下角「一键收获播种」按钮：收获所有成熟作物，并用当前选中的种子把空田全部种好、浇好水；种子不够时会提示去商店补货。<br>
+      <b>市场行情：</b>商店「行情」页可以看每种作物的实时价格和预测。价格随季节、供需、节日波动：集中抛售会压价，等一会儿会回升，囤货跨季卖 +35%，节日会暴涨（感恩节南瓜、万圣节、圣诞星空果……）。切到「囤货入库」模式后，收获的作物先存仓库，之后择机高价出售，低买高卖赚差价。<br>
       <b>小提示：</b>越长久的作物越值钱；偶尔会有春雨、集市热潮、流星之类的小事件。<br>
       <b>存档：</b>自动保存。关掉网页再回来，作物会按真实时间继续长大。<br>
       <b>成就：</b>种植、收获、钓鱼、养殖、金币、小屋升级等方向都有成就，达成的瞬间会弹出提示，进度会一直保留。
@@ -9423,6 +9725,13 @@ function runRandomEvent(){
   if (document.hidden) return;
   const roll = Math.random();
   const p = state.player;
+
+  // 丰收节：市场行情节日事件（纯利好，囤货玩家可以高价出手）
+  if (!marketFestActive() && Math.random() < 0.16){
+    startRandomFestival();
+    saveGame(true);
+    return;
+  }
 
   if (roll < 0.19){
     const n = waterAllCrops();
@@ -11750,6 +12059,12 @@ function update(dt){
   if (state.coins > coinSeen + 3) setPlayerExpr('joy', 1500);
   coinSeen = state.coins;
 
+  // 市场行情心跳：供需衰减、节日维护、行情页自动刷新
+  if (nowMs > nextMarketAt){
+    nextMarketAt = nowMs + 5000;
+    marketTick();
+  }
+
   // 自动保存
   if (nowMs > nextAutosave){
     nextAutosave = nowMs + 9000;
@@ -12069,6 +12384,7 @@ function init(){
   updateCamera(1);
   applySceneUI();
   checkSeasonRollover();
+  checkRealDateFest(nowMs);
   updateSeasonChip();
   settleExpeditions(true);
   if (state.scene === 'raft') raftCatchUp();
