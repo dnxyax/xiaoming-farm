@@ -256,6 +256,18 @@
   .action-btn.harvest{background:radial-gradient(circle at 40% 30%,#fff6d0,#ffe071 62%,#f2a92b);animation:glowPulse 1.6s infinite;}
   @keyframes glowPulse{0%,100%{box-shadow:0 6px 0 #a86a1b,0 8px 0 var(--ink),inset 0 0 0 3px #fff6cf,0 0 0 0 rgba(255,207,92,.55)}50%{box-shadow:0 6px 0 #a86a1b,0 8px 0 var(--ink),inset 0 0 0 3px #fff6cf,0 0 0 12px rgba(255,207,92,0)}}
 
+  /* ---------- 一键收获播种 ---------- */
+  .quick-btn{
+    display:flex;align-items:center;gap:6px;padding:7px 14px;
+    border:3px solid var(--ink);border-radius:999px;background:#ffe9b8;
+    box-shadow:0 3px 0 #c99a5b,0 4px 0 var(--ink);
+    font-family:inherit;font-size:12.5px;font-weight:900;color:#5b3a11;
+    cursor:pointer;touch-action:manipulation;letter-spacing:.5px;
+    transition:transform .06s,box-shadow .06s;
+  }
+  .quick-btn svg{width:18px;height:18px;flex:none;}
+  .quick-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #c99a5b,0 2px 0 var(--ink);}
+
   /* ---------- 道具栏 ---------- */
   .action-row{display:flex;align-items:flex-end;justify-content:center;gap:9px;}
   .item-bar{display:flex;flex-direction:column;gap:7px;}
@@ -1216,6 +1228,9 @@
 
     <div class="action-wrap">
       <div class="action-info" id="actionInfo"></div>
+      <button class="quick-btn tap" id="btnQuickFarm" aria-label="一键收获并播种">
+        <svg><use href="#i-harvest"/></svg><span>一键收获播种</span>
+      </button>
       <div class="action-row">
         <div class="item-bar tap" id="itemBar">
           <button class="item-btn" id="btnFertilizer" data-item="fertilizer" aria-label="使用肥料">
@@ -6504,22 +6519,26 @@ function claimExpedition(uid){
   saveGame(true);
   renderFarm();
 }
-function plantCrop(i){
+function plantCrop(i, silent){
   const plot = state.plots[i];
-  if (!plot.unlocked || plot.crop) return;
+  if (!plot.unlocked || plot.crop) return false;
   const id = state.selected;
   const def = CROP_BY_ID[id];
-  if (!def) return;
+  if (!def) return false;
   if (!inSeason(id)){
-    toast('现在是' + currentSeason().full + '，' + def.name + '是' + seasonNameOf(id) + '季作物', 'warn');
-    sfx('error');
-    return;
+    if (!silent){
+      toast('现在是' + currentSeason().full + '，' + def.name + '是' + seasonNameOf(id) + '季作物', 'warn');
+      sfx('error');
+    }
+    return false;
   }
   if (countSeeds(id) <= 0){
-    openShop('seeds');
-    toast('没有这种种子了，去商店买一些吧', 'warn');
-    sfx('error');
-    return;
+    if (!silent){
+      openShop('seeds');
+      toast('没有这种种子了，去商店买一些吧', 'warn');
+      sfx('error');
+    }
+    return false;
   }
   state.seeds[id] = countSeeds(id) - 1;
   plot.crop = {id, growthAcc: 0, grownSince: Date.now(), watered: false, waterUntil: 0, pest: false};
@@ -6527,19 +6546,22 @@ function plantCrop(i){
   state.tutorialDone = true;
   const c = plotCenter(i);
   spawnParticles(c.x, c.y + 6, 'leaf', 7);
-  setPlayerExpr('happy', 900);
-  sfx('plant');
-  toast(`种下了${def.name}，记得浇水`);
-  hideIntro();
-  rebuildSeedbar();
-  updateCoins();
-  saveGame(true);
+  if (!silent){
+    setPlayerExpr('happy', 900);
+    sfx('plant');
+    toast(`种下了${def.name}，记得浇水`);
+    hideIntro();
+    rebuildSeedbar();
+    updateCoins();
+    saveGame(true);
+  }
+  return true;
 }
-function harvestPlot(i){
+function harvestPlot(i, silent){
   const plot = state.plots[i];
-  if (!plot.crop) return;
+  if (!plot.crop) return 0;
   const now = Date.now();
-  if (cropGrowth(plot, now) < 1) return;
+  if (cropGrowth(plot, now) < 1) return 0;
   const def = CROP_BY_ID[plot.crop.id];
   let gain = Math.round(def.sell * houseSellMult() * petSellMult());
   let double = false;
@@ -6564,13 +6586,16 @@ function harvestPlot(i){
   spawnParticles(c.x, c.y, 'coin', 14);
   spawnParticles(c.x, c.y - 4, 'sparkle', 8);
   spawnFloat(c.x, c.y - 22, '+' + gain, double ? '#ffe27a' : '#fff2b0');
-  setPlayerExpr('joy', 1500);
-  sfx('harvest');
-  PF.vibrate('light');
-  if (double) setTimeout(() => toast(`大丰收！${def.name}卖出了双倍价钱 +${gain}`, 'gold'), 120);
-  if (springBonus) setTimeout(() => toast(`春雨丰收！${def.name}多卖了 50% +${gain}`, 'gold'), 220);
-  updateCoins(true);
-  saveGame(true);
+  if (!silent){
+    setPlayerExpr('joy', 1500);
+    sfx('harvest');
+    PF.vibrate('light');
+    if (double) setTimeout(() => toast(`大丰收！${def.name}卖出了双倍价钱 +${gain}`, 'gold'), 120);
+    if (springBonus) setTimeout(() => toast(`春雨丰收！${def.name}多卖了 50% +${gain}`, 'gold'), 220);
+    updateCoins(true);
+    saveGame(true);
+  }
+  return gain;
 }
 function unlockPlot(i){
   if (state.plots[i].unlocked) return;
@@ -6638,6 +6663,64 @@ function doAction(){
   if (act.kind === 'wait'){ toast('还没成熟，再等等吧'); return; }
 }
 let actionCooldown = 0;
+
+/* ---------- 一键收获 + 播种 ---------- */
+function quickHarvestPlant(){
+  if (modalOpen()) return;
+  if (seedDrawerOpen) setSeedDrawer(false);
+  const now = Date.now();
+  const id = state.selected;
+  const def = CROP_BY_ID[id];
+  const offSeason = !!def && !inSeason(id);
+  let harvested = 0, planted = 0, lackSeed = 0;
+  // 1) 收获所有成熟作物（复用单块收获逻辑：双倍几率、集市热潮、春雨加成都生效）
+  state.plots.forEach((p, i) => {
+    if (!p.unlocked || !p.crop) return;
+    if (cropGrowth(p, now) >= 1 && harvestPlot(i, true) > 0) harvested++;
+  });
+  // 2) 用当前选中的种子种满空田，并顺手浇好水
+  if (def && !offSeason){
+    state.plots.forEach((p, i) => {
+      if (!p.unlocked || p.crop) return;
+      if (countSeeds(id) <= 0){ lackSeed++; return; }
+      if (plantCrop(i, true)){
+        planted++;
+        const t2 = Date.now();
+        freezeCrop(p, t2);
+        p.crop.watered = true;
+        p.crop.waterUntil = t2 + soilWaterMs(p);
+        p.crop.grownSince = t2;
+      }
+    });
+  }
+  if (!harvested && !planted){
+    if (offSeason){
+      toast('没有成熟的作物，而且' + def.name + '不是' + currentSeason().full + '的作物，种不下去', 'warn');
+    }else if (lackSeed){
+      toast('没有成熟的作物，' + def.name + '种子也不够了，去商店补一些吧', 'warn');
+      openShop('seeds');
+    }else{
+      toast('现在没有可收获或可播种的农田', 'warn');
+    }
+    sfx('error');
+    return;
+  }
+  const parts = [];
+  if (harvested) parts.push('收获 ' + harvested + ' 块');
+  if (planted) parts.push('播种 ' + planted + ' 块（已浇水）');
+  let msg = '一键农活：' + parts.join(' · ');
+  if (lackSeed) msg += '，种子不够 ' + lackSeed + ' 块';
+  if (offSeason) msg += '（' + def.name + '不合季，未播种）';
+  toast(msg, 'gold');
+  if (harvested) setPlayerExpr('joy', 1400);
+  sfx(harvested ? 'harvest' : 'plant');
+  PF.vibrate('medium');
+  if (planted) hideIntro();
+  updateCoins(true);
+  rebuildSeedbar();
+  refreshHUD(true);
+  saveGame(true);
+}
 
 /* ================= UI 基础 ================= */
 const $ = sel => document.querySelector(sel);
@@ -9020,6 +9103,7 @@ function renderGuide(){
       <b>自由布置：</b>商店里的装扮买下后，点击地图空地就能摆放；石子路、花丛想铺哪儿就铺哪儿。<br>
       <b>我的小屋：</b>走到小屋门口按动作键，可以升级小屋、更换角色装扮和房屋外观；买过的都会保存，随时切回来。<br>
       <b>斗兽场：</b>农场右下角有块斗兽场空地。农场等级由日常劳作积累（收获、种植、养殖产出、钓鱼、屠宰都会加经验），达到 Lv.${ARENA_LEVEL_REQ} 并花 ${ARENA_COST} 金币就能修建。修好后可以带战宠闯关（含大肥毛毛虫、捣蛋萝卜怪两个 BOSS），也能参加三局两胜的轮盘赛。赢了拿斗兽币，换专属皮肤、场地装扮和宠物零食；作物也能加工成零食。战宠输了不会受伤，只会累垮，喂零食就能恢复。<br>
+      <b>一键农活：</b>右下角「一键收获播种」按钮：收获所有成熟作物，并用当前选中的种子把空田全部种好、浇好水；种子不够时会提示去商店补货。<br>
       <b>小提示：</b>越长久的作物越值钱；偶尔会有春雨、集市热潮、流星之类的小事件。<br>
       <b>存档：</b>自动保存。关掉网页再回来，作物会按真实时间继续长大。<br>
       <b>成就：</b>种植、收获、钓鱼、养殖、金币、小屋升级等方向都有成就，达成的瞬间会弹出提示，进度会一直保留。
@@ -11857,6 +11941,7 @@ function bindInput(){
     tab.addEventListener('click', () => setHouseTab(tab.dataset.houseTab));
   });
   $('#placeCancel').addEventListener('click', () => cancelPlaceMode(true));
+  $('#btnQuickFarm').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); quickHarvestPlant(); });
 
   // 海上漂流筏 UI
   document.querySelectorAll('#sceneSwitch button').forEach(btn => {
