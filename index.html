@@ -343,6 +343,21 @@
   .photo-card .prow{display:flex;gap:6px;align-items:center;margin-top:6px;}
   .photo-card .pmeta{font-size:11px;color:#8a6a4a;font-weight:700;flex:1;}
 
+  /* ---------- 休息系统 ---------- */
+  .rest-btns{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+  .rest-btns .pixel-btn{display:flex;flex-direction:column;gap:3px;align-items:center;padding:10px;}
+  .rest-btns .hint{font-size:10.5px;font-weight:700;opacity:.65;}
+  .rest-scene{position:relative;height:120px;border:3px solid var(--ink);border-radius:5px;overflow:hidden;background:linear-gradient(180deg,#bfe3f5,#eaf6db);}
+  .rest-scene.nap{background:linear-gradient(180deg,#2c3a6a,#4a5a8a);}
+  .rest-clouds i{position:absolute;top:18px;left:-45px;width:38px;height:12px;background:#fff;border-radius:8px;opacity:.85;animation:cloudDrift 9s linear infinite;}
+  .rest-clouds i:nth-child(2){top:44px;animation-duration:13s;animation-delay:-5s;}
+  .rest-clouds i:nth-child(3){top:70px;animation-duration:17s;animation-delay:-9s;}
+  @keyframes cloudDrift{from{left:-45px}to{left:105%}}
+  .rest-zzz{position:absolute;right:16px;top:12px;color:#ffe9a6;font-weight:900;font-size:18px;letter-spacing:2px;animation:zzzFloat 2.4s ease-in-out infinite;}
+  @keyframes zzzFloat{0%,100%{transform:translateY(0);opacity:.7}50%{transform:translateY(-8px);opacity:1}}
+  .rest-text{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:12.5px;font-weight:800;color:#4a3a20;}
+  .rest-scene.nap .rest-text{color:#ffe9a6;}
+
   /* ---------- 道具栏 ---------- */
   .action-row{display:flex;align-items:flex-end;justify-content:center;gap:9px;}
   .item-bar{display:flex;flex-direction:column;gap:7px;}
@@ -1380,6 +1395,16 @@
     </div>
   </div>
 
+  <div class="modal-mask" id="restMask">
+    <div class="modal pixel-panel">
+      <div class="modal-head">
+        <div class="modal-title"><svg><use href="#i-heart"/></svg><span id="restTitle">休息一会儿</span></div>
+        <button class="close-btn" data-close="restMask" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body" id="restBody"></div>
+    </div>
+  </div>
+
   <div class="modal-mask" id="albumMask">
     <div class="modal pixel-panel">
       <div class="modal-head">
@@ -2342,6 +2367,12 @@ const ROCKS = [
   {x:36, y:21}, {x:38, y:27}, {x:40, y:26}, {x:42, y:28},
   {x:43, y:26}, {x:41, y:29}, {x:44, y:23}, {x:39, y:24}
 ];
+/* ---------- 休息点：吊床 / 稻草堆 / 屋檐长椅 ---------- */
+const REST_SPOTS = [
+  {id:'hammock',  name:'樱花树下的吊床', x:33, y:4,  text:'躺在樱花树下的吊床里，花瓣一片一片飘下来…'},
+  {id:'haystack', name:'稻草堆',        x:10, y:18, text:'钻进软软的稻草堆，阳光晒得暖洋洋…'},
+  {id:'bench',    name:'池塘边长椅',    x:21, y:9,  text:'坐在池塘边的长椅上，风里有水的味道…'}
+];
 
 /* ---------- 工具 ---------- */
 const clamp = (v,a,b) => v < a ? a : (v > b ? b : v);
@@ -2416,10 +2447,12 @@ function freshState(){
     pets: [],
     achievements: {},
     stats: {harvested: 0, planted: 0, earned: 0, adopted: 0, productsMade: 0, slaughtered: 0},
-    buffs: {sellUntil: 0},
+    buffs: {sellUntil: 0, moodUntil: 0},
     market: {hold: false, pressure: {}, stock: {}, fest: null, lastDecay: Date.now()},
     explore: {},
     casual: false,
+    rest: {naps: 0, idles: 0},
+    trinkets: {leaf: 0, berry: 0, feather: 0},
     arenaBuilt: false,
     arenaCoins: 0,
     arenaStage: 0,
@@ -2642,6 +2675,14 @@ function applySaveRaw(raw){
     if (!CROP_BY_ID[state.selected]) state.selected = 'carrot';
     state.seedDrawerOpen = !!state.seedDrawerOpen;
     state.buffs = state.buffs || {sellUntil: 0};
+    state.buffs.sellUntil = +state.buffs.sellUntil || 0;
+    state.buffs.moodUntil = +state.buffs.moodUntil || 0;
+    /* ---- 休息与收藏品存档兼容 ---- */
+    state.rest = (state.rest && typeof state.rest === 'object') ? state.rest : {naps: 0, idles: 0};
+    state.rest.naps = Math.max(0, Math.floor(+state.rest.naps || 0));
+    state.rest.idles = Math.max(0, Math.floor(+state.rest.idles || 0));
+    state.trinkets = (state.trinkets && typeof state.trinkets === 'object') ? state.trinkets : {leaf: 0, berry: 0, feather: 0};
+    ['leaf', 'berry', 'feather'].forEach(k => { state.trinkets[k] = Math.max(0, Math.floor(+state.trinkets[k] || 0)); });
     state.stats = Object.assign({harvested:0, planted:0, earned:0, adopted:0, productsMade:0, slaughtered:0}, state.stats || {});
     state.achievements = (state.achievements && typeof state.achievements === 'object') ? state.achievements : {};
     Object.keys(state.achievements).forEach(id => {
@@ -5189,6 +5230,9 @@ function isBlockedTile(tx, ty){
   for (let i = 0; i < ROCKS.length; i++){
     if (ROCKS[i].x === tx && ROCKS[i].y === ty) return true;
   }
+  for (let i = 0; i < REST_SPOTS.length; i++){
+    if (REST_SPOTS[i].x === tx && REST_SPOTS[i].y === ty) return true;
+  }
   if (tx >= HOUSE.x && tx < HOUSE.x + HOUSE.w && ty >= HOUSE.y && ty < HOUSE.y + HOUSE.h) return true;
   if (tx >= SHOP.x && tx < SHOP.x + SHOP.w && ty >= SHOP.y && ty < SHOP.y + SHOP.h) return true;
   if (state.barn && tx >= BARN.x && tx < BARN.x + BARN.w && ty >= BARN.y && ty < BARN.y + BARN.h) return true;
@@ -5281,6 +5325,17 @@ function findTarget(){
     bestD = ard;
     best = {type: 'arena'};
   }
+  // 小生灵（无惩罚惊喜事件）与休息点
+  if (critter){
+    const cd = Math.hypot(critter.x - p.x, critter.y - (p.y - 8));
+    if (cd < 58 && cd < bestD){ bestD = cd; best = {type: 'critter'}; }
+  }
+  for (let i = 0; i < REST_SPOTS.length; i++){
+    const rs = REST_SPOTS[i];
+    const rp = {x: (rs.x + 0.5) * TILE, y: (rs.y + 1) * TILE + 6};
+    const rd = Math.hypot(rp.x - p.x, rp.y - (p.y - 8));
+    if (rd < 62 && rd < bestD){ bestD = rd; best = {type: 'rest', i}; }
+  }
   // 抱宠物：只在空旷处、且不在水边时作为目标，避免挡住商店/钓鱼
   if (state.pet && !best && !nearWater()){
     const pd = Math.hypot(petPos.x - p.x, petPos.y - (p.y - 8));
@@ -5314,6 +5369,13 @@ function getAction(tgt){
   if (tgt.type === 'arena') return {kind: 'arena', label: state.arenaBuilt ? '斗兽场' : '建斗兽场', icon: '#i-arena'};
   if (tgt.type === 'pet') return {kind: 'carrypet', label: '抱起宠物', icon: '#i-heart'};
   if (tgt.type === 'animal') return {kind: 'carryan', label: '抱起', icon: '#i-heart'};
+  if (tgt.type === 'critter' && critter){
+    if (critter.kind === 'cat') return {kind: 'critter', label: countItem('feed') > 0 ? '喂小猫' : '摸摸猫', icon: '#i-heart'};
+    if (critter.kind === 'squirrel') return {kind: 'critter', label: '捡起坚果', icon: '#i-bag'};
+    if (critter.kind === 'bard') return {kind: 'critter', label: '听一首', icon: '#i-sound-on'};
+    return {kind: 'critter', label: '采蘑菇', icon: '#i-sprout'};
+  }
+  if (tgt.type === 'rest') return {kind: 'rest', label: '休息一会儿', icon: '#i-heart'};
   if (tgt.type === 'water') return {kind: 'fish', label: '钓鱼', icon: '#i-fish'};
   const plot = state.plots[tgt.i];
   if (!plot.unlocked){
@@ -6835,6 +6897,7 @@ function harvestPlot(i, silent){
   let springBonus = false;
   const boosted = state.buffs.sellUntil > now;
   if (boosted) gain *= 2;
+  if ((state.buffs.moodUntil || 0) > now) gain = Math.round(gain * 1.1); // 艺人小曲的心情加成
   if (Math.random() < 0.10){
     gain *= 2;
     double = true;
@@ -6923,6 +6986,8 @@ function doAction(){
   if (tgt.type === 'arena'){ openArena(); return; }
   if (tgt.type === 'pet'){ pickUpPet(); return; }
   if (tgt.type === 'animal'){ pickUpAnimal(tgt.uid); return; }
+  if (act.kind === 'critter'){ interactCritter(); return; }
+  if (act.kind === 'rest'){ openRest(tgt.i); return; }
   if (tgt.type === 'water'){ startFishing(); return; }
   if (act.kind === 'land'){ unlockPlot(tgt.i); return; }
   if (act.kind === 'plant'){ plantCrop(tgt.i); return; }
@@ -9618,6 +9683,8 @@ function renderGuide(){
       <b>探索地图：</b>农场东边是樱花林（深处藏着隐藏小花海），南边有小溪与小山坡；站在小木桥上也能钓鱼。夜里偶尔有流星雨，点「许愿」能收到小惊喜。四处走走，处处都是彩蛋。<br>
       <b>纯休闲模式：</b>顶栏的叶子按钮一键切换：收起金币、提示条和所有经营按钮，作物不生虫、屏幕不跳收益数字，只保留风景与互动。想赚钱随时切回来，进度一直都在。<br>
       <b>拍照：</b>顶栏相机按钮进入拍照模式。风景模式是第一人称视角（隐藏人物、放大取景），走动构图后按快门；翻转可切自拍模式，角色会站到镜头前。内置暖阳/清冷/复古/黑白滤镜，照片自动存入相册（最多 ${PHOTO_MAX} 张），可随时下载保存。樱花林、流星雨夜里拍照最出片。<br>
+      <b>小惊喜：</b>散步时偶尔会遇到迷路的小猫、掉坚果的松鼠、弹小曲的流浪艺人和树荫下的野蘑菇——全部只有惊喜没有失败，碰到就是赚到。<br>
+      <b>休息一会儿：</b>樱花林里有吊床、田边有稻草堆、池塘边有长椅，走近按动作键就能休息。小睡一觉作物会悄悄加速生长 90 秒；纯发呆看云什么都不用干。醒来大概率捡到好看的叶子、野果或羽毛，纯粹的小纪念。<br>
       <b>小提示：</b>越长久的作物越值钱；偶尔会有春雨、集市热潮、流星之类的小事件。<br>
       <b>存档：</b>自动保存。关掉网页再回来，作物会按真实时间继续长大。<br>
       <b>成就：</b>种植、收获、钓鱼、养殖、金币、小屋升级等方向都有成就，达成的瞬间会弹出提示，进度会一直保留。
@@ -9630,6 +9697,13 @@ function renderGuide(){
       小屋 <b>Lv.${houseLevel()}</b> · 锄头 <b>${hoeInfo().name}</b> · 钓鱼 <b>${state.fishCaught}</b> 条 ·
       动物 <b>${state.animals.length}</b> 只 · 农产价值 <b>${productsValue()}</b> 金币 ·
       农场 <b>Lv.${farmLevel()}</b> · 斗兽场 <b>${state.arenaBuilt ? '已修建' : '未修建'}</b>（${state.arenaStage}/${ARENA_STAGE_COUNT}）
+    </div>
+    <div class="tips" style="margin-top:6px;background:#eef6e4;border-color:#c9dcb0;color:#5f7d33;">
+      🍃 收藏与休憩：叶子 <b>${(state.trinkets && state.trinkets.leaf) || 0}</b> ·
+      野果 <b>${(state.trinkets && state.trinkets.berry) || 0}</b> ·
+      羽毛 <b>${(state.trinkets && state.trinkets.feather) || 0}</b> ·
+      小睡 <b>${(state.rest && state.rest.naps) || 0}</b> 次 ·
+      发呆 <b>${(state.rest && state.rest.idles) || 0}</b> 次
     </div>
     <div style="margin-top:8px;font-size:11px;color:#8a6a4a;line-height:1.5">
       <b>存档：</b>版本 v${state.sv || SAVE_VERSION} · 上次保存 ${formatSaveTime(state.savedAt)} ·
@@ -9779,9 +9853,12 @@ function refreshHUD(force){
   }
   updateSeasonChip();
   // buff
-  if (state.buffs.sellUntil > nowMs){
+  const moodLeft = (state.buffs.moodUntil || 0) - nowMs;
+  if (state.buffs.sellUntil > nowMs || moodLeft > 0){
     buffChip.classList.add('show');
-    const bt = '集市热潮 · 金币翻倍 ' + Math.ceil((state.buffs.sellUntil - nowMs) / 1000) + 's';
+    const bt = state.buffs.sellUntil > nowMs
+      ? '集市热潮 · 金币翻倍 ' + Math.ceil((state.buffs.sellUntil - nowMs) / 1000) + 's'
+      : '心情愉悦 · 收获 +10% ' + Math.ceil(moodLeft / 1000) + 's';
     if (bt !== lastBuffText){ lastBuffText = bt; buffText.textContent = bt; }
   }else{
     buffChip.classList.remove('show');
@@ -10314,6 +10391,250 @@ function renderAlbum(){
   });
 }
 
+/* ================= 无惩罚小事件：路过的小生灵 ================= */
+let critter = null;
+let nextCritterAt = Date.now() + rand(70, 140) * 1000;
+const CRITTER_MSGS = {
+  cat: '一只迷路的小猫蹭到了你腿边，喵喵叫着',
+  squirrel: '一只松鼠慌慌张张跑过，掉了一颗坚果！',
+  bard: '一位流浪艺人路过农场，向你点头微笑',
+  mushroom: '树荫下悄悄冒出了一簇野蘑菇'
+};
+function updateCritter(now){
+  if (critter){
+    if (now > critter.until){
+      spawnParticles(critter.x, critter.y - 10, 'sparkle', 6);
+      critter = null;
+    }
+    return;
+  }
+  if (now < nextCritterAt) return;
+  nextCritterAt = now + rand(80, 160) * 1000;
+  if (document.hidden || modalOpen() || fishing.active || photoMode.active || carried) return;
+  const p = state.player;
+  const kind = pick(['cat', 'squirrel', 'bard', 'mushroom']);
+  const ang = rand(0, Math.PI * 2);
+  const dist = rand(70, 130);
+  let x = clamp(p.x + Math.cos(ang) * dist, TILE, (WORLD_W - 1) * TILE);
+  let y = clamp(p.y + Math.sin(ang) * dist, TILE, (WORLD_H - 1) * TILE);
+  const t = tileAt(x, y);
+  if (isBlockedTile(t.x, t.y) || isPlotTile(t.x, t.y)){ x = p.x + 46; y = p.y + 24; }
+  critter = {kind, x, y, until: now + 50000, born: now};
+  toast(CRITTER_MSGS[kind], 'gold');
+  sfx('event');
+}
+function interactCritter(){
+  if (!critter) return;
+  const kind = critter.kind;
+  const x = critter.x, y = critter.y;
+  const casual = !!state.casual;
+  critter = null;
+  setPlayerExpr('joy', 1600);
+  if (kind === 'cat'){
+    if (countItem('feed') > 0){
+      state.items.feed = countItem('feed') - 1;
+      refreshItemBar();
+      const coins = Math.round(rand(80, 150));
+      state.coins += coins;
+      updateCoins(true);
+      spawnParticles(x, y - 12, 'heart', 10);
+      spawnFloat(x, y - 26, '喵~', '#ffc9d9');
+      if (Math.random() < 0.4){
+        const id = pick(['strawberry', 'grape', 'blueberry']);
+        addSeeds(id, 2);
+        rebuildSeedbar();
+        toast('小猫吃饱后打了个滚，帮你刨出了 2 颗' + CROP_BY_ID[id].name + '种子！', 'gold');
+      }else{
+        toast(casual ? '小猫吃饱啦，满足地呼噜呼噜，还留下了谢礼' : '小猫吃饱啦，满足地呼噜呼噜（谢礼 +' + coins + ' 金币）', 'gold');
+      }
+    }else{
+      const coins = Math.round(rand(20, 50));
+      state.coins += coins;
+      updateCoins(true);
+      spawnParticles(x, y - 12, 'heart', 8);
+      toast(casual ? '你摸了摸小猫，它蹭了蹭你的手心' : '你摸了摸小猫，它蹭了蹭你的手心（+' + coins + ' 金币）', 'gold');
+    }
+  }else if (kind === 'squirrel'){
+    const id = pick(['grape', 'blueberry', 'starfruit']);
+    addSeeds(id, Math.random() < 0.35 ? 2 : 1);
+    rebuildSeedbar();
+    spawnParticles(x, y - 12, 'leaf', 8);
+    spawnFloat(x, y - 26, '谢谢！', '#d8f5a8');
+    toast('帮松鼠捡回了坚果，它回赠你稀有树种：' + CROP_BY_ID[id].name + '种子', 'gold');
+  }else if (kind === 'bard'){
+    state.buffs.moodUntil = Date.now() + 240000;
+    spawnParticles(x, y - 20, 'sparkle', 12);
+    sfx('levelup');
+    toast(casual ? '艺人弹了一首欢快的小曲，你跟着哼了很久，心情特别好' : '艺人弹了一首欢快的小曲，心情大好：4 分钟内收获金币 +10%', 'gold');
+  }else{
+    const coins = Math.round(rand(30, 90));
+    state.coins += coins;
+    updateCoins(true);
+    spawnParticles(x, y - 8, 'leaf', 6);
+    if (Math.random() < 0.3){
+      addSeeds('blueberry', 1);
+      rebuildSeedbar();
+      toast('采到一簇新鲜的野蘑菇，蘑菇底下还藏着 1 颗蓝莓种子', 'gold');
+    }else{
+      toast(casual ? '采到一簇新鲜的野蘑菇，篮子香喷喷' : '采到一簇新鲜的野蘑菇，换了 ' + coins + ' 金币', 'gold');
+    }
+  }
+  sfx('coin');
+  saveGame(true);
+}
+function drawCritter(c, t){
+  const bob = Math.sin(t * 0.004 + c.born * 0.001) * 1.5;
+  const x = Math.round(c.x), y = Math.round(c.y + bob);
+  shadowUnder(x, y + 2, 9, 3.5);
+  if (c.kind === 'cat'){
+    px(x + 5, y - 14, 3, 10, '#d8924a');
+    px(x - 8, y - 10, 14, 9, '#e8a35c');
+    px(x - 10, y - 18, 10, 9, '#f2b06a');
+    px(x - 10, y - 21, 3, 4, '#e8a35c');
+    px(x - 3, y - 21, 3, 4, '#e8a35c');
+    px(x - 8, y - 15, 2, 2, '#3b2414');
+    px(x - 4, y - 15, 2, 2, '#3b2414');
+    px(x - 6, y - 12, 2, 1, '#c0563c');
+  }else if (c.kind === 'squirrel'){
+    px(x + 3, y - 18, 6, 12, '#8a5230');
+    px(x + 4, y - 21, 5, 5, '#a06a3c');
+    px(x - 6, y - 9, 11, 8, '#b0713f');
+    px(x - 9, y - 17, 7, 8, '#c07f4a');
+    px(x - 8, y - 14, 2, 2, '#3b2414');
+    px(x - 7, y - 2, 4, 4, '#9c6b45');
+    px(x - 6, y - 3, 2, 2, '#c9955f');
+  }else if (c.kind === 'bard'){
+    px(x - 6, y - 24, 12, 17, '#7a5aa0');
+    px(x - 5, y - 32, 10, 8, '#f0c8a0');
+    px(x - 7, y - 36, 14, 4, '#5a3a72');
+    px(x - 3, y - 29, 2, 2, '#3b2414');
+    px(x + 1, y - 29, 2, 2, '#3b2414');
+    px(x + 5, y - 20, 8, 6, '#c98752');
+    px(x + 7, y - 19, 4, 4, '#8a5b38');
+    if (Math.sin(t * 0.005) > 0){
+      px(x + 12, y - 34, 2, 4, '#5a3a72');
+      px(x + 11, y - 31, 3, 2, '#5a3a72');
+    }
+  }else{
+    px(x - 2, y - 8, 4, 7, '#f0e6d2');
+    px(x - 6, y - 13, 12, 6, '#c0563c');
+    px(x - 4, y - 12, 2, 2, '#fff6df');
+    px(x + 1, y - 11, 2, 2, '#fff6df');
+    px(x + 6, y - 5, 3, 4, '#f0e6d2');
+    px(x + 3, y - 9, 9, 5, '#a04030');
+    px(x - 8, y - 4, 3, 3, '#f0e6d2');
+    px(x - 9, y - 7, 5, 3, '#d06848');
+  }
+}
+
+/* ================= 休息系统：吊床 / 稻草堆 / 长椅 ================= */
+let restTimer = null;
+let restSpotIdx = -1;
+let restMode = '';
+function openRest(i){
+  if (modalOpen()) return;
+  restSpotIdx = i;
+  restMode = '';
+  const rs = REST_SPOTS[i];
+  if (!rs) return;
+  const body = $('#restBody');
+  const title = document.getElementById('restTitle');
+  if (title) title.textContent = rs.name + ' · 休息一会儿';
+  body.innerHTML =
+    `<div class="tips" style="text-align:center">${rs.text}<br><span style="opacity:.7">（随时可以起身，没有任何损失）</span></div>` +
+    `<div class="rest-btns">` +
+    `<button class="pixel-btn primary" id="restNap">小睡一会儿<span class="hint">作物悄悄加速生长 90 秒</span></button>` +
+    `<button class="pixel-btn green" id="restIdle">发发呆看云<span class="hint">什么都不干，也很好</span></button>` +
+    `</div>`;
+  body.querySelector('#restNap').addEventListener('click', () => startRest('nap'));
+  body.querySelector('#restIdle').addEventListener('click', () => startRest('idle'));
+  $('#restMask').classList.add('show');
+  hideIntro();
+  sfx('click');
+}
+function startRest(mode){
+  restMode = mode;
+  const secs = mode === 'nap' ? 8 : 10;
+  const body = $('#restBody');
+  body.innerHTML =
+    `<div class="rest-scene ${mode}">` +
+    `<div class="rest-clouds"><i></i><i></i><i></i></div>` +
+    (mode === 'nap' ? '<div class="rest-zzz">Z z z</div>' : '') +
+    `<div class="rest-text">${mode === 'nap' ? '打了个盹儿，梦里也是丰收…' : '云慢慢地飘，叶子轻轻地晃…'}</div>` +
+    `</div>` +
+    `<div class="rest-btns"><button class="pixel-btn" id="restEarly">提前起身</button></div>`;
+  body.querySelector('#restEarly').addEventListener('click', () => finishRest());
+  if (restTimer) clearTimeout(restTimer);
+  restTimer = setTimeout(finishRest, secs * 1000);
+  sfx('water');
+}
+function cancelRest(){
+  if (restTimer){ clearTimeout(restTimer); restTimer = null; }
+  restMode = '';
+}
+function finishRest(){
+  if (restTimer){ clearTimeout(restTimer); restTimer = null; }
+  if (!restMode) return;
+  const mode = restMode;
+  restMode = '';
+  closeModal('restMask');
+  if (!state.rest) state.rest = {naps: 0, idles: 0};
+  if (mode === 'nap'){
+    state.rest.naps++;
+    const shift = 90000;
+    let n = 0;
+    state.plots.forEach(p => {
+      if (p.unlocked && p.crop && !p.crop.pest){
+        p.crop.grownSince = (p.crop.grownSince || Date.now()) - shift;
+        n++;
+      }
+    });
+    toast(n > 0 ? '睡了一小觉，' + n + ' 块田的作物悄悄长了 90 秒' : '睡了一小觉，精神多了', 'gold');
+  }else{
+    state.rest.idles++;
+    toast('发了一会儿呆，云很好看，风也很温柔');
+  }
+  setPlayerExpr('joy', 1800);
+  if (Math.random() < 0.7){
+    if (!state.trinkets) state.trinkets = {leaf: 0, berry: 0, feather: 0};
+    const gift = pick(['leaf', 'berry', 'feather']);
+    state.trinkets[gift] = (state.trinkets[gift] || 0) + 1;
+    const names = {leaf: '一片好看的叶子', berry: '一颗野果', feather: '一根柔软的羽毛'};
+    spawnFloat(state.player.x, state.player.y - 30, names[gift], '#d8f5a8');
+    setTimeout(() => toast('醒来发现身边有' + names[gift] + '，收进口袋（收藏品 +1）', 'gold'), 500);
+  }
+  spawnParticles(state.player.x, state.player.y - 16, 'sparkle', 10);
+  sfx('levelup');
+  saveGame(true);
+  refreshHUD(true);
+}
+function drawRestSpot(rs, t){
+  const bx = (rs.x + 0.5) * TILE, by = (rs.y + 1) * TILE;
+  const sway = Math.sin(t * 0.0016 + rs.x) * 1;
+  shadowUnder(bx, by - 2, 16, 5);
+  if (rs.id === 'hammock'){
+    px(bx - 18, by - 27, 3, 26, '#8a5b38');
+    px(bx + 15, by - 27, 3, 26, '#8a5b38');
+    for (let k = 0; k < 5; k++){
+      px(bx - 15 + k * 6, by - 17 + (2 - Math.abs(k - 2)) + Math.round(sway), 6, 8, k % 2 ? '#fff6df' : '#e2604a');
+    }
+  }else if (rs.id === 'haystack'){
+    px(bx - 15, by - 14, 30, 13, '#d8b25c');
+    px(bx - 11, by - 22, 22, 9, '#e6c476');
+    px(bx - 6, by - 27, 12, 6, '#f0d48e');
+    px(bx - 12, by - 8, 24, 2, '#b8923e');
+    px(bx - 3, by - 20, 2, 8, '#c4a04a');
+    px(bx + 5, by - 18, 2, 6, '#c4a04a');
+  }else{
+    px(bx - 12, by - 22, 3, 14, '#8a5b38');
+    px(bx + 9, by - 22, 3, 14, '#8a5b38');
+    px(bx - 14, by - 18, 28, 3, '#c98752');
+    px(bx - 14, by - 10, 28, 4, '#d89a63');
+    px(bx - 12, by - 6, 3, 6, '#8a5b38');
+    px(bx + 9, by - 6, 3, 6, '#8a5b38');
+  }
+}
+
 /* ================= 渲染 ================= */
 function clampCamera(){
   const maxX = WORLD_W * TILE - VW;
@@ -10444,6 +10765,8 @@ function render(){
   if (state.machine) items.push({y: (MACHINE_POS.y + 1) * TILE, draw: () => drawMachine(at)});
   TREES.forEach(tr => items.push({y: (tr.y + 1) * TILE, draw: () => drawTree(tr.x, tr.y, tr.v, at)}));
   ROCKS.forEach(rk => items.push({y: (rk.y + 1) * TILE, draw: () => drawRock(rk.x, rk.y)}));
+  REST_SPOTS.forEach(rs => items.push({y: (rs.y + 1) * TILE, draw: () => drawRestSpot(rs, at)}));
+  if (critter) items.push({y: critter.y, draw: () => drawCritter(critter, at)});
   state.plots.forEach((p, i) => {
     const row = Math.floor(i / PLOT_COLS);
     items.push({y: (PLOT_OY + row + 1) * TILE, draw: () => drawPlot(i, at)});
@@ -12591,6 +12914,9 @@ function update(dt){
   checkExploreDiscovery();
   updateMeteorShower(nowMs);
 
+  // 路过的无惩罚小事件
+  updateCritter(nowMs);
+
   // 随机事件
   if (nowMs > nextEventAt) runRandomEvent();
 
@@ -12740,6 +13066,8 @@ function bindInput(){
   $('#photoFilter').addEventListener('click', e => { e.stopPropagation(); photoMode.filter = (photoMode.filter + 1) % PHOTO_FILTERS.length; updatePhotoLabels(); sfx('click'); });
   $('#photoClose').addEventListener('click', e => { e.stopPropagation(); exitPhotoMode(); });
   $('#photoAlbumBtn').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); openAlbum(); });
+  const restClose = document.querySelector('#restMask .close-btn');
+  if (restClose) restClose.addEventListener('click', cancelRest);
   const shareBtn = $('#btnShare');
   if (shareBtn) shareBtn.addEventListener('click', () => {
     ensureAudio();
