@@ -280,6 +280,18 @@
   .mkt-price.down{color:#c0563c;}
   .mkt-price.flat{color:#7a5a34;}
 
+  /* ---------- 流星雨许愿按钮 ---------- */
+  .wish-btn{
+    position:absolute;top:calc(118px + var(--safe-t));left:50%;transform:translateX(-50%) scale(0);
+    padding:9px 20px;border:3px solid var(--ink);border-radius:999px;
+    background:linear-gradient(180deg,#3a4a7a,#263256);color:#ffe9a6;
+    font-family:inherit;font-size:13.5px;font-weight:900;letter-spacing:2px;cursor:pointer;
+    box-shadow:0 3px 0 #1a2340,0 4px 0 var(--ink);z-index:8;
+    transition:transform .18s ease;pointer-events:none;touch-action:manipulation;
+  }
+  .wish-btn.show{transform:translateX(-50%) scale(1);pointer-events:auto;animation:wishPulse 1.2s infinite;}
+  @keyframes wishPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.3)}}
+
   /* ---------- 道具栏 ---------- */
   .action-row{display:flex;align-items:flex-end;justify-content:center;gap:9px;}
   .item-bar{display:flex;flex-direction:column;gap:7px;}
@@ -1200,6 +1212,7 @@
         <div class="fish-cursor" id="fishCursor"></div>
       </div>
     </div>
+    <button class="wish-btn tap" id="wishBtn" aria-label="对着流星许愿">🌠 许愿</button>
     <div class="toast-wrap" id="toastWrap"></div>
     <div class="intro-note" id="introNote">摇杆或 WASD 走路，靠近田边按右下角按钮</div>
 
@@ -1675,8 +1688,8 @@ const SAVE_BACKUP_COUNT = 3;
 const SAVE_BACKUP_INTERVAL = 90 * 1000;
 const SAVE_META_KEY = SAVE_KEY + '_meta';
 const TILE = 32;
-const WORLD_W = 30;
-const WORLD_H = 20;
+const WORLD_W = 46;
+const WORLD_H = 30;
 const PLOT_COLS = 7;
 const PLOT_ROWS = 5;
 const PLOT_COUNT = PLOT_COLS * PLOT_ROWS;
@@ -2179,7 +2192,17 @@ const TREES = [
   {x:15, y:2, v:1}, {x:16, y:6, v:0}, {x:16, y:12, v:2},
   {x:8, y:16, v:0}, {x:13, y:16, v:1}, {x:18, y:17, v:0},
   {x:24, y:15, v:2}, {x:27, y:12, v:1}, {x:20, y:18, v:0},
-  {x:28, y:17, v:2}, {x:27, y:2, v:0}, {x:18, y:9, v:1}
+  {x:28, y:17, v:2}, {x:27, y:2, v:0}, {x:18, y:9, v:1},
+  /* ---- 东侧樱花林（扩展区 x31-45）---- */
+  {x:31, y:2, v:2}, {x:33, y:5, v:2}, {x:31, y:8, v:2}, {x:34, y:11, v:2},
+  {x:32, y:14, v:2}, {x:35, y:17, v:2}, {x:31, y:18, v:1}, {x:36, y:3, v:2},
+  {x:38, y:6, v:2}, {x:37, y:9, v:0}, {x:39, y:12, v:2}, {x:36, y:15, v:2},
+  {x:38, y:18, v:2}, {x:41, y:8, v:2}, {x:43, y:11, v:2}, {x:40, y:14, v:1},
+  {x:42, y:17, v:2}, {x:45, y:7, v:2}, {x:44, y:14, v:2}, {x:45, y:18, v:0},
+  {x:33, y:1, v:2}, {x:35, y:7, v:2}, {x:41, y:16, v:2}, {x:45, y:2, v:2},
+  /* ---- 南侧溪畔与山坡（扩展区 y20-29）---- */
+  {x:3, y:22, v:0}, {x:6, y:26, v:1}, {x:14, y:28, v:0}, {x:18, y:27, v:2},
+  {x:26, y:27, v:0}, {x:31, y:27, v:1}, {x:34, y:28, v:0}
 ];
 const PATH_TILES = (function(){
   const s = new Set();
@@ -2197,6 +2220,20 @@ function isPond(tx, ty){
   const wob = Math.sin(tx * 1.7 + ty * 2.3) * 0.10 + Math.cos(tx * 0.8 - ty * 1.9) * 0.06;
   return dx * dx + dy * dy < 1 + wob;
 }
+
+/* ---------- 扩展地图：南侧小溪（可钓鱼）、小木桥、山坡岩石 ---------- */
+function streamCenterY(tx){ return 23 + Math.round(Math.sin(tx * 0.42) * 1.6); }
+function isStream(tx, ty){
+  if (tx < 2 || tx > 41 || ty < 20 || ty > 28) return false;
+  const cy = streamCenterY(tx);
+  return Math.abs(ty - cy) <= (hash2(tx, 7) > 0.72 ? 1 : 0);
+}
+function isBridge(tx, ty){ return isStream(tx, ty) && (tx === 9 || tx === 10 || tx === 22 || tx === 23); }
+function isWaterTile(tx, ty){ return isPond(tx, ty) || (isStream(tx, ty) && !isBridge(tx, ty)); }
+const ROCKS = [
+  {x:36, y:21}, {x:38, y:27}, {x:40, y:26}, {x:42, y:28},
+  {x:43, y:26}, {x:41, y:29}, {x:44, y:23}, {x:39, y:24}
+];
 
 /* ---------- 工具 ---------- */
 const clamp = (v,a,b) => v < a ? a : (v > b ? b : v);
@@ -2273,6 +2310,7 @@ function freshState(){
     stats: {harvested: 0, planted: 0, earned: 0, adopted: 0, productsMade: 0, slaughtered: 0},
     buffs: {sellUntil: 0},
     market: {hold: false, pressure: {}, stock: {}, fest: null, lastDecay: Date.now()},
+    explore: {},
     arenaBuilt: false,
     arenaCoins: 0,
     arenaStage: 0,
@@ -2411,6 +2449,7 @@ function applySaveRaw(raw){
       });
     }
     state.market.lastDecay = mNow;
+    state.explore = (state.explore && typeof state.explore === 'object') ? state.explore : {};
     const baseItems = {fertilizer: 0, pesticide: 0, feed: 0};
     state.items = Object.assign(baseItems, (state.items && typeof state.items === 'object') ? state.items : {});
     Object.keys(state.items).forEach(id => {
@@ -3093,7 +3132,11 @@ function drawGround(t){
       const wx = tx * TILE, wy = ty * TILE;
       const hsh = hash2(tx, ty);
 
-      if (isPond(tx, ty)){
+      if (isBridge(tx, ty)){
+        drawBridgeTile(wx, wy, tx, ty);
+        continue;
+      }
+      if (isWaterTile(tx, ty)){
         drawWaterTile(wx, wy, tx, ty, t, hsh);
         continue;
       }
@@ -3102,12 +3145,14 @@ function drawGround(t){
       let nearWater = false;
       for (let dy = -1; dy <= 1 && !nearWater; dy++){
         for (let dx = -1; dx <= 1; dx++){
-          if (isPond(tx + dx, ty + dy)){ nearWater = true; break; }
+          if (isWaterTile(tx + dx, ty + dy)){ nearWater = true; break; }
         }
       }
 
       let base = hsh > 0.52 ? '#7fc35e' : '#78ba58';
       if (nearWater) base = '#d8c48e';
+      else if (tx >= 31 && ty <= 19) base = hsh > 0.5 ? '#85c569' : '#7dbc61'; // 樱花林草色偏亮
+      else if (tx >= 36 && ty >= 21) base = hsh > 0.5 ? '#90ae5d' : '#88a655'; // 山坡黄绿
 
       const isPath = PATH_TILES.has(tx + ',' + ty);
       if (isPath){
@@ -3129,6 +3174,26 @@ function drawGround(t){
         }
         if (nearWater){
           px(wx + (hsh * 24 | 0), wy + (hsh * 20 | 0), 3, 2, '#c4ad76');
+        }
+        if (!nearWater){
+          if (tx >= 31 && ty <= 19){
+            // 樱花林：满地落英
+            if (hsh > 0.55) px(wx + (hsh * 22 | 0), wy + 4 + (hsh * 18 | 0), 3, 2, '#f7c9dc');
+            if (hsh < 0.30) px(wx + 8 + (hsh * 40 | 0), wy + 20, 2, 2, '#f3b8cf');
+            if (hsh > 0.88) px(wx + 14, wy + 8, 3, 2, '#ffe3ee');
+          }else if (tx >= 36 && ty >= 21){
+            // 山坡：碎石与干草
+            if (hsh > 0.7) px(wx + (hsh * 20 | 0), wy + 10 + (hsh * 12 | 0), 3, 2, '#9aa08a');
+            if (hsh < 0.25) px(wx + 16, wy + 22, 4, 2, '#a89a5c');
+          }
+        }
+        // 隐藏小花海（樱花林深处 x41-44, y2-5）
+        if (tx >= 41 && tx <= 44 && ty >= 2 && ty <= 5){
+          const h2 = hash2(tx * 3, ty * 7);
+          const fx2 = wx + (hsh * 24 | 0), fy2 = wy + (h2 * 22 | 0);
+          px(fx2, fy2, 2, 2, hsh > 0.5 ? '#f29ac0' : '#f7e27a');
+          px(fx2 + 5, fy2 + 5, 2, 2, h2 > 0.4 ? '#c9a7f2' : '#fff3b8');
+          px(fx2 + 2, fy2 + 9, 2, 2, hsh > 0.7 ? '#8fd0ff' : '#ffb3a0');
         }
       }
     }
@@ -3162,10 +3227,35 @@ function drawWaterTile(wx, wy, tx, ty, t, hsh){
     px(wx + 22, wy + 7, 3, 3, 'rgba(240,255,255,0.75)');
   }
   // 岸边深色
-  if (!isPond(tx - 1, ty)) px(wx, wy, 2, TILE, '#3f88b3');
-  if (!isPond(tx + 1, ty)) px(wx + TILE - 2, wy, 2, TILE, '#3f88b3');
-  if (!isPond(tx, ty - 1)) px(wx, wy, TILE, 2, '#3f88b3');
-  if (!isPond(tx, ty + 1)) px(wx, wy + TILE - 2, TILE, 2, '#3f88b3');
+  if (!isWaterTile(tx - 1, ty)) px(wx, wy, 2, TILE, '#3f88b3');
+  if (!isWaterTile(tx + 1, ty)) px(wx + TILE - 2, wy, 2, TILE, '#3f88b3');
+  if (!isWaterTile(tx, ty - 1)) px(wx, wy, TILE, 2, '#3f88b3');
+  if (!isWaterTile(tx, ty + 1)) px(wx, wy + TILE - 2, TILE, 2, '#3f88b3');
+}
+
+function drawBridgeTile(wx, wy, tx, ty){
+  // 跨溪小木桥：桥面横铺，两端带栏杆
+  px(wx, wy, TILE, TILE, '#4f9dc9');
+  px(wx, wy + 3, TILE, TILE - 6, '#b98a5a');
+  px(wx, wy + 3, TILE, 3, '#d0a06a');
+  px(wx, wy + TILE - 6, TILE, 3, '#96693f');
+  for (let k = 0; k < 4; k++) px(wx + 3 + k * 8, wy + 3, 2, TILE - 6, '#a3764a');
+  px(wx, wy + 1, 3, TILE - 2, '#8a5b38');
+  px(wx + TILE - 3, wy + 1, 3, TILE - 2, '#8a5b38');
+  px(wx, wy, 3, 3, '#6f4527');
+  px(wx + TILE - 3, wy, 3, 3, '#6f4527');
+}
+
+function drawRock(tx, ty){
+  const bx = (tx + 0.5) * TILE, by = (ty + 1) * TILE;
+  const hsh = hash2(tx, ty);
+  shadowUnder(bx, by - 2, 13, 5);
+  px(bx - 12, by - 15, 24, 13, '#8b968e');
+  px(bx - 8, by - 20, 16, 6, '#9da8a0');
+  px(bx - 12, by - 4, 24, 3, '#74807a');
+  px(bx - 6, by - 17, 5, 3, '#b6c0b8');
+  if (hsh > 0.5) px(bx + 4, by - 12, 4, 3, '#7e8a82');
+  if (hsh > 0.8) px(bx - 3, by - 23, 4, 3, '#6aab4b'); // 顶上小草
 }
 
 /* ================= 静态建筑 ================= */
@@ -4984,6 +5074,10 @@ function isPlotTile(tx, ty){
 function isBlockedTile(tx, ty){
   if (tx < 0 || ty < 0 || tx >= WORLD_W || ty >= WORLD_H) return true;
   if (isPond(tx, ty)) return true;
+  if (isStream(tx, ty) && !isBridge(tx, ty)) return true;
+  for (let i = 0; i < ROCKS.length; i++){
+    if (ROCKS[i].x === tx && ROCKS[i].y === ty) return true;
+  }
   if (tx >= HOUSE.x && tx < HOUSE.x + HOUSE.w && ty >= HOUSE.y && ty < HOUSE.y + HOUSE.h) return true;
   if (tx >= SHOP.x && tx < SHOP.x + SHOP.w && ty >= SHOP.y && ty < SHOP.y + SHOP.h) return true;
   if (state.barn && tx >= BARN.x && tx < BARN.x + BARN.w && ty >= BARN.y && ty < BARN.y + BARN.h) return true;
@@ -5027,7 +5121,7 @@ function nearWater(){
   const pt = tileAt(state.player.x, state.player.y);
   for (let dy = -1; dy <= 1; dy++){
     for (let dx = -1; dx <= 1; dx++){
-      if (isPond(pt.x + dx, pt.y + dy)) return true;
+      if (isPond(pt.x + dx, pt.y + dy) || isStream(pt.x + dx, pt.y + dy)) return true;
     }
   }
   return false;
@@ -9406,6 +9500,7 @@ function renderGuide(){
       <b>斗兽场：</b>农场右下角有块斗兽场空地。农场等级由日常劳作积累（收获、种植、养殖产出、钓鱼、屠宰都会加经验），达到 Lv.${ARENA_LEVEL_REQ} 并花 ${ARENA_COST} 金币就能修建。修好后可以带战宠闯关（含大肥毛毛虫、捣蛋萝卜怪两个 BOSS），也能参加三局两胜的轮盘赛。赢了拿斗兽币，换专属皮肤、场地装扮和宠物零食；作物也能加工成零食。战宠输了不会受伤，只会累垮，喂零食就能恢复。<br>
       <b>一键农活：</b>右下角「一键收获播种」按钮：收获所有成熟作物，并用当前选中的种子把空田全部种好、浇好水；种子不够时会提示去商店补货。<br>
       <b>市场行情：</b>商店「行情」页可以看每种作物的实时价格和预测。价格随季节、供需、节日波动：集中抛售会压价，等一会儿会回升，囤货跨季卖 +35%，节日会暴涨（感恩节南瓜、万圣节、圣诞星空果……）。切到「囤货入库」模式后，收获的作物先存仓库，之后择机高价出售，低买高卖赚差价。<br>
+      <b>探索地图：</b>农场东边是樱花林（深处藏着隐藏小花海），南边有小溪与小山坡；站在小木桥上也能钓鱼。夜里偶尔有流星雨，点「许愿」能收到小惊喜。四处走走，处处都是彩蛋。<br>
       <b>小提示：</b>越长久的作物越值钱；偶尔会有春雨、集市热潮、流星之类的小事件。<br>
       <b>存档：</b>自动保存。关掉网页再回来，作物会按真实时间继续长大。<br>
       <b>成就：</b>种植、收获、钓鱼、养殖、金币、小屋升级等方向都有成就，达成的瞬间会弹出提示，进度会一直保留。
@@ -9799,6 +9894,133 @@ function runRandomEvent(){
   saveGame(true);
 }
 
+/* ================= 地图探索发现（只有惊喜没有惩罚） ================= */
+function checkExploreDiscovery(){
+  const ex = state.explore || (state.explore = {});
+  const p = state.player;
+  const tx = Math.floor(p.x / TILE), ty = Math.floor(p.y / TILE);
+  if (!ex.grove && tx >= 31 && ty <= 19){
+    ex.grove = true;
+    toast('发现了樱花林！花瓣随风飘落，晚上还有萤火', 'gold');
+    sfx('event');
+    spawnParticles(p.x, p.y - 30, 'petal', 14);
+    saveGame(true);
+  }
+  if (!ex.flowers && tx >= 41 && tx <= 44 && ty >= 2 && ty <= 5){
+    ex.flowers = true;
+    addSeeds('blueberry', 2);
+    rebuildSeedbar();
+    toast('隐藏的小花海！花丛里躺着 2 颗蓝莓种子', 'gold');
+    sfx('levelup');
+    spawnParticles(p.x, p.y - 20, 'sparkle', 16);
+    saveGame(true);
+  }
+  if (!ex.stream && ty >= 20){
+    ex.stream = true;
+    toast('一条清澈的小溪，站在木桥上就能钓鱼', 'gold');
+    sfx('event');
+    saveGame(true);
+  }
+  if (!ex.hill && tx >= 37 && ty >= 24){
+    ex.hill = true;
+    state.coins += 120;
+    updateCoins(true);
+    toast('登上小山坡，整个农场尽收眼底，心情大好 +120 金币', 'gold');
+    sfx('levelup');
+    spawnParticles(p.x, p.y - 26, 'sparkle', 12);
+    saveGame(true);
+  }
+}
+
+/* ================= 夜晚流星雨 ================= */
+let meteorShower = null;
+let nextMeteorAt = Date.now() + rand(60, 150) * 1000;
+function updateMeteorShower(now){
+  const night = lightLevel < 0.32;
+  if (!meteorShower){
+    if (night && now > nextMeteorAt && !document.hidden){
+      meteorShower = {until: now + rand(10000, 15000), next: now + 200, wishUsed: false, streaks: []};
+      nextMeteorAt = now + rand(150, 300) * 1000;
+      toast('流星雨划过夜空！点上方「许愿」接住一份小惊喜', 'gold');
+      sfx('event');
+      const wb = document.getElementById('wishBtn');
+      if (wb) wb.classList.add('show');
+    }else if (!night && now > nextMeteorAt){
+      nextMeteorAt = now + rand(30, 60) * 1000; // 白天到点了就顺延到晚上
+    }
+    return;
+  }
+  if (now > meteorShower.until){
+    meteorShower = null;
+    const wb = document.getElementById('wishBtn');
+    if (wb) wb.classList.remove('show');
+    return;
+  }
+  const w = cv.width / dpr, h = cv.height / dpr;
+  if (now > meteorShower.next){
+    meteorShower.next = now + rand(240, 620);
+    meteorShower.streaks.push({
+      x: rand(w * 0.15, w * 1.05), y: rand(-20, h * 0.3),
+      vx: -rand(2.2, 4.6), vy: rand(1.4, 2.8),
+      len: rand(26, 64), life: 90, big: Math.random() < 0.14
+    });
+  }
+  meteorShower.streaks.forEach(s => { s.x += s.vx; s.y += s.vy; s.life--; });
+  meteorShower.streaks = meteorShower.streaks.filter(s => s.life > 0 && s.y < h + 40);
+}
+function drawMeteors(){
+  if (!meteorShower) return;
+  meteorShower.streaks.forEach(s => {
+    const a = Math.min(1, s.life / 40);
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.strokeStyle = s.big ? '#ffe9a6' : '#ffffff';
+    ctx.lineWidth = s.big ? 3 : 1.8;
+    ctx.beginPath();
+    ctx.moveTo(s.x, s.y);
+    ctx.lineTo(s.x - s.vx * (s.len / 3.4), s.y - s.vy * (s.len / 3.4));
+    ctx.stroke();
+    ctx.fillStyle = s.big ? '#fff3c0' : '#ffffff';
+    const r = s.big ? 4 : 2.6;
+    ctx.fillRect(s.x - r / 2, s.y - r / 2, r, r);
+    ctx.restore();
+  });
+  ctx.globalAlpha = 1;
+}
+function makeWish(){
+  if (!meteorShower || meteorShower.wishUsed) return;
+  meteorShower.wishUsed = true;
+  const wb = document.getElementById('wishBtn');
+  if (wb) wb.classList.remove('show');
+  const roll = Math.random();
+  sfx('levelup');
+  PF.vibrate('medium');
+  spawnParticles(state.player.x, state.player.y - 30, 'sparkle', 18);
+  if (roll < 0.34){
+    const pool = DECORS.filter(d => !d.hidden && d.cost > 0);
+    const d = pick(pool);
+    placeMode = {id: d.id, refund: 0};
+    placeBar.classList.add('show');
+    placeText.textContent = '许愿成功：' + d.name + '（点击空地摆放）';
+    toast('流星实现了你的愿望：' + d.name + ' ×1，点击空地摆放', 'gold');
+  }else if (roll < 0.58){
+    const coins = Math.round(rand(120, 320));
+    state.coins += coins;
+    updateCoins(true);
+    spawnFloat(state.player.x, state.player.y - 34, '+' + coins, '#ffe27a');
+    toast('流星落进田里，捡到 ' + coins + ' 金币', 'gold');
+  }else if (roll < 0.80){
+    const id = pick(['starfruit', 'blueberry', 'grape']);
+    addSeeds(id, 2);
+    rebuildSeedbar();
+    toast('流星送来了 ' + CROP_BY_ID[id].name + ' 种子 ×2', 'gold');
+  }else{
+    state.buffs.sellUntil = Math.max(state.buffs.sellUntil || 0, Date.now() + 120000);
+    toast('流星祝福：120 秒内卖出收入翻倍！', 'gold');
+  }
+  saveGame(true);
+}
+
 /* ================= 渲染 ================= */
 function clampCamera(){
   const maxX = WORLD_W * TILE - VW;
@@ -9927,6 +10149,7 @@ function render(){
   items.push({y: (ARENA.y + ARENA.h) * TILE, draw: () => drawArena(at)});
   if (state.machine) items.push({y: (MACHINE_POS.y + 1) * TILE, draw: () => drawMachine(at)});
   TREES.forEach(tr => items.push({y: (tr.y + 1) * TILE, draw: () => drawTree(tr.x, tr.y, tr.v, at)}));
+  ROCKS.forEach(rk => items.push({y: (rk.y + 1) * TILE, draw: () => drawRock(rk.x, rk.y)}));
   state.plots.forEach((p, i) => {
     const row = Math.floor(i / PLOT_COLS);
     items.push({y: (PLOT_OY + row + 1) * TILE, draw: () => drawPlot(i, at)});
@@ -9976,6 +10199,7 @@ function render(){
   }
   if (t < rainUntil) drawRain();
   if (seasonNow.id === 'winter') drawSnow(t);
+  if (meteorShower) drawMeteors();
 }
 
 /* ================= 海上漂流筏：逻辑与渲染 ================= */
@@ -12020,7 +12244,7 @@ function update(dt){
   updateCamera(dt);
   refreshHUD(false);
 
-  // 樱花飘落
+  // 樱花飘落（装饰樱花树 + 东侧樱花林 + 夜间萤火）
   petalTimer += dt;
   if (petalTimer > 0.7){
     petalTimer = 0;
@@ -12029,7 +12253,19 @@ function update(dt){
       const d = pick(cherries);
       spawnParticles((d.x + 0.5) * TILE + rand(-12, 12), (d.y + 0.5) * TILE, 'petal', 1);
     }
+    const pp = state.player;
+    const inGrove = pp.x > 30 * TILE && pp.y < 20 * TILE;
+    if (inGrove){
+      spawnParticles(pp.x + rand(-VW * 0.4, VW * 0.4), pp.y - rand(30, VH * 0.5), 'petal', Math.random() < 0.5 ? 2 : 1);
+      if (lightLevel < 0.3 && Math.random() < 0.55){
+        spawnParticles(pp.x + rand(-110, 110), pp.y - rand(0, 55), 'sparkle', 1);
+      }
+    }
   }
+
+  // 探索发现与夜晚流星雨
+  checkExploreDiscovery();
+  updateMeteorShower(nowMs);
 
   // 随机事件
   if (nowMs > nextEventAt) runRandomEvent();
@@ -12257,6 +12493,7 @@ function bindInput(){
   });
   $('#placeCancel').addEventListener('click', () => cancelPlaceMode(true));
   $('#btnQuickFarm').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); quickHarvestPlant(); });
+  $('#wishBtn').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); makeWish(); });
 
   // 海上漂流筏 UI
   document.querySelectorAll('#sceneSwitch button').forEach(btn => {
