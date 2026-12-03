@@ -6047,15 +6047,19 @@ function setBagTab(tab){
 function renderFishIcon(canvas, f){
   if (!canvas) return;
   const g = canvas.getContext('2d');
+  if (!g) return;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, canvas.width, canvas.height);
   g.imageSmoothingEnabled = false;
   g.save();
   const prev = ctx;
   ctx = g;
+  try{
   drawFishSprite(canvas.width / 2, canvas.height / 2, f, 0, canvas.width / 34);
-  ctx = prev;
-  g.restore();
+  }finally{
+    ctx = prev;
+    g.restore();
+  }
 }
 function bagCard(iconDraw, name, meta, cnt, off){
   const card = document.createElement('div');
@@ -6377,15 +6381,19 @@ function equipPet(id){
 function renderPetIcon(canvas, id){
   if (!canvas) return;
   const g = canvas.getContext('2d');
+  if (!g) return;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, canvas.width, canvas.height);
   g.imageSmoothingEnabled = false;
   g.save();
   const prev = ctx;
   ctx = g;
+  try{
   drawPet(canvas.width / 2, canvas.height - 6, id, 0, false, true);
-  ctx = prev;
-  g.restore();
+  }finally{
+    ctx = prev;
+    g.restore();
+  }
 }
 function pickUpPet(){
   if (!state.pet || carried) return;
@@ -6507,6 +6515,7 @@ function openFarm(){
 function renderAnimalIcon(canvas, species){
   if (!canvas) return;
   const g = canvas.getContext('2d');
+  if (!g) return;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, canvas.width, canvas.height);
   g.imageSmoothingEnabled = false;
@@ -6514,13 +6523,17 @@ function renderAnimalIcon(canvas, species){
   g.scale(canvas.width / 52, canvas.height / 52);
   const prev = ctx;
   ctx = g;
+  try{
   drawAnimal(26, 44, species, 0, false);
-  ctx = prev;
-  g.restore();
+  }finally{
+    ctx = prev;
+    g.restore();
+  }
 }
 function renderProductIcon(canvas, id){
   if (!canvas) return;
   const g = canvas.getContext('2d');
+  if (!g) return;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, canvas.width, canvas.height);
   g.imageSmoothingEnabled = false;
@@ -7241,7 +7254,8 @@ function toast(msg, type){
   el.className = 'toast' + (type ? ' ' + type : '');
   el.textContent = msg;
   toastWrap.appendChild(el);
-  while (toastWrap.children.length > 3) toastWrap.removeChild(toastWrap.firstChild);
+  let tGuard = 0;
+  while (toastWrap.children.length > 3 && tGuard++ < 10) toastWrap.removeChild(toastWrap.firstChild);
   setTimeout(() => {
     el.style.transition = 'opacity .4s, transform .4s';
     el.style.opacity = '0';
@@ -7269,6 +7283,7 @@ function hideIntro(){
 }
 function renderCropIcon(canvas, id){
   const g = canvas.getContext('2d');
+  if (!g) return;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, canvas.width, canvas.height);
   g.imageSmoothingEnabled = false;
@@ -7276,12 +7291,16 @@ function renderCropIcon(canvas, id){
   g.translate(8, 16);
   const prev = ctx;
   ctx = g;
+  try{
   drawCropSprite(0, 0, id, 1, 0);
-  ctx = prev;
-  g.restore();
+  }finally{
+    ctx = prev;
+    g.restore();
+  }
 }
 function renderDecorIcon(canvas, id){
   const g = canvas.getContext('2d');
+  if (!g) return;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, canvas.width, canvas.height);
   g.imageSmoothingEnabled = false;
@@ -7291,10 +7310,13 @@ function renderDecorIcon(canvas, id){
   const prevLight = lightLevel;
   lightLevel = 0.45;
   ctx = g;
-  drawDecor({id, x: 0, y: 0}, 0);
-  ctx = prev;
-  lightLevel = prevLight;
-  g.restore();
+  try{
+    drawDecor({id, x: 0, y: 0}, 0);
+  }finally{
+    ctx = prev;
+    lightLevel = prevLight;
+    g.restore();
+  }
 }
 function refreshDecorCanvases(){
   document.querySelectorAll('canvas[data-decor]').forEach(c => {
@@ -7310,6 +7332,7 @@ function refreshDecorCanvases(){
 function renderItemIcon(canvas, id){
   if (!canvas) return;
   const g = canvas.getContext('2d');
+  if (!g) return;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, canvas.width, canvas.height);
   g.imageSmoothingEnabled = false;
@@ -8118,6 +8141,7 @@ function setHouseTab(tab){
 function renderHousePreview(canvas){
   if (!canvas) return;
   const g = canvas.getContext('2d');
+  if (!g) return;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, canvas.width, canvas.height);
   g.imageSmoothingEnabled = false;
@@ -8127,14 +8151,18 @@ function renderHousePreview(canvas){
   const prevLight = lightLevel;
   lightLevel = 0.75;
   ctx = g;
-  drawHouse(0, state.houseStyle, houseLevel());
-  ctx = prev;
-  lightLevel = prevLight;
-  g.restore();
+  try{
+    drawHouse(0, state.houseStyle, houseLevel());
+  }finally{
+    ctx = prev;
+    lightLevel = prevLight;
+    g.restore();
+  }
 }
 function renderOutfitIcon(canvas, id){
   if (!canvas) return;
   const g = canvas.getContext('2d');
+  if (!g) return;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, canvas.width, canvas.height);
   g.imageSmoothingEnabled = false;
@@ -8160,6 +8188,7 @@ function renderHouseStyleIcon(canvas, id){
   const style = HOUSE_STYLE_BY_ID[id] || HOUSE_STYLES[0];
   const c = style.colors;
   const g = canvas.getContext('2d');
+  if (!g) return;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, canvas.width, canvas.height);
   g.imageSmoothingEnabled = false;
@@ -9129,7 +9158,8 @@ function battleLogLine(text, cls){
   d.className = 'ln ' + (cls || '');
   d.textContent = text;
   el.appendChild(d);
-  while (el.children.length > 30) el.removeChild(el.firstChild);
+  let blGuard = 0;
+  while (el.children.length > 30 && blGuard++ < 40) el.removeChild(el.firstChild);
   el.scrollTop = el.scrollHeight;
 }
 function battleFloat(text, side, cls){
@@ -9689,69 +9719,81 @@ function drawBattlePetSprite(kind, skin, t, opts){
 function renderBattlePetIcon(canvas, kind, skin, gear){
   if (!canvas) return;
   const g = canvas.getContext('2d');
+  if (!g) return;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, canvas.width, canvas.height);
   g.imageSmoothingEnabled = false;
   const prev = ctx;
   ctx = g;
-  g.save();
-  const scale = Math.min(canvas.width, canvas.height) / 64;
-  g.translate(canvas.width / 2, canvas.height - 6);
-  g.scale(scale, scale);
-  drawBattlePetSprite(kind, skin || '', 0, {gear: gear || ''});
-  g.restore();
-  ctx = prev;
+  try{
+    g.save();
+    const scale = Math.min(canvas.width, canvas.height) / 64;
+    g.translate(canvas.width / 2, canvas.height - 6);
+    g.scale(scale, scale);
+    drawBattlePetSprite(kind, skin || '', 0, {gear: gear || ''});
+    g.restore();
+  }finally{
+    ctx = prev;
+  }
 }
 function renderBattlePet(canvas, kind, skin, t, opts){
   if (!canvas) return;
   const g = canvas.getContext('2d');
+  if (!g) return;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, canvas.width, canvas.height);
   g.imageSmoothingEnabled = false;
   const prev = ctx;
   ctx = g;
-  g.save();
-  const scale = Math.min(canvas.width, canvas.height) / 56;
-  g.translate(canvas.width / 2, canvas.height - 14);
-  g.scale(scale, scale);
-  drawBattlePetSprite(kind, skin || '', t, opts || {});
-  g.restore();
-  ctx = prev;
+  try{
+    g.save();
+    const scale = Math.min(canvas.width, canvas.height) / 56;
+    g.translate(canvas.width / 2, canvas.height - 14);
+    g.scale(scale, scale);
+    drawBattlePetSprite(kind, skin || '', t, opts || {});
+    g.restore();
+  }finally{
+    ctx = prev;
+  }
 }
 function renderArenaDecorIcon(canvas, id){
   if (!canvas) return;
   const g = canvas.getContext('2d');
+  if (!g) return;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, canvas.width, canvas.height);
   g.imageSmoothingEnabled = false;
   const prev = ctx;
   ctx = g;
-  g.save();
-  const s = canvas.width / 44;
-  g.translate(canvas.width / 2, canvas.height / 2);
-  g.scale(s, s);
-  if (id === 'flags'){
-    px(-12, -8, 2, 16, '#8b5a3a');
-    px(-10, -8, 10, 6, '#ff9db2');
-    px(-10, 0, 10, 6, '#ffd75e');
-    px(0, -8, 2, 16, '#8b5a3a');
-    px(2, -8, 9, 6, '#8fc4e8');
-  }else if (id === 'tile'){
-    ['#f7b3c6', '#ffe08a', '#a8dcf0', '#c3eaa0'].forEach((c, i) => px(-15 + i * 8, -6, 7, 7, c));
-    px(-15, 2, 7, 7, '#c3eaa0');
-    px(-7, 2, 7, 7, '#f7b3c6');
-    px(1, 2, 7, 7, '#ffe08a');
-    px(9, 2, 7, 7, '#a8dcf0');
-  }else{
-    px(-10, 10, 20, 4, '#c9a05a');
-    px(-7, 6, 14, 4, '#e8b53c');
-    px(-5, -10, 10, 16, '#ffd75e');
-    px(-4, -12, 8, 3, '#ffe08a');
-    px(-12, -8, 5, 8, '#f2b12b');
-    px(7, -8, 5, 8, '#f2b12b');
+  try{
+    g.save();
+    const s = canvas.width / 44;
+    g.translate(canvas.width / 2, canvas.height / 2);
+    g.scale(s, s);
+    if (id === 'flags'){
+      px(-12, -8, 2, 16, '#8b5a3a');
+      px(-10, -8, 10, 6, '#ff9db2');
+      px(-10, 0, 10, 6, '#ffd75e');
+      px(0, -8, 2, 16, '#8b5a3a');
+      px(2, -8, 9, 6, '#8fc4e8');
+    }else if (id === 'tile'){
+      ['#f7b3c6', '#ffe08a', '#a8dcf0', '#c3eaa0'].forEach((c, i) => px(-15 + i * 8, -6, 7, 7, c));
+      px(-15, 2, 7, 7, '#c3eaa0');
+      px(-7, 2, 7, 7, '#f7b3c6');
+      px(1, 2, 7, 7, '#ffe08a');
+      px(9, 2, 7, 7, '#a8dcf0');
+    }else{
+      px(-10, 10, 20, 4, '#c9a05a');
+      px(-7, 6, 14, 4, '#e8b53c');
+      px(-5, -10, 10, 16, '#ffd75e');
+      px(-4, -12, 8, 3, '#ffe08a');
+      px(-12, -8, 5, 8, '#f2b12b');
+      px(7, -8, 5, 8, '#f2b12b');
+    }
+    g.restore();
+  }finally{
+    ctx = prev;
   }
-  g.restore();
-  ctx = prev;
 }
 
 /* ================= 图鉴 ================= */
@@ -9842,6 +9884,7 @@ function renderGuide(){
       <b>存档：</b>版本 v${state.sv || SAVE_VERSION} · 上次保存 ${formatSaveTime(state.savedAt)} ·
       本地备份 ${saveBackupCount()}/${SAVE_BACKUP_COUNT} 份（主档异常会自动回滚）
     </div>
+    ${lastErrorText() ? `<div style="margin-top:8px;font-size:11px;color:#a04030;line-height:1.6;background:#ffe9e2;border:2px dashed #d08870;border-radius:5px;padding:6px 8px"><b>诊断信息（反馈异常时请截图发给开发者）：</b><br>${lastErrorText()}</div>` : ''}
     <div class="guide-foot">
       <button class="pixel-btn" id="btnSaveNow">立即保存</button>
       <button class="pixel-btn" id="btnAlbum">照片相册</button>
@@ -13492,6 +13535,37 @@ function update(dt){
   }
 }
 
+/* ---------- 错误日志：任何意外异常都不再冻结画面，并留下诊断信息 ---------- */
+const ERR_LOG_KEY = 'xiaosen_farm_errlog_v1';
+const errSeen = {};
+function reportErr(where, err){
+  try{
+    const msg = (err && err.message) ? String(err.message) : String(err);
+    const key = where + ':' + msg;
+    if (errSeen[key]) return; // 同一种错误一场会话只记一次，避免刷爆存储
+    errSeen[key] = true;
+    if (typeof console !== 'undefined' && console.error) console.error('[farm]', where, err);
+    const list = JSON.parse(PF.storage.getItem(ERR_LOG_KEY) || '[]');
+    list.unshift({at: Date.now(), where, msg, stack: String((err && err.stack) || '').slice(0, 500)});
+    PF.storage.setItem(ERR_LOG_KEY, JSON.stringify(list.slice(0, 5)));
+  }catch(e){}
+}
+function lastErrorText(){
+  try{
+    const list = JSON.parse(PF.storage.getItem(ERR_LOG_KEY) || '[]');
+    if (!list || !list.length) return '';
+    return list.map(e => {
+      let d = '';
+      try{ d = new Date(e.at).toLocaleString('zh-CN', {hour12: false}); }catch(_){}
+      return d + ' [' + e.where + '] ' + e.msg;
+    }).join('<br>');
+  }catch(e){ return ''; }
+}
+try{
+  window.addEventListener('error', e => { reportErr('window', (e && e.error) || (e && e.message) || 'unknown'); });
+  window.addEventListener('unhandledrejection', e => { reportErr('promise', e && e.reason); });
+}catch(e){}
+
 function loop(){
   const ts = Date.now();
   const rawInterval = ts - lastFrame;
@@ -13499,9 +13573,10 @@ function loop(){
   let dt = rawInterval / 1000;
   if (dt > 0.08) dt = 0.08;
   if (dt < 0) dt = 0;
-  update(dt);
-  render();
-  adaptPerf(rawInterval, ts);
+  // 任何一帧出错都只跳过该帧逻辑，绝不中断 rAF 循环（防"卡死"）
+  try{ update(dt); }catch(err){ reportErr('update', err); }
+  try{ render(); }catch(err){ reportErr('render', err); }
+  try{ adaptPerf(rawInterval, ts); }catch(err){ reportErr('adaptPerf', err); }
   requestAnimationFrame(loop);
 }
 /* 自适应分辨率：帧耗时 EMA 持续偏高就降 dpr 保流畅，持续偏低就升回保画质。
@@ -13971,7 +14046,7 @@ function init(){
   document.addEventListener('gesturestart', e => e.preventDefault());
 }
 
-init();
+try{ init(); }catch(e){ reportErr('init', e); }
 })();
 </script>
 <script>
