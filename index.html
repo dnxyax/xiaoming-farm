@@ -303,6 +303,46 @@
   #app.casual-mode .item-bar{display:none !important;}
   .icon-btn.on-casual{background:#d2f0b6;box-shadow:0 4px 0 #6fae4a,0 5px 0 var(--ink),inset 0 0 0 2px #eaffd6;}
 
+  /* ---------- 拍照模式 ---------- */
+  #app.photo-mode .topbar,
+  #app.photo-mode .auto-toggle,
+  #app.photo-mode .buff-chip,
+  #app.photo-mode .pest-chip,
+  #app.photo-mode .farm-chip,
+  #app.photo-mode .season-chip,
+  #app.photo-mode .action-wrap,
+  #app.photo-mode .seed-dock,
+  #app.photo-mode .intro-note,
+  #app.photo-mode .fish-panel,
+  #app.photo-mode .place-bar,
+  #app.photo-mode .wish-btn{display:none !important;}
+  .photo-ui{display:none;position:absolute;inset:0;pointer-events:none;z-index:9;}
+  .photo-ui.show{display:block;}
+  .photo-top{
+    position:absolute;top:calc(10px + var(--safe-t));left:calc(10px + var(--safe-l));right:calc(10px + var(--safe-r));
+    display:flex;justify-content:space-between;align-items:center;gap:8px;
+  }
+  .photo-mode-label{font-size:12.5px;font-weight:900;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8);letter-spacing:1.5px;}
+  .photo-x{pointer-events:auto;padding:7px 11px;font-size:13px;}
+  .photo-bottom{
+    position:absolute;bottom:calc(22px + var(--safe-b));left:0;right:0;
+    display:flex;justify-content:center;align-items:center;gap:20px;
+  }
+  .photo-side{pointer-events:auto;padding:8px 11px;font-size:12.5px;min-width:88px;}
+  .photo-shutter{
+    pointer-events:auto;width:74px;height:74px;border-radius:50%;border:4px solid #fff6df;
+    background:rgba(0,0,0,.28);box-shadow:0 4px 10px rgba(0,0,0,.45);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;padding:0;
+    transition:transform .07s;touch-action:manipulation;flex:none;
+  }
+  .photo-shutter span{width:52px;height:52px;border-radius:50%;background:#fff6df;display:block;transition:background .07s;}
+  .photo-shutter:active{transform:scale(.9);}
+  .photo-shutter:active span{background:#ffd9d9;}
+  .photo-card{margin-bottom:13px;}
+  .photo-card img{width:100%;border:3px solid var(--ink);border-radius:5px;display:block;background:#222;}
+  .photo-card .prow{display:flex;gap:6px;align-items:center;margin-top:6px;}
+  .photo-card .pmeta{font-size:11px;color:#8a6a4a;font-weight:700;flex:1;}
+
   /* ---------- 道具栏 ---------- */
   .action-row{display:flex;align-items:flex-end;justify-content:center;gap:9px;}
   .item-bar{display:flex;flex-direction:column;gap:7px;}
@@ -718,16 +758,22 @@
     .top-actions{gap:5px;}
     .coin{min-width:92px;padding:7px 10px 8px 8px;font-size:18px;}
   }
-  /* 顶栏 6 个按钮在窄屏上的收缩方案 */
-  @media (max-width:400px){
+  /* 顶栏 7 个按钮在窄屏上的收缩方案（覆盖上方 42px 方案） */
+  @media (max-width:520px){
     .top-actions{gap:4px;}
-    .icon-btn{width:39px;height:39px;}
+    .icon-btn{width:38px;height:38px;}
     .icon-btn svg{width:21px;height:21px;}
-    .coin{min-width:0;padding:7px 9px 8px 7px;font-size:17px;}
+    .coin{min-width:84px;padding:7px 9px 8px 7px;font-size:17px;}
+  }
+  @media (max-width:400px){
+    .icon-btn{width:34px;height:34px;}
+    .icon-btn svg{width:19px;height:19px;}
+    .coin{min-width:0;font-size:16px;}
   }
   @media (max-width:345px){
-    .icon-btn{width:35px;height:35px;}
-    .icon-btn svg{width:19px;height:19px;}
+    .top-actions{gap:3px;}
+    .icon-btn{width:30px;height:30px;}
+    .icon-btn svg{width:17px;height:17px;}
   }
   @media (max-height:560px) and (max-width:520px){
     .item-bar{gap:5px;}
@@ -1191,6 +1237,13 @@
     <path d="M20 4c0 9-5.5 14-11 14-2.5 0-4-1-4-1 0-6 4-13 15-13z" fill="#6fbf4f" stroke="#3b2414" stroke-width="2" stroke-linejoin="round"/>
     <path d="M5 20c3-6 7-9 12-11" fill="none" stroke="#3b2414" stroke-width="2" stroke-linecap="round"/>
   </symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24">
+    <rect x="3" y="7" width="18" height="13" rx="2" fill="#fff6df" stroke="#3b2414" stroke-width="2"/>
+    <rect x="9" y="3.5" width="6" height="4" fill="#fff6df" stroke="#3b2414" stroke-width="2"/>
+    <circle cx="12" cy="13.5" r="4" fill="#5a92c8" stroke="#3b2414" stroke-width="2"/>
+    <circle cx="12" cy="13.5" r="1.3" fill="#dff2ff"/>
+    <rect x="17" y="9" width="2" height="2" fill="#e2604a"/>
+  </symbol>
 </svg>
 
 <div id="app">
@@ -1214,6 +1267,9 @@
         </button>
         <button id="btnCasual" class="icon-btn tap" aria-label="纯休闲模式开关" title="纯休闲模式">
           <svg><use href="#i-leaf"/></svg>
+        </button>
+        <button id="btnCamera" class="icon-btn tap" aria-label="拍照" title="拍照">
+          <svg><use href="#i-camera"/></svg>
         </button>
         <button id="btnShare" class="icon-btn tap" aria-label="分享" title="分享">
           <svg><use href="#i-share"/></svg>
@@ -1308,6 +1364,29 @@
     <div class="place-bar tap" id="placeBar">
       <span id="placeText">摆放：木栅栏</span>
       <button class="mini-btn tap" id="placeCancel" aria-label="取消摆放">×</button>
+    </div>
+  </div>
+
+  <div class="photo-ui" id="photoUi">
+    <div class="photo-top">
+      <button class="pixel-btn photo-x" id="photoClose">✕ 退出</button>
+      <span class="photo-mode-label" id="photoModeLabel">风景 · 第一人称</span>
+      <button class="pixel-btn photo-x" id="photoAlbumBtn">相册</button>
+    </div>
+    <div class="photo-bottom">
+      <button class="pixel-btn photo-side" id="photoFilter">滤镜：原图</button>
+      <button class="photo-shutter" id="photoShutter" aria-label="快门"><span></span></button>
+      <button class="pixel-btn photo-side" id="photoFlip">翻转 ⇋ 自拍</button>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="albumMask">
+    <div class="modal pixel-panel">
+      <div class="modal-head">
+        <div class="modal-title"><svg><use href="#i-camera"/></svg><span>照片相册</span></div>
+        <button class="close-btn" data-close="albumMask" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body" id="albumBody"></div>
     </div>
   </div>
 
@@ -9538,6 +9617,7 @@ function renderGuide(){
       <b>市场行情：</b>商店「行情」页可以看每种作物的实时价格和预测。价格随季节、供需、节日波动：集中抛售会压价，等一会儿会回升，囤货跨季卖 +35%，节日会暴涨（感恩节南瓜、万圣节、圣诞星空果……）。切到「囤货入库」模式后，收获的作物先存仓库，之后择机高价出售，低买高卖赚差价。<br>
       <b>探索地图：</b>农场东边是樱花林（深处藏着隐藏小花海），南边有小溪与小山坡；站在小木桥上也能钓鱼。夜里偶尔有流星雨，点「许愿」能收到小惊喜。四处走走，处处都是彩蛋。<br>
       <b>纯休闲模式：</b>顶栏的叶子按钮一键切换：收起金币、提示条和所有经营按钮，作物不生虫、屏幕不跳收益数字，只保留风景与互动。想赚钱随时切回来，进度一直都在。<br>
+      <b>拍照：</b>顶栏相机按钮进入拍照模式。风景模式是第一人称视角（隐藏人物、放大取景），走动构图后按快门；翻转可切自拍模式，角色会站到镜头前。内置暖阳/清冷/复古/黑白滤镜，照片自动存入相册（最多 ${PHOTO_MAX} 张），可随时下载保存。樱花林、流星雨夜里拍照最出片。<br>
       <b>小提示：</b>越长久的作物越值钱；偶尔会有春雨、集市热潮、流星之类的小事件。<br>
       <b>存档：</b>自动保存。关掉网页再回来，作物会按真实时间继续长大。<br>
       <b>成就：</b>种植、收获、钓鱼、养殖、金币、小屋升级等方向都有成就，达成的瞬间会弹出提示，进度会一直保留。
@@ -9557,12 +9637,15 @@ function renderGuide(){
     </div>
     <div class="guide-foot">
       <button class="pixel-btn" id="btnSaveNow">立即保存</button>
+      <button class="pixel-btn" id="btnAlbum">照片相册</button>
       <button class="pixel-btn" id="btnExportSave">导出存档</button>
       <button class="pixel-btn" id="btnImportSave">导入存档</button>
       <button class="pixel-btn danger-btn" id="btnReset">重新开始</button>
       <input type="file" id="importSaveFile" accept=".json,application/json" style="display:none">
     </div>`;
   body.querySelectorAll('canvas[data-crop]').forEach(c => renderCropIcon(c, c.dataset.crop));
+  const albumBtn = body.querySelector('#btnAlbum');
+  if (albumBtn) albumBtn.addEventListener('click', () => openAlbum());
   const saveBtn = body.querySelector('#btnSaveNow');
   saveBtn.addEventListener('click', () => {
     saveGame(true);
@@ -10060,6 +10143,177 @@ function makeWish(){
   saveGame(true);
 }
 
+/* ================= 拍照模式（第一人称风景 / 自拍） ================= */
+let photoMode = {active: false, front: false, filter: 0};
+let photoPendingShot = false;
+let photoFlash = 0;
+const PHOTO_KEY = 'xiaosen_farm_photos_v1';
+const PHOTO_MAX = 8;
+const PHOTO_FILTERS = [
+  {name: '原图'},
+  {name: '暖阳', rgba: 'rgba(255,170,60,0.14)'},
+  {name: '清冷', rgba: 'rgba(110,170,255,0.14)'},
+  {name: '复古', rgba: 'rgba(150,110,50,0.20)'},
+  {name: '黑白', gco: 'saturation'}
+];
+function loadPhotos(){
+  try{ const l = JSON.parse(PF.storage.getItem(PHOTO_KEY) || '[]'); return Array.isArray(l) ? l : []; }
+  catch(e){ return []; }
+}
+function savePhotos(list){
+  try{
+    PF.storage.setItem(PHOTO_KEY, JSON.stringify(list.slice(0, PHOTO_MAX)));
+    return true;
+  }catch(e){
+    toast('相册存储空间不足，先删掉几张照片吧', 'warn');
+    return false;
+  }
+}
+function enterPhotoMode(){
+  if (modalOpen()) return;
+  if (fishing.active){ toast('先收竿再拍照哦', 'warn'); sfx('error'); return; }
+  if (seedDrawerOpen) setSeedDrawer(false);
+  if (placeMode) cancelPlaceMode(true);
+  photoMode.active = true;
+  hideIntro();
+  document.getElementById('app').classList.add('photo-mode');
+  document.getElementById('photoUi').classList.add('show');
+  updatePhotoLabels();
+  sfx('click');
+  toast(photoMode.front ? '自拍模式：茄子！' : '第一人称风景模式：走动取景，按快门拍摄', 'gold');
+}
+function exitPhotoMode(){
+  photoMode.active = false;
+  document.getElementById('app').classList.remove('photo-mode');
+  document.getElementById('photoUi').classList.remove('show');
+  sfx('click');
+}
+function updatePhotoLabels(){
+  const ml = document.getElementById('photoModeLabel');
+  if (ml) ml.textContent = photoMode.front ? '自拍模式' : '风景 · 第一人称';
+  const fb = document.getElementById('photoFilter');
+  if (fb) fb.textContent = '滤镜：' + PHOTO_FILTERS[photoMode.filter].name;
+  const fl = document.getElementById('photoFlip');
+  if (fl) fl.textContent = photoMode.front ? '翻转 ⇋ 风景' : '翻转 ⇋ 自拍';
+}
+function capturePhoto(){
+  try{
+    const maxW = 520;
+    const scale = Math.min(1, maxW / cv.width);
+    const oc = document.createElement('canvas');
+    oc.width = Math.max(1, Math.round(cv.width * scale));
+    oc.height = Math.max(1, Math.round(cv.height * scale));
+    const g = oc.getContext('2d');
+    g.drawImage(cv, 0, 0, oc.width, oc.height);
+    const url = oc.toDataURL('image/jpeg', 0.78);
+    const list = loadPhotos();
+    list.unshift({url, at: Date.now(), front: !!photoMode.front});
+    if (savePhotos(list)){
+      photoFlash = 1;
+      sfx('harvest');
+      PF.vibrate('light');
+      toast('咔嚓！照片已存入相册（' + Math.min(list.length, PHOTO_MAX) + '/' + PHOTO_MAX + '）', 'gold');
+    }
+  }catch(e){
+    toast('拍照失败了，换个浏览器试试', 'warn');
+  }
+}
+function drawSelfieForeground(at){
+  // 自拍前景：把玩家精灵放大到屏幕下方中央（前置镜头视角）
+  const s = zoom * 2.6;
+  const sx = (cv.width / dpr) / 2;
+  const sy = (cv.height / dpr) + 6;
+  const a = dpr * s;
+  ctx.save();
+  ctx.setTransform(a, 0, 0, a, sx * dpr - state.player.x * a, sy * dpr - state.player.y * a);
+  ctx.imageSmoothingEnabled = false;
+  drawPlayer(at, false);
+  ctx.restore();
+}
+function drawViewfinder(w, h){
+  ctx.save();
+  const m = 14, L = 26;
+  ctx.strokeStyle = 'rgba(255,255,255,.85)';
+  ctx.lineWidth = 2.5;
+  [[m, m, 1, 1], [w - m, m, -1, 1], [m, h - m, 1, -1], [w - m, h - m, -1, -1]].forEach(c => {
+    ctx.beginPath();
+    ctx.moveTo(c[0] + c[2] * L, c[1]);
+    ctx.lineTo(c[0], c[1]);
+    ctx.lineTo(c[0], c[1] + c[3] * L);
+    ctx.stroke();
+  });
+  ctx.strokeStyle = 'rgba(255,255,255,.15)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(w / 3, m); ctx.lineTo(w / 3, h - m);
+  ctx.moveTo(2 * w / 3, m); ctx.lineTo(2 * w / 3, h - m);
+  ctx.moveTo(m, h / 3); ctx.lineTo(w - m, h / 3);
+  ctx.moveTo(m, 2 * h / 3); ctx.lineTo(w - m, 2 * h / 3);
+  ctx.stroke();
+  const g1 = ctx.createLinearGradient(0, 0, 0, 54);
+  g1.addColorStop(0, 'rgba(0,0,0,.32)'); g1.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g1; ctx.fillRect(0, 0, w, 54);
+  const g2 = ctx.createLinearGradient(0, h - 54, 0, h);
+  g2.addColorStop(0, 'rgba(0,0,0,0)'); g2.addColorStop(1, 'rgba(0,0,0,.32)');
+  ctx.fillStyle = g2; ctx.fillRect(0, h - 54, w, 54);
+  ctx.restore();
+}
+function openAlbum(){
+  renderAlbum();
+  $('#albumMask').classList.add('show');
+  sfx('click');
+}
+function renderAlbum(){
+  const body = $('#albumBody');
+  const list = loadPhotos();
+  body.innerHTML = '';
+  if (!list.length){
+    body.innerHTML = '<div class="tips" style="text-align:center">还没有照片。点顶栏相机进入拍照模式，按下快门记录农场的美好瞬间吧！</div>';
+    return;
+  }
+  list.forEach((ph, idx) => {
+    const card = document.createElement('div');
+    card.className = 'photo-card';
+    const img = document.createElement('img');
+    img.src = ph.url;
+    img.alt = '照片 ' + (idx + 1);
+    card.appendChild(img);
+    const row = document.createElement('div');
+    row.className = 'prow';
+    const meta = document.createElement('span');
+    meta.className = 'pmeta';
+    let when = '';
+    try{ when = new Date(ph.at).toLocaleString('zh-CN', {hour12: false}); }catch(e){ when = ''; }
+    meta.textContent = when + (ph.front ? ' · 自拍' : ' · 风景');
+    const dl = document.createElement('button');
+    dl.className = 'pixel-btn';
+    dl.textContent = '下载';
+    dl.addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = ph.url;
+      a.download = '小铭的奇妙农场_' + ph.at + '.jpg';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast('照片已开始下载');
+      sfx('click');
+    });
+    const del = document.createElement('button');
+    del.className = 'pixel-btn danger-btn';
+    del.textContent = '删除';
+    del.addEventListener('click', () => {
+      const l = loadPhotos();
+      l.splice(idx, 1);
+      savePhotos(l);
+      renderAlbum();
+      sfx('click');
+    });
+    row.appendChild(meta); row.appendChild(dl); row.appendChild(del);
+    card.appendChild(row);
+    body.appendChild(card);
+  });
+}
+
 /* ================= 渲染 ================= */
 function clampCamera(){
   const maxX = WORLD_W * TILE - VW;
@@ -10168,7 +10422,8 @@ function render(){
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, cv.width, cv.height);
-  ctx.setTransform(dpr * zoom, 0, 0, dpr * zoom, -Math.round(camX) * dpr * zoom, -Math.round(camY) * dpr * zoom);
+  const pz = photoMode.active ? (photoMode.front ? 1.3 : 1.75) : 1; // 拍照变焦
+  ctx.setTransform(dpr * zoom * pz, 0, 0, dpr * zoom * pz, -Math.round(camX) * dpr * zoom * pz, -Math.round(camY) * dpr * zoom * pz);
   ctx.imageSmoothingEnabled = false;
 
   drawGround(at);
@@ -10178,7 +10433,7 @@ function render(){
 
   drawPastureFence(at);
 
-  drawTargetRing(currentTarget, at);
+  if (!photoMode.active) drawTargetRing(currentTarget, at);
 
   const items = [];
   items.push({y: (BARN.y + BARN.h) * TILE, draw: () => drawBarn(at)});
@@ -10206,11 +10461,15 @@ function render(){
   if (state.pet && !(carried && carried.type === 'pet')) items.push({y: petPos.y, draw: () => drawPet(petPos.x, petPos.y, state.pet, at, petMoving)});
   const playerTile = tileAt(state.player.x, state.player.y);
   const playerInField = isPlotTile(playerTile.x, playerTile.y);
-  items.push({y: playerInField ? Infinity : state.player.y, draw: () => drawPlayer(at, playerMoving)});
+  // 拍照第一人称（后置）时隐藏玩家本体，模拟"我眼中的世界"
+  if (!(photoMode.active && !photoMode.front)){
+    items.push({y: playerInField ? Infinity : state.player.y, draw: () => drawPlayer(at, playerMoving)});
+  }
   items.sort((a, b) => a.y - b.y);
   items.forEach(it => it.draw());
   if (carried) drawCarried(at);
   if (fishing.active) drawFishingRig(at);
+  if (photoMode.active && photoMode.front) drawSelfieForeground(at);
 
   // 摆放预览
   if (placeMode && hoverTile){
@@ -10239,6 +10498,32 @@ function render(){
   if (t < rainUntil) drawRain();
   if (seasonNow.id === 'winter') drawSnow(t);
   if (meteorShower) drawMeteors();
+
+  if (photoMode.active){
+    const w2 = cv.width / dpr, h2 = cv.height / dpr;
+    // 滤镜色调（会被拍进照片）
+    const fl = PHOTO_FILTERS[photoMode.filter] || PHOTO_FILTERS[0];
+    if (fl.gco === 'saturation'){
+      ctx.globalCompositeOperation = 'saturation';
+      ctx.fillStyle = 'hsl(0,0%,50%)';
+      ctx.fillRect(0, 0, w2, h2);
+      ctx.globalCompositeOperation = 'source-over';
+    }else if (fl.rgba){
+      ctx.fillStyle = fl.rgba;
+      ctx.fillRect(0, 0, w2, h2);
+    }
+    // 抓拍时机：滤镜之后、取景框之前，保证照片干净
+    if (photoPendingShot){
+      photoPendingShot = false;
+      capturePhoto();
+    }
+    drawViewfinder(w2, h2);
+    if (photoFlash > 0){
+      ctx.fillStyle = 'rgba(255,255,255,' + photoFlash.toFixed(3) + ')';
+      ctx.fillRect(0, 0, w2, h2);
+      photoFlash = Math.max(0, photoFlash - 0.14);
+    }
+  }
 }
 
 /* ================= 海上漂流筏：逻辑与渲染 ================= */
@@ -12449,6 +12734,12 @@ function bindInput(){
   $('#btnBag').addEventListener('click', () => openBag('seeds'));
   $('#btnGuide').addEventListener('click', () => openGuide());
   $('#btnCasual').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); toggleCasualMode(); });
+  $('#btnCamera').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); enterPhotoMode(); });
+  $('#photoShutter').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); photoPendingShot = true; sfx('click'); });
+  $('#photoFlip').addEventListener('click', e => { e.stopPropagation(); photoMode.front = !photoMode.front; updatePhotoLabels(); sfx('click'); });
+  $('#photoFilter').addEventListener('click', e => { e.stopPropagation(); photoMode.filter = (photoMode.filter + 1) % PHOTO_FILTERS.length; updatePhotoLabels(); sfx('click'); });
+  $('#photoClose').addEventListener('click', e => { e.stopPropagation(); exitPhotoMode(); });
+  $('#photoAlbumBtn').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); openAlbum(); });
   const shareBtn = $('#btnShare');
   if (shareBtn) shareBtn.addEventListener('click', () => {
     ensureAudio();
