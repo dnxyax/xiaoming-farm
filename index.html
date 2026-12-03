@@ -3291,11 +3291,13 @@ let nowMs = 0;
 let lastMs = 0;
 let lightLevel = 1;
 
+let perfDpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
+let perfEma = 16, perfFrames = 0, perfLastAdjust = 0;
 function resizeCanvas(){
   const w = Math.max(320, window.innerWidth);
   const reserve = (typeof seedDrawerReserve === 'function') ? seedDrawerReserve() : 0;
   const h = Math.max(320, window.innerHeight - reserve);
-  dpr = Math.min(2, window.devicePixelRatio || 1);
+  dpr = perfDpr;
   zoom = clamp(Math.min(w / 400, h / 320) * 1.45, 1.5, 2.6);
   zoom = Math.max(zoom, w / (WORLD_W * TILE), h / (WORLD_H * TILE));
   VW = w / zoom;
@@ -3328,82 +3330,107 @@ function shadowUnder(x, y, rx, ry){
   ctx.fill();
 }
 
-/* ================= 地面 ================= */
+/* ================= 地面 =================
+   静态地表（草地/路/沙土/樱花林/山坡/花海/桥）一次性烘焙到离屏画布，
+   每帧只需 1 次 drawImage + 少量动态水面，大幅降低填充开销。 */
+let groundCv = null;
+function paintStaticTile(tx, ty){
+  const wx = tx * TILE, wy = ty * TILE;
+  const hsh = hash2(tx, ty);
+  if (isBridge(tx, ty)){ drawBridgeTile(wx, wy, tx, ty); return; }
+  if (isWaterTile(tx, ty)) return; // 水面是动态的，不烘焙
+  // 靠近水边的沙土过渡
+  let nearWater = false;
+  for (let dy = -1; dy <= 1 && !nearWater; dy++){
+    for (let dx = -1; dx <= 1; dx++){
+      if (isWaterTile(tx + dx, ty + dy)){ nearWater = true; break; }
+    }
+  }
+  let base = hsh > 0.52 ? '#7fc35e' : '#78ba58';
+  if (nearWater) base = '#d8c48e';
+  else if (tx >= 31 && ty <= 19) base = hsh > 0.5 ? '#85c569' : '#7dbc61'; // 樱花林草色偏亮
+  else if (tx >= 36 && ty >= 21) base = hsh > 0.5 ? '#90ae5d' : '#88a655'; // 山坡黄绿
+  const isPath = PATH_TILES.has(tx + ',' + ty);
+  if (isPath){
+    drawPathTile(wx, wy, tx, ty, hsh);
+  }else{
+    px(wx, wy, TILE, TILE, base);
+    // 草地纹理：小色块与草簇
+    if (hsh > 0.72) px(wx + 4 + (hsh*12|0), wy + 6 + (hsh*17|0), 3, 2, '#6aab4b');
+    if (hsh < 0.18) px(wx + 18 + (hsh*30|0), wy + 20, 4, 2, '#88cf66');
+    if (!nearWater && hsh > 0.90){
+      const fx = wx + 7 + (hsh * 16 | 0), fy = wy + 12;
+      px(fx, fy, 2, 2, '#f7e27a');
+      px(fx + 3, fy - 2, 2, 2, '#fff3b8');
+      px(fx - 3, fy - 1, 2, 2, '#f29ac0');
+    }
+    if (!nearWater && hsh < 0.05){
+      px(wx + 10, wy + 22, 3, 2, '#a9b3ad');
+      px(wx + 12, wy + 24, 4, 2, '#8f9a94');
+    }
+    if (nearWater){
+      px(wx + (hsh * 24 | 0), wy + (hsh * 20 | 0), 3, 2, '#c4ad76');
+    }
+    if (!nearWater){
+      if (tx >= 31 && ty <= 19){
+        // 樱花林：满地落英
+        if (hsh > 0.55) px(wx + (hsh * 22 | 0), wy + 4 + (hsh * 18 | 0), 3, 2, '#f7c9dc');
+        if (hsh < 0.30) px(wx + 8 + (hsh * 40 | 0), wy + 20, 2, 2, '#f3b8cf');
+        if (hsh > 0.88) px(wx + 14, wy + 8, 3, 2, '#ffe3ee');
+      }else if (tx >= 36 && ty >= 21){
+        // 山坡：碎石与干草
+        if (hsh > 0.7) px(wx + (hsh * 20 | 0), wy + 10 + (hsh * 12 | 0), 3, 2, '#9aa08a');
+        if (hsh < 0.25) px(wx + 16, wy + 22, 4, 2, '#a89a5c');
+      }
+    }
+    // 隐藏小花海（樱花林深处 x41-44, y2-5）
+    if (tx >= 41 && tx <= 44 && ty >= 2 && ty <= 5){
+      const h2 = hash2(tx * 3, ty * 7);
+      const fx2 = wx + (hsh * 24 | 0), fy2 = wy + (h2 * 22 | 0);
+      px(fx2, fy2, 2, 2, hsh > 0.5 ? '#f29ac0' : '#f7e27a');
+      px(fx2 + 5, fy2 + 5, 2, 2, h2 > 0.4 ? '#c9a7f2' : '#fff3b8');
+      px(fx2 + 2, fy2 + 9, 2, 2, hsh > 0.7 ? '#8fd0ff' : '#ffb3a0');
+    }
+  }
+}
+function bakeGround(){
+  if (!groundCv) groundCv = document.createElement('canvas');
+  groundCv.width = WORLD_W * TILE;
+  groundCv.height = WORLD_H * TILE;
+  const g = groundCv.getContext('2d');
+  if (!g){ groundCv = null; return; } // 极端环境兜底：drawGround 会回退到逐格直绘
+  const save = ctx;
+  ctx = g;                       // 临时把绘制目标切到离屏画布（px 等函数复用）
+  try{
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, groundCv.width, groundCv.height);
+    for (let ty = 0; ty < WORLD_H; ty++){
+      for (let tx = 0; tx < WORLD_W; tx++) paintStaticTile(tx, ty);
+    }
+  }finally{
+    ctx = save;
+  }
+}
 function drawGround(t){
+  if (!groundCv) bakeGround();
   const x0 = Math.max(0, Math.floor(camX / TILE) - 1);
   const y0 = Math.max(0, Math.floor(camY / TILE) - 1);
   const x1 = Math.min(WORLD_W - 1, Math.ceil((camX + VW) / TILE) + 1);
   const y1 = Math.min(WORLD_H - 1, Math.ceil((camY + VH) / TILE) + 1);
-
+  if (groundCv){
+    // 只拷贝可见区域，世界坐标 1:1，交由变换缩放
+    const sx = clamp(Math.round(camX), 0, groundCv.width);
+    const sy = clamp(Math.round(camY), 0, groundCv.height);
+    const sw = Math.min(groundCv.width - sx, Math.ceil(VW) + 2);
+    const sh = Math.min(groundCv.height - sy, Math.ceil(VH) + 2);
+    if (sw > 0 && sh > 0) ctx.drawImage(groundCv, sx, sy, sw, sh, sx, sy, sw, sh);
+  }else{
+    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) paintStaticTile(tx, ty);
+  }
+  // 动态水面（仅视口内）
   for (let ty = y0; ty <= y1; ty++){
     for (let tx = x0; tx <= x1; tx++){
-      const wx = tx * TILE, wy = ty * TILE;
-      const hsh = hash2(tx, ty);
-
-      if (isBridge(tx, ty)){
-        drawBridgeTile(wx, wy, tx, ty);
-        continue;
-      }
-      if (isWaterTile(tx, ty)){
-        drawWaterTile(wx, wy, tx, ty, t, hsh);
-        continue;
-      }
-
-      // 靠近水边的沙土过渡
-      let nearWater = false;
-      for (let dy = -1; dy <= 1 && !nearWater; dy++){
-        for (let dx = -1; dx <= 1; dx++){
-          if (isWaterTile(tx + dx, ty + dy)){ nearWater = true; break; }
-        }
-      }
-
-      let base = hsh > 0.52 ? '#7fc35e' : '#78ba58';
-      if (nearWater) base = '#d8c48e';
-      else if (tx >= 31 && ty <= 19) base = hsh > 0.5 ? '#85c569' : '#7dbc61'; // 樱花林草色偏亮
-      else if (tx >= 36 && ty >= 21) base = hsh > 0.5 ? '#90ae5d' : '#88a655'; // 山坡黄绿
-
-      const isPath = PATH_TILES.has(tx + ',' + ty);
-      if (isPath){
-        drawPathTile(wx, wy, tx, ty, hsh);
-      }else{
-        px(wx, wy, TILE, TILE, base);
-        // 草地纹理：小色块与草簇
-        if (hsh > 0.72) px(wx + 4 + (hsh*12|0), wy + 6 + (hsh*17|0), 3, 2, '#6aab4b');
-        if (hsh < 0.18) px(wx + 18 + (hsh*30|0), wy + 20, 4, 2, '#88cf66');
-        if (!nearWater && hsh > 0.90){
-          const fx = wx + 7 + (hsh * 16 | 0), fy = wy + 12;
-          px(fx, fy, 2, 2, '#f7e27a');
-          px(fx + 3, fy - 2, 2, 2, '#fff3b8');
-          px(fx - 3, fy - 1, 2, 2, '#f29ac0');
-        }
-        if (!nearWater && hsh < 0.05){
-          px(wx + 10, wy + 22, 3, 2, '#a9b3ad');
-          px(wx + 12, wy + 24, 4, 2, '#8f9a94');
-        }
-        if (nearWater){
-          px(wx + (hsh * 24 | 0), wy + (hsh * 20 | 0), 3, 2, '#c4ad76');
-        }
-        if (!nearWater){
-          if (tx >= 31 && ty <= 19){
-            // 樱花林：满地落英
-            if (hsh > 0.55) px(wx + (hsh * 22 | 0), wy + 4 + (hsh * 18 | 0), 3, 2, '#f7c9dc');
-            if (hsh < 0.30) px(wx + 8 + (hsh * 40 | 0), wy + 20, 2, 2, '#f3b8cf');
-            if (hsh > 0.88) px(wx + 14, wy + 8, 3, 2, '#ffe3ee');
-          }else if (tx >= 36 && ty >= 21){
-            // 山坡：碎石与干草
-            if (hsh > 0.7) px(wx + (hsh * 20 | 0), wy + 10 + (hsh * 12 | 0), 3, 2, '#9aa08a');
-            if (hsh < 0.25) px(wx + 16, wy + 22, 4, 2, '#a89a5c');
-          }
-        }
-        // 隐藏小花海（樱花林深处 x41-44, y2-5）
-        if (tx >= 41 && tx <= 44 && ty >= 2 && ty <= 5){
-          const h2 = hash2(tx * 3, ty * 7);
-          const fx2 = wx + (hsh * 24 | 0), fy2 = wy + (h2 * 22 | 0);
-          px(fx2, fy2, 2, 2, hsh > 0.5 ? '#f29ac0' : '#f7e27a');
-          px(fx2 + 5, fy2 + 5, 2, 2, h2 > 0.4 ? '#c9a7f2' : '#fff3b8');
-          px(fx2 + 2, fy2 + 9, 2, 2, hsh > 0.7 ? '#8fd0ff' : '#ffb3a0');
-        }
-      }
+      if (isWaterTile(tx, ty)) drawWaterTile(tx * TILE, ty * TILE, tx, ty, t, hash2(tx, ty));
     }
   }
 }
@@ -11254,33 +11281,39 @@ function render(){
 
   if (!photoMode.active) drawTargetRing(currentTarget, at);
 
+  // 视口剔除：只绘制屏幕内（含边距，容纳高树冠/屋顶）的精灵
+  const vx0 = camX - TILE * 2, vx1 = camX + VW + TILE * 2;
+  const vy0 = camY - TILE * 2, vy1 = camY + VH + TILE * 4;
+  const vis = (wx, wy) => wx >= vx0 && wx <= vx1 && wy >= vy0 && wy <= vy1;
   const items = [];
-  items.push({y: (BARN.y + BARN.h) * TILE, draw: () => drawBarn(at)});
-  items.push({y: (SLAUGHTER.y + SLAUGHTER.h) * TILE, draw: () => drawSlaughter(at)});
-  items.push({y: (HOUSE.y + HOUSE.h) * TILE, draw: () => drawHouse(at)});
-  items.push({y: (SHOP.y + SHOP.h) * TILE, draw: () => drawShop(at)});
-  items.push({y: (ARENA.y + ARENA.h) * TILE, draw: () => drawArena(at)});
-  if (state.machine) items.push({y: (MACHINE_POS.y + 1) * TILE, draw: () => drawMachine(at)});
-  TREES.forEach(tr => items.push({y: (tr.y + 1) * TILE, draw: () => drawTree(tr.x, tr.y, tr.v, at)}));
-  ROCKS.forEach(rk => items.push({y: (rk.y + 1) * TILE, draw: () => drawRock(rk.x, rk.y)}));
-  REST_SPOTS.forEach(rs => items.push({y: (rs.y + 1) * TILE, draw: () => drawRestSpot(rs, at)}));
-  items.push({y: (MINE_ENTRANCE.y + 1) * TILE, draw: () => drawMineEntrance(at)});
-  items.push({y: (REALM_GATE.y + 1) * TILE, draw: () => drawRealmGate(at)});
-  if (state.workshop) items.push({y: (WORKSHOP_POS.y + 1) * TILE, draw: () => drawWorkshop(at)});
-  if (critter) items.push({y: critter.y, draw: () => drawCritter(critter, at)});
+  const pushV = (wx, wy, y, fn) => { if (wx >= vx0 && wx <= vx1 && wy >= vy0 && wy <= vy1) items.push({y, draw: fn}); };
+  pushV((BARN.x+BARN.w/2)*TILE, (BARN.y+BARN.h)*TILE, (BARN.y + BARN.h) * TILE, () => drawBarn(at));
+  pushV((SLAUGHTER.x+SLAUGHTER.w/2)*TILE, (SLAUGHTER.y+SLAUGHTER.h)*TILE, (SLAUGHTER.y + SLAUGHTER.h) * TILE, () => drawSlaughter(at));
+  pushV((HOUSE.x+HOUSE.w/2)*TILE, (HOUSE.y+HOUSE.h)*TILE, (HOUSE.y + HOUSE.h) * TILE, () => drawHouse(at));
+  pushV((SHOP.x+SHOP.w/2)*TILE, (SHOP.y+SHOP.h)*TILE, (SHOP.y + SHOP.h) * TILE, () => drawShop(at));
+  pushV((ARENA.x+ARENA.w/2)*TILE, (ARENA.y+ARENA.h)*TILE, (ARENA.y + ARENA.h) * TILE, () => drawArena(at));
+  if (state.machine) pushV((MACHINE_POS.x+0.5)*TILE, (MACHINE_POS.y+1)*TILE, (MACHINE_POS.y + 1) * TILE, () => drawMachine(at));
+  TREES.forEach(tr => { const wy = (tr.y + 1) * TILE; if (vis((tr.x+0.5)*TILE, wy)) items.push({y: wy, draw: () => drawTree(tr.x, tr.y, tr.v, at)}); });
+  ROCKS.forEach(rk => { const wy = (rk.y + 1) * TILE; if (vis((rk.x+0.5)*TILE, wy)) items.push({y: wy, draw: () => drawRock(rk.x, rk.y)}); });
+  REST_SPOTS.forEach(rs => { const wy = (rs.y + 1) * TILE; if (vis((rs.x+0.5)*TILE, wy)) items.push({y: wy, draw: () => drawRestSpot(rs, at)}); });
+  pushV((MINE_ENTRANCE.x+0.5)*TILE, (MINE_ENTRANCE.y+1)*TILE, (MINE_ENTRANCE.y + 1) * TILE, () => drawMineEntrance(at));
+  pushV((REALM_GATE.x+0.5)*TILE, (REALM_GATE.y+1)*TILE, (REALM_GATE.y + 1) * TILE, () => drawRealmGate(at));
+  if (state.workshop) pushV((WORKSHOP_POS.x+0.5)*TILE, (WORKSHOP_POS.y+1)*TILE, (WORKSHOP_POS.y + 1) * TILE, () => drawWorkshop(at));
+  if (critter && vis(critter.x, critter.y)) items.push({y: critter.y, draw: () => drawCritter(critter, at)});
   state.plots.forEach((p, i) => {
-    const row = Math.floor(i / PLOT_COLS);
-    items.push({y: (PLOT_OY + row + 1) * TILE, draw: () => drawPlot(i, at)});
+    const col = i % PLOT_COLS, row = Math.floor(i / PLOT_COLS);
+    const wy = (PLOT_OY + row + 1) * TILE;
+    if (vis((PLOT_OX + col + 0.5) * TILE, wy)) items.push({y: wy, draw: () => drawPlot(i, at)});
   });
   state.decor.forEach(d => {
-    if (d.id !== 'path') items.push({y: (d.y + 1) * TILE, draw: () => drawDecor(d, at)});
+    if (d.id !== 'path'){ const wy = (d.y + 1) * TILE; if (vis((d.x+0.5)*TILE, wy)) items.push({y: wy, draw: () => drawDecor(d, at)}); }
   });
-  chickens.forEach(ch => items.push({y: ch.y, draw: () => drawChicken(ch)}));
+  chickens.forEach(ch => { if (vis(ch.x, ch.y)) items.push({y: ch.y, draw: () => drawChicken(ch)}); });
   state.animals.forEach(a => {
     if (carried && carried.type === 'animal' && carried.uid === a.uid) return;
     if (animalOnTrip(a.uid)) return;
     const v = animalViewFor(a);
-    items.push({y: v.y, draw: () => drawAnimal(v.x, v.y, a.species, at, v.moving, false, v.scare > 0.62)});
+    if (vis(v.x, v.y)) items.push({y: v.y, draw: () => drawAnimal(v.x, v.y, a.species, at, v.moving, false, v.scare > 0.62)});
   });
   if (state.pet && !(carried && carried.type === 'pet')) items.push({y: petPos.y, draw: () => drawPet(petPos.x, petPos.y, state.pet, at, petMoving)});
   const playerTile = tileAt(state.player.x, state.player.y);
@@ -13461,13 +13494,30 @@ function update(dt){
 
 function loop(){
   const ts = Date.now();
-  let dt = (ts - lastFrame) / 1000;
+  const rawInterval = ts - lastFrame;
   lastFrame = ts;
+  let dt = rawInterval / 1000;
   if (dt > 0.08) dt = 0.08;
   if (dt < 0) dt = 0;
   update(dt);
   render();
+  adaptPerf(rawInterval, ts);
   requestAnimationFrame(loop);
+}
+/* 自适应分辨率：帧耗时 EMA 持续偏高就降 dpr 保流畅，持续偏低就升回保画质。
+   带预热与滞回，避免来回抖动；桌面 dpr=1 的设备不受影响。 */
+function adaptPerf(rawInterval, ts){
+  if (rawInterval > 0 && rawInterval < 500) perfEma = perfEma * 0.9 + rawInterval * 0.1;
+  perfFrames++;
+  if (perfFrames < 90 || ts - perfLastAdjust < 1500) return;
+  const maxDpr = Math.min(2, window.devicePixelRatio || 1);
+  if (perfEma > 22 && perfDpr > 1){          // < ~45fps，降分辨率
+    perfDpr = Math.max(1, Math.round((perfDpr - 0.5) * 2) / 2);
+    resizeCanvas(); perfLastAdjust = ts; perfFrames = 0; perfEma = 16;
+  }else if (perfEma < 13 && perfDpr < maxDpr){ // > ~75fps，升分辨率
+    perfDpr = Math.min(maxDpr, Math.round((perfDpr + 0.5) * 2) / 2);
+    resizeCanvas(); perfLastAdjust = ts; perfFrames = 0; perfEma = 16;
+  }
 }
 
 /* ================= 输入 ================= */
