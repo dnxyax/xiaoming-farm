@@ -1072,6 +1072,16 @@
     /* ---- 其他浮层 ---- */
     .wish-btn{font-size:10px;padding:4px 8px;}
     .auto-toggle{transform:scale(.86);transform-origin:right top;}
+
+    /* ---- 弹窗：横屏铺宽、省高度 ---- */
+    .modal{width:min(94vw,760px);max-height:calc(100vh - 14px);}
+    .modal-body{padding:9px 10px;min-height:0;}
+    .modal-head{padding:8px 10px 7px;}
+    .modal-title{font-size:16px;}
+    .modal-title svg{width:20px;height:20px;}
+    .close-btn{width:30px;height:30px;font-size:15px;}
+    .order-card{padding:6px 8px;}
+    .order-card .oc-body{font-size:12px;margin:4px 0 2px;}
   }
 
   /* ================= 竖屏引导（触屏设备才弹） ================= */
@@ -1105,6 +1115,25 @@
   .rotate-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #4d7a34;}
   .rotate-btn.ghost{background:transparent;color:#cfe0bf;border-color:#4f6b41;box-shadow:none;font-size:12.5px;}
   .rotate-btn.ghost:active{transform:none;}
+/* ================= v1.2 新玩法样式 ================= */
+.icon-btn{position:relative}
+.ui-badge{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 3px;border-radius:9px;background:#e2604a;color:#fff6df;font-size:10px;line-height:16px;text-align:center;border:2px solid #fff6df;display:none;font-weight:700}
+.ui-badge.show{display:block}
+.order-grid{display:flex;flex-direction:column;gap:8px;margin:8px 0 4px}
+.order-card{border:3px solid #3b2414;border-radius:6px;background:#fffaf0;padding:8px 9px;box-shadow:3px 3px 0 rgba(59,36,20,.16)}
+.order-card .oc-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:#6b4a2a}
+.order-card .oc-tag{background:#ffe9b0;border:2px solid #d8b46a;border-radius:4px;padding:0 5px;font-size:11px;color:#7a5320}
+.order-card .oc-time{color:#a8701e;font-size:11px}
+.order-card .oc-body{margin:6px 0 3px;font-size:13px;color:#3b2414;line-height:1.5}
+.order-card .oc-reward{font-size:11px;color:#5f7d33;margin-bottom:6px;line-height:1.5}
+.order-card .oc-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.order-card.expired{opacity:.55}
+.codex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;margin:6px 0}
+.codex-item{border:2px dashed #cdb894;border-radius:5px;background:#f7f0de;padding:5px 3px;text-align:center;font-size:10px;color:#a3927a;line-height:1.3}
+.codex-item.on{border:2px solid #7ea34a;background:#eef6e0;color:#4f6b2c;font-weight:700}
+.codex-item .ci-ico{display:block;font-size:15px;line-height:1.15}
+.goods-line{display:flex;justify-content:space-between;font-size:12px;color:#5a3a22;padding:2px 0}
+
 </style>
 </head>
 <body>
@@ -1224,7 +1253,14 @@
     <circle cx="12" cy="13.5" r="1.3" fill="#dff2ff"/>
     <rect x="17" y="9" width="2" height="2" fill="#e2604a"/>
   </symbol>
+  <symbol id="i-scroll" viewBox="0 0 24 24">
+    <rect x="4" y="3" width="16" height="18" rx="2" fill="#fff6df" stroke="#3b2414" stroke-width="2"/>
+    <path d="M8 8h8M8 12h8M8 16h5" stroke="#8a5b38" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="18.5" cy="18" r="4.2" fill="#e2604a" stroke="#3b2414" stroke-width="2"/>
+  </symbol>
 </svg>
+
+<div id="app"></svg>
 
 <div id="app">
   <canvas id="cv"></canvas>
@@ -1244,6 +1280,10 @@
         </button>
         <button id="btnGuide" class="icon-btn tap" aria-label="图鉴与玩法" title="图鉴与玩法">
           <svg><use href="#i-book"/></svg>
+        </button>
+        <button id="btnOrders" class="icon-btn tap" aria-label="委托订单" title="委托订单">
+          <svg><use href="#i-scroll"/></svg>
+          <span class="ui-badge" id="orderBadge">0</span>
         </button>
         <button id="btnCasual" class="icon-btn tap" aria-label="纯休闲模式开关" title="纯休闲模式">
           <svg><use href="#i-leaf"/></svg>
@@ -1521,6 +1561,26 @@
         <button class="pixel-btn battle-act" data-act="defend">防御<small>缩成一团</small></button>
         <button class="pixel-btn primary battle-act" data-act="skill">技能<small>需要 2 能量</small></button>
       </div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="orderMask">
+    <div class="modal pixel-panel">
+      <div class="modal-head">
+        <div class="modal-title"><svg><use href="#i-scroll"/></svg><span>农场公告板</span></div>
+        <button class="close-btn" data-close="orderMask" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body" id="orderBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="merchantMask">
+    <div class="modal pixel-panel">
+      <div class="modal-head">
+        <div class="modal-title"><svg><use href="#i-shop"/></svg><span>流浪商人</span></div>
+        <button class="close-btn" data-close="merchantMask" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body" id="merchantBody"></div>
     </div>
   </div>
 
@@ -2308,6 +2368,11 @@ function freshState(){
     seasonIndex: 0,
     seasonStartAt: Date.now(),
     expeditions: [],
+    codex: {crop: {}, fish: {}, prod: {}, res: {}, pet: {}},
+    codexClaim: {},
+    goods: {},
+    orders: {list: [], refreshAt: 0, done: 0, failed: 0},
+    merchant: {until: 0, nextAt: 0, stock: [], visits: 0},
     createdAt: Date.now(),
     lastSeen: Date.now(),
     tutorialDone: false
@@ -2497,9 +2562,30 @@ function applySaveRaw(raw){
           adoptedAt: Math.max(0, +a.adoptedAt || Date.now()),
           fed: !!a.fed,
           readyAt: Math.max(0, +a.readyAt || 0),
-          produced: Math.max(0, Math.floor(+a.produced || 0))
+          produced: Math.max(0, Math.floor(+a.produced || 0)),
+          aff: clamp(Math.floor(+a.aff || 0), 0, AFF_MAX)
         }))
       : [];
+    /* ---- v1.2 图鉴 / 订单 / 加工品 / 商人 存档兼容 ---- */
+    const baseCodex = {crop: {}, fish: {}, prod: {}, res: {}, pet: {}};
+    state.codex = Object.assign(baseCodex, (state.codex && typeof state.codex === 'object') ? state.codex : {});
+    ['crop', 'fish', 'prod', 'res', 'pet'].forEach(k => {
+      if (!state.codex[k] || typeof state.codex[k] !== 'object') state.codex[k] = {};
+    });
+    state.codexClaim = (state.codexClaim && typeof state.codexClaim === 'object') ? state.codexClaim : {};
+    state.goods = (state.goods && typeof state.goods === 'object') ? state.goods : {};
+    Object.keys(state.goods).forEach(id => {
+      if (!GOOD_BY_ID[id]) delete state.goods[id];
+      else state.goods[id] = Math.max(0, Math.floor(+state.goods[id] || 0));
+    });
+    state.orders = (state.orders && typeof state.orders === 'object') ? state.orders : {list: [], refreshAt: 0, done: 0, failed: 0};
+    if (!Array.isArray(state.orders.list)) state.orders.list = [];
+    state.orders.done = Math.max(0, Math.floor(+state.orders.done || 0));
+    state.orders.failed = Math.max(0, Math.floor(+state.orders.failed || 0));
+    const mNowOrders = Date.now();
+    state.orders.list = state.orders.list.filter(o => o && o.oid && o.needId && o.expireAt > mNowOrders).slice(0, ORDER_MAX);
+    state.merchant = (state.merchant && typeof state.merchant === 'object') ? state.merchant : {until: 0, nextAt: 0, stock: [], visits: 0};
+    if (!Array.isArray(state.merchant.stock)) state.merchant.stock = [];
     state.hoeLevel = clamp(Math.floor(+state.hoeLevel || 1), 1, HOE_LEVELS.length);
     /* ---- 四季与探险存档兼容 ---- */
     state.seasonIndex = clamp(Math.floor(+state.seasonIndex || 0), 0, 3);
@@ -5400,6 +5486,11 @@ function findTarget(){
       }
     }
   }
+  if (merchantActive()){
+    const mp = {x: (MERCHANT_SPOT.x + 0.5) * TILE, y: (MERCHANT_SPOT.y + 1) * TILE + 6};
+    const md = Math.hypot(mp.x - p.x, mp.y - (p.y - 8));
+    if (md < 74 && md < bestD){ bestD = md; best = {type: 'merchant'}; }
+  }
   if (!best && nearWater()) best = {type: 'water'};
   return best;
 }
@@ -5427,6 +5518,7 @@ function getAction(tgt){
   if (tgt.type === 'mine') return {kind: 'minego', label: '进矿洞', icon: '#i-shovel'};
   if (tgt.type === 'realmgate') return {kind: 'realmgo', label: '探秘境', icon: '#i-sprout'};
   if (tgt.type === 'workshop') return {kind: 'workshop', label: '工坊合成', icon: '#i-shop'};
+  if (tgt.type === 'merchant') return {kind: 'merchant', label: '流浪商人', icon: '#i-shop'};
   if (tgt.type === 'water') return {kind: 'fish', label: '钓鱼', icon: '#i-fish'};
   const plot = state.plots[tgt.i];
   if (!plot) return null; // 防御：任何未知/陈旧目标都不应让循环崩溃
@@ -6116,6 +6208,16 @@ function renderBag(){
     sell.disabled = total <= 0;
     sell.addEventListener('click', sellProducts);
     body.appendChild(sell);
+    const goodsWrap = document.createElement('div');
+    const gKinds = GOODS.filter(g => countGoods(g.id) > 0).length;
+    const gVal = goodsValue();
+    goodsWrap.innerHTML = `<div class="farm-sec-title">工坊加工品<span class="hint">加工后更值钱，订单也常要</span></div>
+      <div class="bag-summary"><span class="bag-sum">加工品价值 <b>${gVal}</b> 金币</span><span class="bag-sum">种类 <b>${gKinds}</b> / ${GOODS.length}</span></div>
+      <div class="tips" style="margin:6px 0">${GOODS.map(g => `<div class="goods-line"><span>${g.name}${countGoods(g.id) ? ' ×' + countGoods(g.id) : ''}</span><span>${g.value} 金币</span></div>`).join('')}</div>
+      <button class="pixel-btn primary" id="sellGoodsBtn" ${gVal > 0 ? '' : 'disabled'}>${gVal > 0 ? '卖出全部加工品 · +' + gVal + ' 金币' : '暂无加工品'}</button>`;
+    body.appendChild(goodsWrap);
+    const sgBtn = goodsWrap.querySelector('#sellGoodsBtn');
+    if (sgBtn) sgBtn.addEventListener('click', sellGoods);
     const tips = document.createElement('div');
     tips.className = 'tips';
     tips.textContent = '动物需要喂饲料才会产出。走到畜舍门口打开牧场，就能喂食、领养和送屠宰场；长大的动物送进屠宰场可获得鲜肉和金币。';
@@ -6264,6 +6366,7 @@ function catchFish(){
   state.coins += gain;
   state.fish[f.id] = (state.fish[f.id] || 0) + 1;
   state.fishCaught++;
+  codexMark('fish', f.id);
   state.stats.earned += gain;
   updateCoins(true);
   spawnParticles(state.player.x, state.player.y - 10, 'coin', 12);
@@ -6580,7 +6683,7 @@ function adoptAnimal(species){
   const now = Date.now();
   state.animals.push({
     uid: 'a' + now + '_' + Math.floor(Math.random() * 9999),
-    species, adoptedAt: now, fed: false, readyAt: 0, produced: 0
+    species, adoptedAt: now, fed: false, readyAt: 0, produced: 0, aff: 0
   });
   state.stats.adopted = (state.stats.adopted || 0) + 1;
   const ax = (PASTURE.x + PASTURE.w / 2) * TILE, ay = (PASTURE.y + PASTURE.h / 2) * TILE;
@@ -6613,12 +6716,13 @@ function feedAnimal(uid){
   }
   state.items.feed = countFeed() - 1;
   a.fed = true;
-  a.readyAt = now + def.intervalSec * 1000;
+  addAnimalAff(a, AFF_FEED);
+  a.readyAt = now + Math.round(affProdIntervalSec(a) * 1000);
   const v = animalViewFor(a);
   spawnParticles(v.x, v.y - 10, 'heart', 8);
   spawnFloat(v.x, v.y - 24, '吃饱啦', '#ffe27a');
   sfx('plant');
-  toast(`${def.name}吃得很开心，${fmtTime(def.intervalSec)}后产出${productInfo(def.product).name}`);
+  toast(`${def.name}吃得很开心（好感 ${animalAff(a)}/${AFF_MAX}），${fmtTime(Math.round(affProdIntervalSec(a)))}后产出${productInfo(def.product).name}`);
   saveGame(true);
   renderFarm();
   refreshHUD(true);
@@ -6690,16 +6794,27 @@ function settleAnimals(quiet){
     if (animalOnTrip(a.uid)) return;
     if (a.fed && a.readyAt && now >= a.readyAt){
       const def = livestockInfo(a.species);
-      state.products[def.product] = countProduct(def.product) + 1;
+      const got = affProdCount(a);
+      state.products[def.product] = countProduct(def.product) + got;
       a.fed = false;
       a.readyAt = 0;
-      a.produced = (a.produced || 0) + 1;
-      state.stats.productsMade = (state.stats.productsMade || 0) + 1;
-      n++;
+      a.produced = (a.produced || 0) + got;
+      state.stats.productsMade = (state.stats.productsMade || 0) + got;
+      codexMark('prod', def.product);
+      n += got;
       const v = animalViewFor(a);
       spawnParticles(v.x, v.y - 10, 'sparkle', 7);
-      spawnFloat(v.x, v.y - 22, `+1 ${productInfo(def.product).name}`, '#ffe27a');
+      spawnFloat(v.x, v.y - 22, `+${got} ${productInfo(def.product).name}`, '#ffe27a');
       names.push(productInfo(def.product).name);
+      if (animalAff(a) >= AFF_MAX && state.animals.length < MAX_ANIMALS && Math.random() < 0.08){
+        const babyAt = Date.now();
+        state.animals.push({
+          uid: 'a' + babyAt.toString(36) + Math.floor(Math.random() * 999),
+          species: a.species, adoptedAt: babyAt, fed: false, readyAt: 0, produced: 0, aff: 20
+        });
+        toast(def.name + '跟你太熟了，生了一只小宝宝！已经放进畜舍', 'gold');
+        sfx('levelup');
+      }
     }
   });
   if (n){
@@ -6798,6 +6913,8 @@ function renderFarm(){
           <div class="st">${st}</div>
           <div class="st">${exp ? st2 : (mature ? '<span style="color:#5c8a34">已长大，可送屠宰场</span>' : `长大还需 ${fmtTime((matureAt - now) / 1000)}`)}</div>
           <div class="abar"><i style="width:${Math.max(3, pct)}%"></i></div>
+          <div class="st">好感 <b>${animalAff(a)}</b>/${AFF_MAX}${animalAff(a) >= 80 ? ' · 产出 ×2' : ''}${animalAff(a) >= AFF_MAX ? ' · 满好感' : ''}</div>
+          <div class="abar" style="margin-top:2px"><i style="width:${Math.max(3, animalAff(a))}%;background:#ff9db2"></i></div>
         </div>
         <div class="acts">
           ${exp
@@ -6806,7 +6923,8 @@ function renderFarm(){
               : `<button class="mini-buy" disabled>探险中</button>`)
             : `<button class="mini-buy green" data-feed="${a.uid}" ${(countFeed() <= 0 || producing) ? 'disabled' : ''}>${producing ? '已喂' : (countFeed() <= 0 ? '缺饲料' : '喂食')}</button>
                <button class="mini-buy red" data-slaughter="${a.uid}" ${mature ? '' : 'disabled'}>${(farmArmedId === a.uid && now < farmArmedUntil) ? '确认送走' : '送屠宰场'}</button>
-               <button class="mini-buy" data-expedition="${a.uid}">派去探险</button>`}
+               <button class="mini-buy" data-expedition="${a.uid}">派去探险</button>
+               <button class="mini-buy" data-breed="${a.uid}" ${(countFeed() < 4 || !mature || animalAff(a) < 60) ? 'disabled' : ''}>繁育</button>`}
         </div>
       </div>`;
     });
@@ -6851,6 +6969,7 @@ function renderFarm(){
   body.querySelectorAll('[data-feed]').forEach(b => b.addEventListener('click', () => feedAnimal(b.dataset.feed)));
   body.querySelectorAll('[data-slaughter]').forEach(b => b.addEventListener('click', () => slaughterAnimal(b.dataset.slaughter)));
   body.querySelectorAll('[data-expedition]').forEach(b => b.addEventListener('click', () => sendAnimalExpedition(b.dataset.expedition)));
+  body.querySelectorAll('[data-breed]').forEach(b => b.addEventListener('click', () => breedAnimal(b.dataset.breed)));
   body.querySelectorAll('[data-claim]').forEach(b => b.addEventListener('click', () => claimExpedition(b.dataset.claim)));
   const bs = body.querySelector('#buildSlaughterBtn');
   if (bs) bs.addEventListener('click', buildSlaughter);
@@ -6985,6 +7104,7 @@ function harvestPlot(i, silent){
     state.stats.harvested++;
     if (!state.pantry) state.pantry = {};
     state.pantry[def.id] = countPantry(def.id) + 1;
+    codexMark('crop', def.id);
     if (harvestMutant) harvestMutantSeed(def.id);
     const ch = plotCenter(i);
     plot.crop = null;
@@ -7019,6 +7139,7 @@ function harvestPlot(i, silent){
   state.stats.earned += gain;
   if (!state.pantry) state.pantry = {};
   state.pantry[def.id] = countPantry(def.id) + 1;
+  codexMark('crop', def.id);
   if (mutated){
     state.stats.mutants = (state.stats.mutants || 0) + 1;
     harvestMutantSeed(def.id);
@@ -7105,6 +7226,7 @@ function doAction(){
   if (act.kind === 'minego'){ enterMine(); return; }
   if (act.kind === 'realmgo'){ enterRealm(); return; }
   if (act.kind === 'workshop'){ openWorkshop(); return; }
+  if (act.kind === 'merchant'){ openMerchant(); return; }
   if (tgt.type === 'water'){ startFishing(); return; }
   if (act.kind === 'land'){ unlockPlot(tgt.i); return; }
   if (act.kind === 'plant'){ plantCrop(tgt.i); return; }
@@ -9843,6 +9965,27 @@ function renderGuide(){
     </tr>`;
   }).join('');
   const achDone = ACHIEVEMENTS.filter(a => state.achievements[a.id]).length;
+  codexSync();
+  const codexHTML = CODEX_GROUPS.map(g => {
+    const items = g.items();
+    const gotN = codexCount(g);
+    const full = gotN >= items.length;
+    const claimed = codexClaimed(g.id);
+    const chips = items.map(it => {
+      const on = codexHas(g.id, it.id);
+      const ico = (g.id === 'crop' && on)
+        ? `<canvas data-crop="${it.id}" width="32" height="32" style="width:24px;height:24px;display:block;margin:0 auto;image-rendering:pixelated"></canvas>`
+        : `<span class="ci-ico">${on ? it.icon : '？'}</span>`;
+      return `<div class="codex-item${on ? ' on' : ''}">${ico}${on ? it.name : '未收集'}</div>`;
+    }).join('');
+    let foot = '集齐奖励：' + g.rewardText;
+    if (claimed) foot += ' · <b style="color:#4f7a2b">已领取</b>';
+    else if (full) foot += ' · <b style="color:#b0432c">可以领取了</b>';
+    return `<div class="farm-sec-title">${g.icon} ${g.name}<span class="hint">${gotN} / ${items.length} · ${g.desc}</span></div>
+      <div class="codex-grid">${chips}</div>
+      <div style="font-size:11px;color:#7a5a34;margin:2px 0 8px">${foot}</div>
+      ${(!claimed && full) ? `<button class="pixel-btn green" data-codex="${g.id}">领取《${g.name}》奖励</button>` : ''}`;
+  }).join('');
   const achRows = ACHIEVEMENTS.map(a => {
     const v = achievementValue(a);
     const done = !!state.achievements[a.id];
@@ -9884,6 +10027,8 @@ function renderGuide(){
       <b>存档：</b>自动保存。关掉网页再回来，作物会按真实时间继续长大。<br>
       <b>成就：</b>种植、收获、钓鱼、养殖、金币、小屋升级等方向都有成就，达成的瞬间会弹出提示，进度会一直保留。
     </div>
+    <div class="farm-sec-title" style="margin-top:14px">图鉴<span class="hint">收齐一本就能领奖励，慢慢来</span></div>
+    ${codexHTML}
     <div class="farm-sec-title" style="margin-top:14px">成就<span class="hint">已达成 ${achDone} / ${ACHIEVEMENTS.length}</span></div>
     <div class="ach-list">${achRows}</div>
     <div class="tips" style="background:#fff6df;border-color:#e2cda8;color:#7a5a34;">
@@ -9891,7 +10036,7 @@ function renderGuide(){
       已开垦 <b>${state.plots.filter(p => p.unlocked).length}</b> / ${PLOT_COUNT} 块农田 ·
       小屋 <b>Lv.${houseLevel()}</b> · 锄头 <b>${hoeInfo().name}</b> · 钓鱼 <b>${state.fishCaught}</b> 条 ·
       动物 <b>${state.animals.length}</b> 只 · 农产价值 <b>${productsValue()}</b> 金币 ·
-      农场 <b>Lv.${farmLevel()}</b> · 斗兽场 <b>${state.arenaBuilt ? '已修建' : '未修建'}</b>（${state.arenaStage}/${ARENA_STAGE_COUNT}）
+      委托完成 <b>${(state.orders && state.orders.done) || 0}</b> 单 · 图鉴 <b>${CODEX_GROUPS.reduce((s, g) => s + codexCount(g), 0)}</b> 项 · 农场 <b>Lv.${farmLevel()}</b> · 斗兽场 <b>${state.arenaBuilt ? '已修建' : '未修建'}</b>（${state.arenaStage}/${ARENA_STAGE_COUNT}）
     </div>
     <div class="tips" style="margin-top:6px;background:#eef6e4;border-color:#c9dcb0;color:#5f7d33;">
       🍃 收藏与休憩：叶子 <b>${(state.trinkets && state.trinkets.leaf) || 0}</b> ·
@@ -9923,6 +10068,7 @@ function renderGuide(){
       <input type="file" id="importSaveFile" accept=".json,application/json" style="display:none">
     </div>`;
   body.querySelectorAll('canvas[data-crop]').forEach(c => renderCropIcon(c, c.dataset.crop));
+  body.querySelectorAll('[data-codex]').forEach(b => b.addEventListener('click', () => claimCodex(b.dataset.codex)));
   const albumBtn = body.querySelector('#btnAlbum');
   if (albumBtn) albumBtn.addEventListener('click', () => openAlbum());
   const saveBtn = body.querySelector('#btnSaveNow');
@@ -11272,6 +11418,7 @@ function mineCanvasTap(clientX, clientY){
   };
   const yd = yields[cell.type] || ['stone', 1];
   gainRes(yd[0], yd[1]);
+  codexMark('res', yd[0]);
   sfx(yd[0] === 'star' ? 'levelup' : 'harvest');
   if (yd[0] === 'star'){
     PF.vibrate('medium');
@@ -11400,6 +11547,37 @@ function renderWorkshop(){
     grid.appendChild(card);
   });
   body.appendChild(grid);
+  /* ---- v1.2 加工品 ---- */
+  const gsec = document.createElement('div');
+  gsec.innerHTML = '<div class="farm-sec-title">农产品加工<span class="hint">作物 / 农产做成加工品，价钱更高，订单也常要</span></div>';
+  const ggrid = document.createElement('div');
+  ggrid.className = 'shop-grid';
+  GOODS.forEach(g => {
+    const have = goodNeedHave(g);
+    const card = document.createElement('div');
+    card.className = 'item-card';
+    const info = document.createElement('div');
+    info.className = 'info';
+    info.innerHTML = `<div class="nm">${g.name}</div><div class="meta">${g.desc}<br>需要 ${goodNeedName(g)} ×${g.need}（现有 ${have}）<br>单价 ${g.value} 金币 · 库存 ${countGoods(g.id)}</div>`;
+    card.appendChild(info);
+    const gb = document.createElement('button');
+    gb.className = 'buy';
+    gb.textContent = have >= g.need ? '加工' : '原料不够';
+    gb.disabled = have < g.need;
+    gb.addEventListener('click', () => craftGood(g.id));
+    card.appendChild(gb);
+    ggrid.appendChild(card);
+  });
+  gsec.appendChild(ggrid);
+  if (goodsValue() > 0){
+    const gSell = document.createElement('button');
+    gSell.className = 'pixel-btn primary';
+    gSell.style.marginTop = '8px';
+    gSell.textContent = '卖出全部加工品 · +' + goodsValue() + ' 金币';
+    gSell.addEventListener('click', sellGoods);
+    gsec.appendChild(gSell);
+  }
+  body.appendChild(gsec);
 }
 function craftItem(id){
   const rc = WORKSHOP_RECIPES.find(x => x.id === id);
@@ -11430,6 +11608,558 @@ function craftItem(id){
   refreshItemBar();
   saveGame(true);
   renderWorkshop();
+}
+
+/* ============================================================
+   v1.2 扩展：委托订单 / 图鉴 / 加工品 / 牧场好感繁育 / 流浪商人
+   ============================================================ */
+const AFF_MAX = 100;
+const AFF_FEED = 12;
+const ORDER_MAX = 3;
+const ORDER_MS = 10 * 60 * 1000;
+const MERCHANT_SPOT = {x: 13, y: 4};
+const MERCHANT_STAY_MS = 4 * 60 * 1000;
+
+function randInt(a, b){ return a + Math.floor(Math.random() * (b - a + 1)); }
+
+/* ---------- 加工品 ---------- */
+const GOODS = [
+  {id:'flour',  name:'面粉',     needCrop:'wheat',      need:3, value:92,  desc:'小麦磨成雪白的面粉'},
+  {id:'jam',    name:'草莓果酱', needCrop:'strawberry', need:3, value:430, desc:'草莓慢熬成甜果酱'},
+  {id:'cheese', name:'奶酪',     needProd:'milk',       need:2, value:340, desc:'牛奶发酵压成小块'},
+  {id:'cloth',  name:'布料',     needProd:'wool',       need:2, value:270, desc:'羊毛织成结实布料'}
+];
+const GOOD_BY_ID = {};
+GOODS.forEach(g => GOOD_BY_ID[g.id] = g);
+function countGoods(id){ return Math.max(0, Math.floor((state.goods && state.goods[id]) || 0)); }
+function addGoods(id, n){ if (!state.goods) state.goods = {}; state.goods[id] = countGoods(id) + n; }
+function goodsValue(){ return GOODS.reduce((s, g) => s + countGoods(g.id) * g.value, 0); }
+function goodNeedHave(g){ return g.needCrop ? countPantry(g.needCrop) : countProduct(g.needProd); }
+function goodNeedName(g){ return g.needCrop ? CROP_BY_ID[g.needCrop].name : productInfo(g.needProd).name; }
+function craftGood(id){
+  const g = GOOD_BY_ID[id];
+  if (!g) return;
+  if (!state.workshop){ toast('先去矿洞那边盖一间小工坊吧', 'warn'); sfx('error'); return; }
+  if (goodNeedHave(g) < g.need){
+    toast('原料不够，得先收获/收牧产', 'warn');
+    sfx('error');
+    return;
+  }
+  if (g.needCrop){
+    state.pantry[g.needCrop] = Math.max(0, countPantry(g.needCrop) - g.need);
+    if (state.market && state.market.stock && state.market.stock[g.needCrop]){
+      state.market.stock[g.needCrop] = Math.max(0, state.market.stock[g.needCrop] - g.need);
+      if (!state.market.stock[g.needCrop]) delete state.market.stock[g.needCrop];
+    }
+  }else{
+    state.products[g.needProd] = Math.max(0, countProduct(g.needProd) - g.need);
+  }
+  addGoods(g.id, 1);
+  sfx('levelup');
+  toast('做出 ' + g.name + ' ×1', 'gold');
+  saveGame(true);
+  renderWorkshop();
+}
+function sellGoods(){
+  const v = goodsValue();
+  if (v <= 0){ toast('还没有加工品可以卖', 'warn'); sfx('error'); return; }
+  if (!state.goods) state.goods = {};
+  GOODS.forEach(g => { state.goods[g.id] = 0; });
+  state.coins += v;
+  state.stats.earned = (state.stats.earned || 0) + v;
+  updateCoins(true);
+  sfx('levelup');
+  spawnParticles(state.player.x, state.player.y - 10, 'coin', 12);
+  toast('卖出全部加工品，+' + v + ' 金币', 'gold');
+  saveGame(true);
+  renderBag();
+}
+
+/* ---------- 图鉴 ---------- */
+const CODEX_GROUPS = [
+  {id:'crop', name:'作物图鉴', icon:'🌾', desc:'收获过的每一种作物',
+   items: () => CROPS.map(c => ({id:c.id, name:c.name, icon:'🌱'})),
+   reward: {coins:600, seedId:'starfruit', seedN:3}, rewardText:'600 金币 + 星空果种子×3'},
+  {id:'fish', name:'鱼种图鉴', icon:'🐟', desc:'钓上来过的鱼',
+   items: () => FISH.map(f => ({id:f.id, name:f.name, icon:'🐟'})),
+   reward: {coins:800, snack:3}, rewardText:'800 金币 + 战宠零食×3'},
+  {id:'prod', name:'农产图鉴', icon:'🥚', desc:'牧场产出的农产',
+   items: () => PRODUCTS.map(p => ({id:p.id, name:p.name, icon:'🥛'})),
+   reward: {coins:400, item:'feed', n:10}, rewardText:'400 金币 + 饲料×10'},
+  {id:'res', name:'矿石图鉴', icon:'⛏', desc:'砍树与挖矿得到的素材',
+   items: () => [{id:'wood', name:'木材', icon:'🪵'}, {id:'stone', name:'石头', icon:'🪨'},
+                 {id:'iron', name:'铁矿', icon:'🔩'}, {id:'star', name:'星晶', icon:'💎'}],
+   reward: {coins:500, star:3}, rewardText:'500 金币 + 星晶×3'},
+  {id:'pet', name:'战宠图鉴', icon:'🐾', desc:'斗兽场里拥有的战宠',
+   items: () => BATTLE_PETS.map(p => ({id:p.id, name:p.name, icon:'🐾'})),
+   reward: {snack:6}, rewardText:'战宠零食×6'}
+];
+function codexBox(kind){
+  if (!state.codex || typeof state.codex !== 'object') state.codex = {};
+  if (!state.codex[kind] || typeof state.codex[kind] !== 'object') state.codex[kind] = {};
+  return state.codex[kind];
+}
+function codexHas(kind, id){ return !!codexBox(kind)[id]; }
+function codexCount(g){
+  const box = codexBox(g.id);
+  return g.items().filter(it => !!box[it.id]).length;
+}
+function codexClaimed(id){ return !!(state.codexClaim && state.codexClaim[id]); }
+function codexMark(kind, id){
+  if (!id) return;
+  const box = codexBox(kind);
+  if (box[id]) return;
+  box[id] = 1;
+  const g = CODEX_GROUPS.find(x => x.id === kind);
+  if (g && !codexClaimed(kind) && codexCount(g) >= g.items().length){
+    toast('《' + g.name + '》集齐了，去手账领奖励', 'gold');
+    sfx('levelup');
+  }
+}
+function codexSync(){
+  try{
+    CROPS.forEach(c => { if (countPantry(c.id) > 0 || (((state.market || {}).stock || {})[c.id] || 0) > 0) codexMark('crop', c.id); });
+    FISH.forEach(f => { if (((state.fish || {})[f.id] || 0) > 0) codexMark('fish', f.id); });
+    PRODUCTS.forEach(p => { if (countProduct(p.id) > 0) codexMark('prod', p.id); });
+    ['wood','stone','iron','star'].forEach(k => { if (((state.res || {})[k] || 0) > 0) codexMark('res', k); });
+    BATTLE_PETS.forEach(p => { if (battlePetOwned(p.id)) codexMark('pet', p.id); });
+  }catch(e){}
+}
+function grantCodexReward(r){
+  if (!r) return;
+  if (r.coins){ state.coins += r.coins; state.stats.earned = (state.stats.earned || 0) + r.coins; }
+  if (r.seedId){ addSeeds(r.seedId, r.seedN || 1); rebuildSeedbar(); }
+  if (r.item){ state.items[r.item] = countItem(r.item) + (r.n || 1); refreshItemBar(); }
+  if (r.snack) state.petSnacks = (state.petSnacks || 0) + r.snack;
+  if (r.star) gainRes('star', r.star);
+}
+function claimCodex(gid){
+  const g = CODEX_GROUPS.find(x => x.id === gid);
+  if (!g || codexClaimed(gid)) return;
+  const total = g.items().length;
+  if (codexCount(g) < total){
+    toast('这本图鉴还没集齐，继续收集吧', 'warn');
+    sfx('error');
+    return;
+  }
+  if (!state.codexClaim) state.codexClaim = {};
+  state.codexClaim[gid] = true;
+  grantCodexReward(g.reward);
+  updateCoins(true);
+  sfx('levelup');
+  spawnParticles(state.player.x, state.player.y - 20, 'sparkle', 16);
+  toast('《' + g.name + '》集齐！拿到 ' + g.rewardText, 'gold');
+  saveGame(true);
+  renderGuide();
+}
+
+/* ---------- 委托订单 ---------- */
+function orderNeedName(o){
+  if (o.kind === 'crop') return (CROP_BY_ID[o.needId] || {name:'作物'}).name;
+  if (o.kind === 'product') return productInfo(o.needId).name;
+  if (o.kind === 'res') return resName(o.needId);
+  return (GOOD_BY_ID[o.needId] || {name:'加工品'}).name;
+}
+function orderHave(o){
+  if (o.kind === 'crop') return countPantry(o.needId);
+  if (o.kind === 'product') return countProduct(o.needId);
+  if (o.kind === 'res') return Math.max(0, Math.floor(((state.res || {})[o.needId]) || 0));
+  return countGoods(o.needId);
+}
+function spawnOrder(now){
+  let kind = 'crop';
+  const roll = Math.random();
+  if (roll < 0.40) kind = 'crop';
+  else if (roll < 0.64) kind = 'product';
+  else if (roll < 0.86) kind = 'res';
+  else kind = 'goods';
+  if (kind === 'goods' && !state.workshop) kind = 'crop';
+  let needId, needN, label, coins;
+  if (kind === 'crop'){
+    const c = pick(CROPS);
+    needId = c.id;
+    needN = randInt(2, 5);
+    label = '作物委托';
+    coins = c.sell * needN * 1.35;
+  }else if (kind === 'product'){
+    const p = pick(PRODUCTS);
+    needId = p.id;
+    needN = randInt(1, 3);
+    label = '牧场委托';
+    coins = p.value * needN * 1.4;
+  }else if (kind === 'res'){
+    const rk = pick(['wood', 'stone', 'iron', 'star']);
+    needId = rk;
+    needN = rk === 'star' ? randInt(1, 2) : randInt(4, 10);
+    label = '工坊委托';
+    coins = ({wood:8, stone:10, iron:26, star:120})[rk] * needN;
+  }else{
+    const g = pick(GOODS);
+    needId = g.id;
+    needN = randInt(1, 2);
+    label = '加工委托';
+    coins = g.value * needN * 1.3;
+  }
+  coins = Math.max(24, Math.round(coins * (1 + Math.random() * 0.2)));
+  let seedId = '', seedN = 0, snack = 0, starN = 0;
+  if (Math.random() < 0.45){
+    seedId = Math.random() < 0.55
+      ? pick(['strawberry', 'corn', 'pumpkin', 'grape'])
+      : pick(['blueberry', 'starfruit']);
+    seedN = randInt(1, 2);
+  }
+  if (Math.random() < 0.30) snack = randInt(1, 2);
+  if (Math.random() < 0.22) starN = 1;
+  return {
+    oid: 'o' + Date.now().toString(36) + Math.floor(Math.random() * 999),
+    kind, label, needId, needN, coins, seedId, seedN, snack, starN,
+    expireAt: now + ORDER_MS
+  };
+}
+function orderTick(now){
+  if (!state.orders || typeof state.orders !== 'object') state.orders = {list: [], refreshAt: 0, done: 0, failed: 0};
+  const od = state.orders;
+  if (!Array.isArray(od.list)) od.list = [];
+  let changed = false;
+  const keep = [];
+  od.list.forEach(o => {
+    if (!o || !o.oid || !o.needId){ changed = true; return; }
+    if (!(o.expireAt > now)){ od.failed = (od.failed || 0) + 1; changed = true; return; }
+    keep.push(o);
+  });
+  od.list = keep;
+  while (od.list.length < ORDER_MAX){
+    od.list.push(spawnOrder(now));
+    changed = true;
+  }
+  if (changed){
+    saveGame(true);
+    updateOrderBadge();
+  }
+}
+let lastOrderBadge = -1;
+function updateOrderBadge(){
+  const b = document.getElementById('orderBadge');
+  if (!b) return;
+  const list = (state.orders && state.orders.list) || [];
+  const n = list.filter(o => orderHave(o) >= o.needN).length;
+  if (n === lastOrderBadge) return;
+  lastOrderBadge = n;
+  b.textContent = String(n);
+  b.classList.toggle('show', n > 0);
+}
+function openOrders(){
+  orderTick(Date.now());
+  renderOrders();
+  const mask = $('#orderMask');
+  if (mask) mask.classList.add('show');
+  hideIntro();
+  sfx('click');
+}
+function renderOrders(){
+  const body = $('#orderBody');
+  if (!body) return;
+  const now = Date.now();
+  const od = state.orders || {list: []};
+  const cards = (od.list || []).map((o, i) => {
+    const have = orderHave(o);
+    const ok = have >= o.needN;
+    const left = Math.max(0, o.expireAt - now);
+    const bits = ['金币 ' + o.coins];
+    if (o.seedId) bits.push(CROP_BY_ID[o.seedId].name + '种子×' + o.seedN);
+    if (o.snack) bits.push('战宠零食×' + o.snack);
+    if (o.starN) bits.push('星晶×' + o.starN);
+    return `<div class="order-card">
+      <div class="oc-head"><span class="oc-tag">${o.label}</span><span class="oc-time">剩 ${fmtTime(left / 1000)}</span></div>
+      <div class="oc-body">交付 <b>${orderNeedName(o)} ×${o.needN}</b> <span style="color:${ok ? '#5f7d33' : '#b0432c'}">（现有 ${have}）</span></div>
+      <div class="oc-reward">奖励：${bits.join(' · ')}</div>
+      <div class="oc-row"><button class="mini-buy green" data-order="${i}" ${ok ? '' : 'disabled'}>${ok ? '交付' : '材料不够'}</button></div>
+    </div>`;
+  }).join('');
+  body.innerHTML = `<div class="tips">公告板上贴着限时委托：交上作物、农产、素材或加工品，换金币、稀有种子和战宠零食。<br><span style="opacity:.75">每单 ${Math.round(ORDER_MS / 60000)} 分钟有效，过期自动作废；交付完会自动补上新单。</span></div>
+    <div class="order-grid">${cards}</div>
+    <div class="tips" style="margin-top:8px">已完成 <b>${od.done || 0}</b> 单 · 过期 <b>${od.failed || 0}</b> 单</div>`;
+  body.querySelectorAll('[data-order]').forEach(b => b.addEventListener('click', () => deliverOrder(+b.dataset.order)));
+}
+function takeOrderNeed(o){
+  if (o.kind === 'crop'){
+    state.pantry[o.needId] = Math.max(0, countPantry(o.needId) - o.needN);
+    if (state.market && state.market.stock && state.market.stock[o.needId]){
+      state.market.stock[o.needId] = Math.max(0, state.market.stock[o.needId] - o.needN);
+      if (!state.market.stock[o.needId]) delete state.market.stock[o.needId];
+    }
+  }else if (o.kind === 'product'){
+    state.products[o.needId] = Math.max(0, countProduct(o.needId) - o.needN);
+  }else if (o.kind === 'res'){
+    payRes({[o.needId]: o.needN});
+  }else{
+    if (!state.goods) state.goods = {};
+    state.goods[o.needId] = Math.max(0, countGoods(o.needId) - o.needN);
+  }
+}
+function deliverOrder(i){
+  const od = state.orders;
+  if (!od || !Array.isArray(od.list) || !od.list[i]) return;
+  const o = od.list[i];
+  if (Date.now() > o.expireAt){
+    toast('这单已经过期啦', 'warn');
+    orderTick(Date.now());
+    renderOrders();
+    return;
+  }
+  if (orderHave(o) < o.needN){
+    toast('材料还不够，先去收一点', 'warn');
+    sfx('error');
+    return;
+  }
+  takeOrderNeed(o);
+  state.coins += o.coins;
+  state.stats.earned = (state.stats.earned || 0) + o.coins;
+  const bits = [];
+  if (o.seedId){ addSeeds(o.seedId, o.seedN); bits.push(CROP_BY_ID[o.seedId].name + '种子×' + o.seedN); }
+  if (o.snack){ state.petSnacks = (state.petSnacks || 0) + o.snack; bits.push('战宠零食×' + o.snack); }
+  if (o.starN){ gainRes('star', o.starN); bits.push('星晶×' + o.starN); }
+  od.list.splice(i, 1);
+  od.done = (od.done || 0) + 1;
+  od.list.push(spawnOrder(Date.now()));
+  updateCoins(true);
+  rebuildSeedbar();
+  refreshItemBar();
+  updateOrderBadge();
+  sfx('levelup');
+  spawnParticles(state.player.x, state.player.y - 12, 'coin', 10);
+  toast('订单完成！+' + o.coins + ' 金币' + (bits.length ? '，' + bits.join('、') : ''), 'gold');
+  saveGame(true);
+  renderOrders();
+}
+
+/* ---------- 牧场好感与繁育 ---------- */
+function animalAff(a){ return clamp(Math.floor((a && a.aff) || 0), 0, AFF_MAX); }
+function affProdIntervalSec(a){
+  const def = livestockInfo(a.species);
+  return def.intervalSec * (1 - Math.min(0.3, animalAff(a) * 0.003));
+}
+function affProdCount(a){ return animalAff(a) >= 80 ? 2 : 1; }
+function addAnimalAff(a, n){
+  if (!a) return;
+  a.aff = clamp(animalAff(a) + n, 0, AFF_MAX);
+}
+function breedAnimal(uid){
+  const a = state.animals.find(x => x.uid === uid);
+  if (!a) return;
+  if (animalOnTrip(uid)){ toast('它正在外面探险，回来再聊繁育吧', 'warn'); return; }
+  const def = livestockInfo(a.species);
+  if (Date.now() < animalMatureAt(a)){ toast(def.name + '还没长大', 'warn'); sfx('error'); return; }
+  if (animalAff(a) < 60){ toast('好感不到 60，先多喂几次吧', 'warn'); sfx('error'); return; }
+  if (state.animals.length >= MAX_ANIMALS){ toast('畜舍满了（最多 ' + MAX_ANIMALS + ' 只）', 'warn'); sfx('error'); return; }
+  if (countFeed() < 4){ toast('繁育需要 4 份饲料', 'warn'); sfx('error'); return; }
+  state.items.feed = countFeed() - 4;
+  const now = Date.now();
+  state.animals.push({
+    uid: 'a' + now.toString(36) + Math.floor(Math.random() * 999),
+    species: a.species,
+    adoptedAt: now,
+    fed: false,
+    readyAt: 0,
+    produced: 0,
+    aff: 20
+  });
+  addAnimalAff(a, -12);
+  sfx('levelup');
+  PF.vibrate('medium');
+  spawnParticles((BARN.x + 1.5) * TILE, (BARN.y + 2) * TILE, 'heart', 14);
+  toast('家里添了一只小' + def.name.replace('小', '') + '！已放进畜舍', 'gold');
+  saveGame(true);
+  renderFarm();
+  refreshHUD(true);
+}
+
+/* ---------- 流浪商人 ---------- */
+function merchantActive(){
+  return !!(state.merchant && state.merchant.until && state.merchant.until > Date.now());
+}
+function makeMerchantStock(){
+  const stock = [];
+  const cheap = CROPS.filter(c => c.rarity <= 1);
+  const g1 = pick(cheap);
+  stock.push({
+    id: 's1',
+    give: {kind:'crop', id:g1.id, n: randInt(3, 5)},
+    get: {kind:'seed', id: (g1.id === 'strawberry' ? 'corn' : 'strawberry'), n: 1},
+    used: false
+  });
+  stock.push({
+    id: 's2',
+    give: {kind:'res', id:'iron', n: randInt(2, 4)},
+    get: {kind:'snack', n: 2},
+    used: false
+  });
+  if (Math.random() < 0.5){
+    stock.push({
+      id: 's3',
+      give: {kind:'res', id:'star', n: 1},
+      get: {kind:'seed', id:'starfruit', n: 1},
+      used: false
+    });
+  }else{
+    stock.push({
+      id: 's3',
+      give: {kind:'crop', id:'pumpkin', n: 2},
+      get: {kind:'decor'},
+      used: false
+    });
+  }
+  return stock;
+}
+function merchantTick(now){
+  if (!state.merchant || typeof state.merchant !== 'object'){
+    state.merchant = {until: 0, nextAt: 0, stock: [], visits: 0};
+  }
+  const m = state.merchant;
+  if (m.until > now) return;
+  if (!m.nextAt){ m.nextAt = now + randInt(150000, 300000); saveGame(true); return; }
+  if (now < m.nextAt) return;
+  m.until = now + MERCHANT_STAY_MS;
+  m.nextAt = now + randInt(7 * 60 * 1000, 13 * 60 * 1000);
+  m.stock = makeMerchantStock();
+  m.visits = (m.visits || 0) + 1;
+  sfx('event');
+  toast('一位流浪商人推着小车停在农场北边，快去换点限定货', 'gold');
+  saveGame(true);
+}
+function tradeGiveHave(g){
+  if (g.kind === 'crop') return countPantry(g.id);
+  if (g.kind === 'product') return countProduct(g.id);
+  if (g.kind === 'res') return Math.max(0, Math.floor(((state.res || {})[g.id]) || 0));
+  return countGoods(g.id);
+}
+function tradeGiveName(g){
+  if (g.kind === 'crop') return (CROP_BY_ID[g.id] || {name:'作物'}).name;
+  if (g.kind === 'product') return productInfo(g.id).name;
+  if (g.kind === 'res') return resName(g.id);
+  return (GOOD_BY_ID[g.id] || {name:'加工品'}).name;
+}
+function tradeGetText(g){
+  if (g.kind === 'seed') return (CROP_BY_ID[g.id] || {name:'种子'}).name + '种子×' + g.n;
+  if (g.kind === 'snack') return '战宠零食×' + g.n;
+  if (g.kind === 'star') return '星晶×' + g.n;
+  if (g.kind === 'coins') return g.n + ' 金币';
+  if (g.kind === 'decor') return '随机农场装扮×1';
+  return '小玩意';
+}
+function openMerchant(){
+  if (!merchantActive()){
+    toast('商人已经推着车走远了', 'warn');
+    return;
+  }
+  renderMerchant();
+  const mask = $('#merchantMask');
+  if (mask) mask.classList.add('show');
+  hideIntro();
+  sfx('click');
+}
+function renderMerchant(){
+  const body = $('#merchantBody');
+  if (!body) return;
+  const m = state.merchant || {};
+  const now = Date.now();
+  const left = Math.max(0, (m.until || 0) - now);
+  const cards = (m.stock || []).map((s, i) => {
+    const have = tradeGiveHave(s.give);
+    const ok = !s.used && have >= s.give.n;
+    return `<div class="order-card${s.used ? ' expired' : ''}">
+      <div class="oc-head"><span class="oc-tag">${s.used ? '已换过' : '以物易物'}</span><span class="oc-time">${s.used ? '下个集市再来' : '还剩 ' + fmtTime(left / 1000)}</span></div>
+      <div class="oc-body">用 <b>${tradeGiveName(s.give)} ×${s.give.n}</b> <span style="color:${have >= s.give.n ? '#5f7d33' : '#b0432c'}">（现有 ${have}）</span></div>
+      <div class="oc-reward">换到：${tradeGetText(s.get)}</div>
+      <div class="oc-row"><button class="mini-buy green" data-trade="${i}" ${ok ? '' : 'disabled'}>${s.used ? '换过了' : (have >= s.give.n ? '交换' : '东西不够')}</button></div>
+    </div>`;
+  }).join('');
+  body.innerHTML = `<div class="tips">推着小车的流浪商人只在农场停 <b>${Math.round(MERCHANT_STAY_MS / 60000)} 分钟</b>（剩 ${fmtTime(left / 1000)}）。他能弄到商店里买不到的种子和装扮，用作物、素材换就行。</div>
+    <div class="order-grid">${cards}</div>`;
+  body.querySelectorAll('[data-trade]').forEach(b => b.addEventListener('click', () => doTrade(+b.dataset.trade)));
+}
+function doTrade(i){
+  const m = state.merchant;
+  if (!m || !Array.isArray(m.stock) || !m.stock[i]) return;
+  if (!merchantActive()){ toast('商人已经走了', 'warn'); closeModal('merchantMask'); return; }
+  const s = m.stock[i];
+  if (s.used){ toast('这一样已经换过啦', 'warn'); return; }
+  const have = tradeGiveHave(s.give);
+  if (have < s.give.n){ toast('东西不够换', 'warn'); sfx('error'); return; }
+  if (s.give.kind === 'crop'){
+    state.pantry[s.give.id] = Math.max(0, countPantry(s.give.id) - s.give.n);
+    if (state.market && state.market.stock && state.market.stock[s.give.id]){
+      state.market.stock[s.give.id] = Math.max(0, state.market.stock[s.give.id] - s.give.n);
+      if (!state.market.stock[s.give.id]) delete state.market.stock[s.give.id];
+    }
+  }else if (s.give.kind === 'product'){
+    state.products[s.give.id] = Math.max(0, countProduct(s.give.id) - s.give.n);
+  }else if (s.give.kind === 'res'){
+    payRes({[s.give.id]: s.give.n});
+  }else{
+    if (!state.goods) state.goods = {};
+    state.goods[s.give.id] = Math.max(0, countGoods(s.give.id) - s.give.n);
+  }
+  s.used = true;
+  const gt = s.get;
+  if (gt.kind === 'seed'){ addSeeds(gt.id, gt.n); rebuildSeedbar(); }
+  if (gt.kind === 'snack'){ state.petSnacks = (state.petSnacks || 0) + gt.n; }
+  if (gt.kind === 'star'){ gainRes('star', gt.n); }
+  if (gt.kind === 'coins'){ state.coins += gt.n; updateCoins(true); }
+  if (gt.kind === 'decor'){
+    const pool = DECORS.filter(d => !d.hidden && d.cost > 0);
+    const d = pick(pool);
+    closeModal('merchantMask');
+    placeMode = {id: d.id, refund: 0};
+    placeBar.classList.add('show');
+    placeText.textContent = '商人给的：' + d.name + '（点击空地摆放）';
+    toast('换到 ' + d.name + '，点击空地摆上', 'gold');
+    saveGame(true);
+    return;
+  }
+  sfx('levelup');
+  toast('换到 ' + tradeGetText(gt) + '，谢谢惠顾', 'gold');
+  saveGame(true);
+  renderMerchant();
+}
+
+/* ---------- 流浪商人的小摊 ---------- */
+function drawMerchant(t){
+  const bx = (MERCHANT_SPOT.x + 0.5) * TILE, by = (MERCHANT_SPOT.y + 1) * TILE;
+  shadowUnder(bx, by - 3, 19, 6);
+  /* 车斗 */
+  px(bx - 18, by - 30, 36, 20, '#c98752');
+  px(bx - 18, by - 30, 36, 4, '#a9744f');
+  px(bx - 16, by - 14, 32, 6, '#8a5b38');
+  /* 车轮 */
+  px(bx - 15, by - 9, 9, 9, '#5a3a22');
+  px(bx + 6, by - 9, 9, 9, '#5a3a22');
+  px(bx - 13, by - 7, 5, 5, '#8a6a4a');
+  px(bx + 8, by - 7, 5, 5, '#8a6a4a');
+  /* 车上货物 */
+  px(bx - 15, by - 39, 12, 9, '#d8b46a');
+  px(bx - 15, by - 39, 12, 3, '#f0d79a');
+  px(bx + 2, by - 37, 11, 8, '#b8d0e0');
+  /* 小商人站在车边 */
+  const vx = bx + 30;
+  shadowUnder(vx, by - 1, 7, 3);
+  px(vx - 4, by - 6, 3, 5, '#5a3a22');
+  px(vx + 1, by - 6, 3, 5, '#5a3a22');
+  px(vx - 5, by - 17, 10, 11, '#7fa8c8');
+  px(vx - 5, by - 17, 10, 2, '#a8cbe4');
+  px(vx - 4, by - 23, 8, 6, '#f2d3a8');
+  px(vx - 6, by - 25, 12, 2, '#8a5b38');
+  px(vx - 3, by - 28, 6, 3, '#8a5b38');
+  /* 招牌 */
+  px(bx - 9, by - 34, 18, 5, '#fff3cf');
+  px(bx - 7, by - 33, 14, 1, '#d8b46a');
+  /* 遮阳布 */
+  px(bx - 22, by - 54, 44, 5, '#e2604a');
+  px(bx - 17, by - 59, 34, 6, '#f08a5a');
+  px(bx - 1, by - 49, 2, 7, '#8a5b38');
+  /* 迎客灯 */
+  const bob = Math.sin(t / 300) * 1.4;
+  px(bx + 18, by - 30 + bob, 4, 4, '#ffd75e');
 }
 
 /* ---------- 新建筑绘制 ---------- */
@@ -11726,6 +12456,7 @@ function render(){
   pushV((MINE_ENTRANCE.x+0.5)*TILE, (MINE_ENTRANCE.y+1)*TILE, (MINE_ENTRANCE.y + 1) * TILE, () => drawMineEntrance(at));
   pushV((REALM_GATE.x+0.5)*TILE, (REALM_GATE.y+1)*TILE, (REALM_GATE.y + 1) * TILE, () => drawRealmGate(at));
   if (state.workshop) pushV((WORKSHOP_POS.x+0.5)*TILE, (WORKSHOP_POS.y+1)*TILE, (WORKSHOP_POS.y + 1) * TILE, () => drawWorkshop(at));
+  if (merchantActive()) pushV((MERCHANT_SPOT.x+0.5)*TILE, (MERCHANT_SPOT.y+1)*TILE, (MERCHANT_SPOT.y + 1) * TILE, () => drawMerchant(at));
   if (critter && vis(critter.x, critter.y)) items.push({y: critter.y, draw: () => drawCritter(critter, at)});
   state.plots.forEach((p, i) => {
     const col = i % PLOT_COLS, row = Math.floor(i / PLOT_COLS);
@@ -11975,6 +12706,8 @@ function update(dt){
     fieldPestTick(nowMs);
     settleExpeditions(false);
     updateSeasonChip();
+    orderTick(nowMs);
+    merchantTick(nowMs);
   }
 
   if (!modalOpen() && !fishing.active){
@@ -12241,6 +12974,7 @@ function bindInput(){
   $('#btnShop').addEventListener('click', () => openShop('seeds'));
   $('#btnBag').addEventListener('click', () => openBag('seeds'));
   $('#btnGuide').addEventListener('click', () => openGuide());
+  $('#btnOrders').addEventListener('click', () => openOrders());
   $('#btnCasual').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); toggleCasualMode(); });
   $('#btnCamera').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); enterPhotoMode(); });
   $('#photoShutter').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); photoPendingShot = true; sfx('click'); });
@@ -12518,6 +13252,14 @@ function init(){
       soilTick, upgradeSoil, sendAnimalExpedition, settleExpeditions, claimExpedition,
       openFarm, renderFarm, rebuildSeedbar, updateSeasonChip, renderShop,
       growthRate, cropGrowth, soilGrowthMult, soilWaterMs,
+      /* v1.2 调试导出 */
+      orderTick, spawnOrder, deliverOrder, renderOrders, openOrders, GOODS, GOOD_BY_ID,
+      countGoods, goodsValue, craftGood, sellGoods, addGoods,
+      codexMark, codexSync, codexCount, codexHas, claimCodex, CODEX_GROUPS,
+      breedAnimal, animalAff, affProdCount, affProdIntervalSec,
+      merchantActive, merchantTick, makeMerchantStock, openMerchant, doTrade, renderMerchant,
+      openWorkshop, renderWorkshop,
+      MERCHANT_SPOT, AFF_MAX, ORDER_MS, ORDER_MAX, countPantry, countItem,
       // 供 Canvas 端 UI 使用的补充接口（仅调试对象，不影响玩法）
       doAction, buySeed, unlockPlot, upgradeSoil, buyDecor, setShopTab, setBagTab,
       seedPrice, houseSellMult, petSellMult, petFishMult, countSeeds, countItem, countProduct,
