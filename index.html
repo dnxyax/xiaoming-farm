@@ -6,6 +6,11 @@
 <meta name="theme-color" content="#243a1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="screen-orientation" content="landscape">
+<meta name="x5-orientation" content="landscape">
+<meta name="x5-fullscreen" content="true">
+<meta name="full-screen" content="yes">
+<meta name="browsermode" content="application">
 <meta name="apple-mobile-web-app-title" content="奇妙农场">
 <meta name="description" content="小铭的奇妙农场：单文件像素风农场模拟小游戏。种田浇水、池塘钓鱼、经营牧场，还能在斗兽场培养战宠闯关对战。支持手机触屏与键盘操作，离线可玩。">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -437,7 +442,12 @@
     border-radius:50%;background:rgba(255,255,255,.65);font-size:11px;
   }
   .season-chip .t{font-variant-numeric:tabular-nums;opacity:.72;font-size:10.5px;}
-  #app.raft-mode .season-chip{display:none;}
+  .season-chip.weather-chip{top:calc(104px + var(--safe-t));}
+  @media (max-height:560px){.season-chip.weather-chip{top:calc(96px + var(--safe-t));}}
+  .season-chip.weather-chip.warn{animation:pestPulse 1.4s ease-in-out infinite;}
+  .seed-slot.mutant{background:linear-gradient(180deg,#fff6d2,#ffe9a8);box-shadow:0 0 0 2px #e8a93c inset,0 3px 0 #a8741a;}
+  .seed-slot.mutant.sel{box-shadow:0 0 0 3px #f0b94a inset,0 3px 0 #a8741a;transform:translateY(-2px);}
+  .seed-slot .mut-star{position:absolute;top:0;left:2px;font-size:11px;font-weight:900;color:#c98a1c;text-shadow:0 1px 0 #fff3cf;}
   .soil-box{margin-top:14px;}
   .soil-title{font-size:13px;font-weight:900;color:#5a3a22;margin:0 0 4px;}
   .soil-note{font-size:10.5px;font-weight:700;color:#8a6c46;line-height:1.45;margin:0 0 8px;}
@@ -1007,136 +1017,94 @@
     .battle-log{height:58px;}
   }
 
-  /* ---------- 海上漂流筏 ---------- */
-  .scene-switch{
-    position:absolute;left:50%;bottom:calc(70px + var(--safe-b));transform:translateX(-50%);
-    display:flex;gap:2px;padding:3px;background:#fff6df;border:3px solid var(--ink);border-radius:999px;
-    box-shadow:0 3px 0 #b88a63;pointer-events:auto;z-index:9;
-  }
-  .scene-switch button{
-    border:none;background:transparent;font-family:inherit;font-weight:900;font-size:11.5px;
-    color:#8a6a4a;padding:5px 9px;border-radius:999px;cursor:pointer;white-space:nowrap;
-  }
-  .scene-switch button.on{background:#ffe08a;color:#3b2414;box-shadow:inset 0 -2px 0 #e0a12b;}
-  .scene-switch .arr{font-size:10px;color:#b08a5a;align-self:center;padding:0 1px;}
-  #app.raft-mode .action-wrap,
-  #app.raft-mode .seed-dock,
-  #app.raft-mode .auto-toggle,
-  #app.raft-mode .buff-chip,
-  #app.raft-mode .pest-chip,
-  #app.raft-mode .farm-chip,
-  #app.raft-mode .fish-panel,
-  #app.raft-mode .place-bar,
-  #app.raft-mode .intro-note{display:none !important;}
-  #app.raft-mode .scene-switch{bottom:calc(12px + var(--safe-b));}
-  #app.raft-mode .topbar{opacity:.96;}
+  /* ================= 横屏适配（手机横握） ================= */
+  @media (orientation: landscape) and (max-height: 620px){
+    /* ---- 顶栏收紧 ---- */
+    .topbar{top:calc(6px + var(--safe-t));left:calc(8px + var(--safe-l));right:calc(8px + var(--safe-r));}
+    .coin{padding:5px 10px 6px 6px;font-size:16px;min-width:84px;gap:6px;}
+    .coin svg{width:21px;height:21px;}
+    .top-actions{gap:6px;}
+    .icon-btn{width:40px;height:40px;}
+    .icon-btn svg{width:22px;height:22px;}
 
-  .raft-hud{
-    position:absolute;left:10px;right:10px;top:calc(62px + var(--safe-t));
-    display:none;gap:6px;align-items:flex-start;flex-wrap:wrap;pointer-events:none;z-index:6;
+    /* ---- 状态牌：缩小、贴顶栏下沿 ---- */
+    .season-chip{top:calc(52px + var(--safe-t));right:calc(8px + var(--safe-r));font-size:10px;padding:3px 7px;gap:4px;}
+    .season-chip .g{width:15px;height:15px;font-size:9.5px;}
+    .season-chip .t{font-size:9.5px;}
+    .season-chip.weather-chip{top:calc(82px + var(--safe-t));}
+    .pest-chip{top:calc(52px + var(--safe-t));left:calc(8px + var(--safe-l));font-size:10px;padding:3px 7px;gap:5px;}
+    .buff-chip{top:calc(82px + var(--safe-t));left:calc(8px + var(--safe-l));font-size:10px;padding:3px 7px;gap:5px;}
+    .farm-chip{top:calc(112px + var(--safe-t));left:calc(8px + var(--safe-l));font-size:10px;padding:3px 7px;gap:5px;}
+
+    /* ---- 提示 ---- */
+    .toast-wrap{top:calc(112px + var(--safe-t));width:min(62vw,420px);}
+    .toast{font-size:11.5px;padding:6px 12px;}
+    .intro-note{top:auto;bottom:calc(62px + var(--safe-b));font-size:11px;padding:4px 10px;}
+
+    /* ---- 摇杆缩小 ---- */
+    .joystick{width:92px;height:92px;left:calc(10px + var(--safe-l));bottom:calc(10px + var(--safe-b));}
+    .joystick .base-ring{inset:19px;}
+    .joystick .knob{width:42px;height:42px;margin:-21px 0 0 -21px;}
+
+    /* ---- 动作区：道具改成横排一条，别挡住农田 ---- */
+    .action-wrap{right:calc(10px + var(--safe-r));bottom:calc(10px + var(--safe-b));align-items:flex-end;gap:6px;}
+    .action-row{flex-direction:row;gap:8px;align-items:flex-end;}
+    .item-bar{flex-direction:row;gap:6px;align-items:flex-end;}
+    .item-btn{width:44px;height:44px;}
+    .item-btn canvas{width:19px;height:19px;}
+    .item-btn .it-name{font-size:7.5px;letter-spacing:0;}
+    .item-btn .it-cnt{font-size:9px;line-height:12px;padding:0 2px;}
+    .action-btn{width:76px;height:76px;font-size:12px;gap:1px;border-width:3px;}
+    .action-btn svg{width:24px;height:24px;}
+    .action-info{min-width:0;max-width:168px;font-size:10px;padding:4px 8px;}
+    .quick-btn{padding:5px 10px;font-size:11px;gap:4px;}
+    .quick-btn svg{width:15px;height:15px;}
+
+    /* ---- 种子坞 ---- */
+    .seed-dock{bottom:calc(10px + var(--safe-b));gap:4px;}
+    .seed-entry{width:42px;height:42px;}
+    .seed-entry canvas{width:26px;height:26px;}
+    .seed-entry .se-cnt{font-size:9px;padding:0 3px;}
+    .seed-drawer{max-height:46vh;width:min(56vw,420px);}
+    .seed-slot{width:46px;height:50px;}
+    .seed-slot canvas{width:32px;height:32px;}
+
+    /* ---- 其他浮层 ---- */
+    .wish-btn{font-size:10px;padding:4px 8px;}
+    .auto-toggle{transform:scale(.86);transform-origin:right top;}
   }
-  #app.raft-mode .raft-hud{display:flex;}
-  .raft-stat{
-    display:flex;align-items:center;gap:5px;padding:3px 7px;border-radius:5px;
-    background:rgba(255,250,236,.92);border:2px solid var(--ink);box-shadow:0 2px 0 rgba(59,36,20,.2);
-    font-size:9.5px;font-weight:900;color:#5b3a11;
+
+  /* ================= 竖屏引导（触屏设备才弹） ================= */
+  .rotate-tip{
+    position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,#2c4126,#1b2a17);padding:26px;
   }
-  .raft-stat .track{width:56px;height:8px;border-radius:99px;background:#d8c8b0;overflow:hidden;border:1px solid #a98f6a;}
-  .raft-stat .track i{display:block;height:100%;border-radius:99px;transition:width .3s;}
-  .raft-stat.hp .track i{background:linear-gradient(#ffb8c8,#ef7d98);}
-  .raft-stat.hunger .track i{background:linear-gradient(#ffe08a,#e8b53c);}
-  .raft-stat.water .track i{background:linear-gradient(#a8e2ff,#5bb7e8);}
-  .raft-status{
-    flex:0 0 auto;margin-left:auto;text-align:right;font-size:10px;font-weight:900;color:#fff;
-    text-shadow:0 1px 0 #2c5d85,0 2px 7px rgba(0,40,70,.4);padding:3px 8px;
-    background:rgba(28,62,86,.38);border-radius:99px;align-self:flex-start;
+  .rotate-tip.show{display:flex;}
+  .rotate-card{width:min(320px,86vw);text-align:center;color:#fff6dd;}
+  .rotate-phone{
+    width:62px;height:100px;margin:0 auto 20px;border:4px solid #ffe9a6;border-radius:12px;
+    position:relative;animation:rotateHint 2.6s ease-in-out infinite;
   }
-  #app.raft-mode .toast-wrap{top:calc(112px + var(--safe-t));}
-  #app.raft-mode .raft-event-banner{top:calc(150px + var(--safe-t));}
-  .raft-actions{
-    position:absolute;right:calc(12px + var(--safe-r));bottom:calc(62px + var(--safe-b));
-    display:none;gap:7px;pointer-events:auto;z-index:9;align-items:flex-end;
+  .rotate-phone::before{
+    content:'';position:absolute;left:50%;top:6px;width:18px;height:3px;margin-left:-9px;
+    background:#ffe9a6;border-radius:2px;opacity:.75;
   }
-  #app.raft-mode .raft-actions{display:flex;}
-  .raft-btn{
-    border:3px solid var(--ink);border-radius:8px;background:#fff6df;font-family:inherit;
-    font-weight:900;font-size:12px;color:#5b3a11;padding:9px 11px;cursor:pointer;
-    box-shadow:0 3px 0 #b88a63;white-space:nowrap;
+  .rotate-phone::after{
+    content:'';position:absolute;left:50%;bottom:6px;width:20px;height:3px;margin-left:-10px;
+    background:#ffe9a6;border-radius:2px;
   }
-  .raft-btn.primary{background:#ffe08a;}
-  .raft-btn:active{transform:translateY(3px);box-shadow:none;}
-  .raft-btn small{display:block;font-size:8.5px;opacity:.72;margin-top:2px;}
-  .raft-event-banner{
-    position:absolute;left:50%;top:calc(104px + var(--safe-t));transform:translateX(-50%);
-    display:none;align-items:center;gap:7px;max-width:calc(100% - 24px);
-    padding:6px 10px;border:3px solid var(--ink);border-radius:7px;background:#fff1c6;
-    font-size:11px;font-weight:900;color:#5b3a11;box-shadow:0 3px 0 #b88a63;
-    pointer-events:auto;z-index:9;cursor:pointer;text-align:left;
+  @keyframes rotateHint{0%,32%{transform:rotate(0)}68%,100%{transform:rotate(-90deg)}}
+  .rotate-title{font-size:19px;font-weight:900;letter-spacing:1.5px;margin-bottom:8px;}
+  .rotate-desc{font-size:12.5px;line-height:1.7;color:#cfe0bf;margin-bottom:20px;}
+  .rotate-btn{
+    display:block;width:100%;margin:9px 0 0;padding:11px 14px;
+    border:3px solid #22331b;border-radius:6px;background:#8fd06b;color:#26351f;
+    font-family:inherit;font-size:14px;font-weight:900;letter-spacing:1px;cursor:pointer;
+    box-shadow:0 4px 0 #4d7a34;
   }
-  #app.raft-mode .raft-event-banner.show{display:flex;animation:toastIn .2s ease both;}
-  .raft-event-banner .go{background:#ffe08a;border:2px solid var(--ink);border-radius:4px;padding:2px 6px;font-size:10px;font-weight:900;flex:none;}
-  .raft-modal{width:min(660px,100%);}
-  .raft-tabs{display:flex;gap:5px;padding:9px 10px 0;background:var(--cream);overflow-x:auto;scrollbar-width:none;flex:none;}
-  .raft-tabs::-webkit-scrollbar{display:none;}
-  .raft-tab{
-    flex:1;min-width:58px;padding:8px 3px 7px;border:3px solid var(--ink);border-bottom:none;
-    border-radius:5px 5px 0 0;background:#ead4ab;font-weight:800;font-size:12px;cursor:pointer;
-    color:#7a5a34;font-family:inherit;position:relative;top:2px;white-space:nowrap;
-  }
-  .raft-tab.on{background:var(--cream);color:var(--ink);top:0;box-shadow:0 -3px 0 #fffdf5 inset;}
-  .raft-stock-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;}
-  .raft-item{
-    display:flex;align-items:center;gap:5px;padding:5px 6px;border:2px solid #d8c19a;border-radius:5px;
-    background:#fffbf0;min-width:0;
-  }
-  .raft-item .ic{width:24px;height:24px;flex:none;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25);border:1px solid rgba(59,36,20,.25);}
-  .raft-item .nm{flex:1;min-width:0;font-size:10px;font-weight:900;color:#5b3a11;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .raft-item .ct{font-size:11px;font-weight:900;color:#8a5a12;}
-  .raft-item button{border:1px solid #c9a05a;border-radius:3px;background:#fff1c6;font-family:inherit;font-size:8.5px;font-weight:900;color:#6b4a1a;padding:2px 4px;cursor:pointer;white-space:nowrap;}
-  .raft-item button:disabled{opacity:.4;}
-  .raft-slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;margin-top:6px;}
-  .raft-slot{
-    min-height:54px;border:2px dashed #cdb68f;border-radius:6px;background:#fffbf0;padding:4px;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;text-align:center;
-  }
-  .raft-slot.built{border-style:solid;border-color:#c9a05a;background:#fff7de;}
-  .raft-slot.locked{border-style:solid;background:#eee8dd;opacity:.5;cursor:not-allowed;}
-  .raft-slot .g{font-size:16px;font-weight:900;line-height:1;color:#8a5a12;}
-  .raft-slot .l{font-size:8px;font-weight:900;color:#7a5a34;line-height:1.2;}
-  .raft-slot .p{width:90%;height:4px;border-radius:2px;background:#e0d0b0;overflow:hidden;}
-  .raft-slot .p i{display:block;height:100%;background:#8fd06b;}
-  .raft-upg{border:2px solid #d8c19a;border-radius:6px;background:#fffbf0;padding:8px;margin-bottom:7px;}
-  .raft-upg .uh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
-  .raft-upg .un{font-size:13px;font-weight:900;color:#5b3a11;}
-  .raft-upg .ul{font-size:10px;font-weight:900;color:#b07419;background:#fff1c6;border:1px solid #e8b53c;border-radius:3px;padding:1px 5px;}
-  .raft-upg .ud{font-size:10.5px;font-weight:700;color:#8a6c46;line-height:1.45;margin-top:3px;}
-  .raft-upg .uc{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px;font-size:10px;font-weight:800;color:#8a5a12;}
-  .raft-upg .uc .mini-buy{margin-left:auto;}
-  .raft-build-list{display:flex;flex-direction:column;gap:6px;margin-top:6px;}
-  .raft-build-row{display:flex;align-items:center;gap:7px;padding:6px 7px;border:2px solid #d8c19a;border-radius:5px;background:#fffbf0;}
-  .raft-build-row .bi{width:30px;height:30px;flex:none;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;border:1px solid rgba(59,36,20,.3);text-shadow:0 1px 0 rgba(0,0,0,.25);}
-  .raft-build-row .bs{flex:1;min-width:0;}
-  .raft-build-row .bn{font-size:12px;font-weight:900;color:#5b3a11;}
-  .raft-build-row .bd{font-size:9.5px;font-weight:700;color:#8a6c46;line-height:1.35;}
-  .raft-build-row .bc{font-size:9px;font-weight:800;color:#8a5a12;margin-top:2px;}
-  .raft-survival-big{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px;}
-  .raft-survival-big .rs{flex:1;min-width:130px;padding:7px 8px;border:2px solid #d8c19a;border-radius:6px;background:#fffbf0;}
-  .raft-survival-big .rs .lbl{display:flex;justify-content:space-between;font-size:10px;font-weight:900;color:#7a5a34;margin-bottom:3px;}
-  .raft-survival-big .rs .bar{height:9px;border-radius:99px;background:#e0d0b0;overflow:hidden;border:1px solid #c9a05a;}
-  .raft-survival-big .rs .bar i{display:block;height:100%;border-radius:99px;}
-  .raft-survival-big .rs.hp .bar i{background:linear-gradient(#ffb8c8,#ef7d98);}
-  .raft-survival-big .rs.hunger .bar i{background:linear-gradient(#ffe08a,#e8b53c);}
-  .raft-survival-big .rs.water .bar i{background:linear-gradient(#a8e2ff,#5bb7e8);}
-  .raft-sell-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
-  .raft-empty-note{font-size:11px;font-weight:800;color:#8a7a62;padding:8px;text-align:center;}
-  @media (max-width:430px){
-    .raft-hud{gap:4px;}
-    .raft-stat{padding:2px 5px;font-size:8.5px;}
-    .raft-stat .track{width:42px;}
-    .raft-actions{gap:5px;right:calc(8px + var(--safe-r));}
-    .raft-btn{padding:8px 8px;font-size:11px;}
-    .scene-switch{bottom:calc(64px + var(--safe-b));}
-  }
+  .rotate-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #4d7a34;}
+  .rotate-btn.ghost{background:transparent;color:#cfe0bf;border-color:#4f6b41;box-shadow:none;font-size:12.5px;}
+  .rotate-btn.ghost:active{transform:none;}
 </style>
 </head>
 <body>
@@ -1245,13 +1213,6 @@
     <path d="M8 7l4-4 4 4" fill="none" stroke="#3b2414" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" fill="none" stroke="#3b2414" stroke-width="2" stroke-linecap="round"/>
   </symbol>
-  <symbol id="i-raft" viewBox="0 0 24 24">
-    <path d="M2 15h20l-2 5H4z" fill="#c9955f" stroke="#3b2414" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M5 15l1-3M9 15l1-3M13 15l1-3M17 15l1-3" stroke="#8b5a3a" stroke-width="1.6"/>
-    <path d="M12 4v8" stroke="#8b5a3a" stroke-width="2"/>
-    <path d="M12 4l7 4-7 4z" fill="#fff6df" stroke="#3b2414" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M2 21c2-1.4 3.4-1.4 5 0s3 1.4 5 0 3.4-1.4 5 0 3 1.4 5 0" fill="none" stroke="#5bb7e8" stroke-width="1.6"/>
-  </symbol>
   <symbol id="i-leaf" viewBox="0 0 24 24">
     <path d="M20 4c0 9-5.5 14-11 14-2.5 0-4-1-4-1 0-6 4-13 15-13z" fill="#6fbf4f" stroke="#3b2414" stroke-width="2" stroke-linejoin="round"/>
     <path d="M5 20c3-6 7-9 12-11" fill="none" stroke="#3b2414" stroke-width="2" stroke-linecap="round"/>
@@ -1309,6 +1270,7 @@
     <div class="pest-chip" id="pestChip"><span class="dot"></span><span id="pestText"></span></div>
     <div class="farm-chip" id="farmChip"><span class="dot"></span><span id="farmText"></span></div>
     <div class="season-chip" id="seasonChip"><span class="g" id="seasonGlyph">芽</span><span id="seasonLabel">春天</span><span class="t" id="seasonClock">20:00</span></div>
+    <div class="season-chip weather-chip" id="weatherChip"><span class="g" id="weatherGlyph">晴</span><span id="weatherLabel">晴天</span><span class="t" id="weatherClock">1:30</span></div>
     <div class="fish-panel" id="fishPanel">
       <div class="fish-text" id="fishText">浮标入水…</div>
       <div class="fish-meter" id="fishMeter">
@@ -1320,21 +1282,6 @@
     <button class="wish-btn tap" id="skyBtn" aria-label="收录星座">✨ 收录星座</button>
     <div class="toast-wrap" id="toastWrap"></div>
     <div class="intro-note" id="introNote">摇杆或 WASD 走路，靠近田边按右下角按钮</div>
-
-    <div class="raft-hud" id="raftHud">
-      <div class="raft-stat hp"><span>生命</span><span class="track"><i id="raftHpBar" style="width:100%"></i></span></div>
-      <div class="raft-stat hunger"><span>饥饿</span><span class="track"><i id="raftHungerBar" style="width:100%"></i></span></div>
-      <div class="raft-stat water"><span>水量</span><span class="track"><i id="raftWaterBar" style="width:100%"></i></span></div>
-      <div class="raft-status" id="raftStatus"></div>
-    </div>
-    <div class="raft-event-banner tap" id="raftEventBanner">
-      <span id="raftEventText"></span><span class="go">去看看</span>
-    </div>
-    <div class="raft-actions tap">
-      <button class="raft-btn" id="raftManageBtn">管理<small>扩建 · 升级</small></button>
-      <button class="raft-btn" id="raftSupplyBtn">补给<small>吃鱼 · 喝水</small></button>
-      <button class="raft-btn primary" id="raftCastBtn">抛竿<small>手动钓鱼</small></button>
-    </div>
 
     <div class="seed-dock" id="seedDock">
       <button class="seed-entry tap" id="seedEntry" aria-label="打开种子抽屉">
@@ -1372,6 +1319,11 @@
             <canvas width="48" height="48" data-item-icon="pesticide"></canvas>
             <span class="it-name">农药</span>
             <span class="it-cnt" id="cntPesticide">0</span>
+          </button>
+          <button class="item-btn" id="btnCan" data-item="can" aria-label="使用洒水壶">
+            <canvas width="48" height="48" data-item-icon="can"></canvas>
+            <span class="it-name">洒水壶</span>
+            <span class="it-cnt" id="cntCan">0</span>
           </button>
         </div>
         <button class="action-btn tap" id="actionBtn">
@@ -1572,37 +1524,6 @@
     </div>
   </div>
 
-  <div class="modal-mask" id="raftMask">
-    <div class="modal pixel-panel raft-modal">
-      <div class="modal-head">
-        <div class="modal-title"><svg><use href="#i-raft"/></svg><span>海上漂流筏</span></div>
-        <div class="head-actions">
-          <button class="home-btn" id="raftFarmBtn">回农场</button>
-          <button class="close-btn" data-close="raftMask" aria-label="关闭">×</button>
-        </div>
-      </div>
-      <div class="raft-tabs" id="raftTabs">
-        <button class="raft-tab on" data-raft-tab="stock">物资</button>
-        <button class="raft-tab" data-raft-tab="expand">扩建</button>
-        <button class="raft-tab" data-raft-tab="upgrade">升级</button>
-        <button class="raft-tab" data-raft-tab="build">工坊</button>
-        <button class="raft-tab" data-raft-tab="event">事件</button>
-        <button class="raft-tab" data-raft-tab="supply">生存</button>
-      </div>
-      <div class="modal-body" id="raftBody"></div>
-    </div>
-  </div>
-
-  <div class="modal-mask" id="raftEventMask">
-    <div class="modal pixel-panel raft-modal">
-      <div class="modal-head">
-        <div class="modal-title"><svg><use href="#i-raft"/></svg><span id="raftEventTitle">海上事件</span></div>
-        <button class="close-btn" data-close="raftEventMask" aria-label="关闭">×</button>
-      </div>
-      <div class="modal-body" id="raftEventBody"></div>
-    </div>
-  </div>
-
   <div class="modal-mask" id="guideMask">
     <div class="modal pixel-panel">
       <div class="modal-head">
@@ -1611,6 +1532,16 @@
       </div>
       <div class="modal-body" id="guideBody"></div>
     </div>
+  </div>
+</div>
+
+<div class="rotate-tip" id="rotateTip">
+  <div class="rotate-card">
+    <div class="rotate-phone"></div>
+    <div class="rotate-title">把手机横过来玩</div>
+    <div class="rotate-desc">横屏视野更宽，摇杆、农田和动作键不会挤在一起。<br>点下面的按钮可以自动转成横屏全屏。</div>
+    <button class="rotate-btn" id="rotateStart">横屏全屏开始</button>
+    <button class="rotate-btn ghost" id="rotateSkip">先竖着玩</button>
   </div>
 </div>
 <script>
@@ -1910,6 +1841,38 @@ function seasonNameOf(id){
   return s ? s.name : '?';
 }
 
+/* ---------- 天气 ---------- */
+const WEATHERS = {
+  sunny:  {id:'sunny',  name:'晴', glyph:'晴', full:'晴天', growth:1.00, color:'#a8701e', bg:'#fff3cd',
+           weight:{spring:34, summer:32, autumn:38, winter:32},
+           tip:'天晴气爽，作物按正常速度长'},
+  rain:   {id:'rain',   name:'雨', glyph:'雨', full:'小雨', growth:1.12, color:'#3f7fa8', bg:'#dceaf5',
+           weight:{spring:36, summer:22, autumn:22, winter:5},
+           tip:'雨水自动浇地，生长 +12%'},
+  drought:{id:'drought',name:'旱', glyph:'旱', full:'干旱', growth:0.78, color:'#b0621c', bg:'#ffe6c2',
+           weight:{spring:8,  summer:26, autumn:16, winter:4},
+           tip:'干旱：生长 -22%，土地保水时间 -45%'},
+  storm:  {id:'storm',  name:'暴', glyph:'暴', full:'暴雨', growth:0.62, color:'#3d5a8a', bg:'#d6e0f0',
+           weight:{spring:10, summer:18, autumn:10, winter:0},
+           tip:'暴雨：生长 -38%，还可能打坏作物，稻草人能挡住'}
+};
+const WEATHER_ORDER = ['sunny','rain','drought','storm'];
+const WEATHER_MIN_MS = 55 * 1000;
+const WEATHER_MAX_MS = 135 * 1000;
+const MUTANT_SELL_MULT = 2.6;      // 变异作物售价倍率
+const MUTANT_GROW_MULT = 1.35;     // 变异作物生长慢一些
+const FIELD_PEST_MS = 20000;       // 灾害动物停留时间
+function weatherId(){
+  return (state && state.weather && WEATHERS[state.weather.id]) ? state.weather.id : 'sunny';
+}
+function weatherDef(){ return WEATHERS[weatherId()]; }
+function weatherGrowthMult(){ return weatherDef().growth; }
+function weatherLabelText(){
+  const w = weatherDef();
+  if (w.id === 'sunny') return w.full;
+  return w.full;
+}
+
 /* ---------- 土壤 ---------- */
 const SOIL_TYPES = {
   normal: {id:'normal', name:'普通土', short:'普', color:'#8a5b38', accent:'#9c6a43', dark:'#6f4527', grow:1,    waterMs:40000},
@@ -1923,7 +1886,14 @@ function soilForIndex(i){
 function soilOf(plot){
   return SOIL_TYPES[(plot && plot.soil) || 'normal'] || SOIL_TYPES.normal;
 }
-function soilWaterMs(plot){ return soilOf(plot).waterMs; }
+function soilWaterMs(plot){
+  let ms = soilOf(plot).waterMs;
+  const wid = (state && state.weather && WEATHERS[state.weather.id]) ? state.weather.id : 'sunny';
+  if (wid === 'drought') ms *= 0.55;
+  else if (wid === 'rain') ms *= 1.35;
+  if (currentSeason().id === 'winter') ms *= 0.72;   // 冬天土地冻结，保水差
+  return Math.round(ms);
+}
 function soilGrowthMult(plot){ return soilOf(plot).grow; }
 function soilUpgradeCost(plot){
   const s = (plot && plot.soil) || 'normal';
@@ -1952,6 +1922,7 @@ DECORS.forEach(d => DECOR_BY_ID[d.id] = d);
 const ITEMS = [
   {id:'fertilizer', name:'肥料', cost:28, desc:'立刻推进 35% 生长进度'},
   {id:'pesticide',  name:'农药', cost:20, desc:'清除虫害，并 60 秒防虫'},
+  {id:'can',        name:'洒水壶', cost:60, desc:'一键浇满整片农田，干旱天也能撑住'},
   {id:'feed',       name:'饲料', cost:12, desc:'喂给动物，吃饱后按时间产出农产'}
 ];
 const ITEM_BY_ID = {};
@@ -2167,194 +2138,6 @@ const BONDS = [
   {id:'all4',      name:'全员到齐', pets:['bdog','bcat','brabbit','bhamster'], desc:'全属性 +6%', allMult:0.06}
 ];
 
-/* ================= 海上漂流筏 ================= */
-const RAFT_ITEMS = [
-  {id:'wood',      name:'木板',   cat:'mat',   price:3,   color:'#c9955f', glyph:'木'},
-  {id:'rope',      name:'绳子',   cat:'mat',   price:4,   color:'#c9a06a', glyph:'绳'},
-  {id:'nail',      name:'铁钉',   cat:'mat',   price:5,   color:'#a8b0b8', glyph:'钉'},
-  {id:'canvas',    name:'帆布',   cat:'mat',   price:8,   color:'#e8d3ae', glyph:'帆'},
-  {id:'smallfish', name:'小鱼',   cat:'sea',   price:8,   hunger:18, tier:1, color:'#8fd0e8', glyph:'鱼'},
-  {id:'bigfish',   name:'大鱼',   cat:'sea',   price:18,  hunger:30, tier:2, color:'#6fb8d8', glyph:'鱼'},
-  {id:'puffer',    name:'河豚',   cat:'sea',   price:26,  hunger:22, tier:2, color:'#f2c24a', glyph:'豚'},
-  {id:'octopus',   name:'章鱼',   cat:'sea',   price:30,  hunger:28, tier:3, color:'#e88fa0', glyph:'章'},
-  {id:'starfish',  name:'海星',   cat:'sea',   price:14,  hunger:15, tier:1, color:'#f2a35e', glyph:'星'},
-  {id:'jellyfish', name:'水母',   cat:'sea',   price:16,  hunger:12, tier:1, color:'#c9a0e8', glyph:'母'},
-  {id:'legendfish',name:'传说鱼', cat:'sea',   price:120, hunger:40, tier:4, color:'#ffd75e', glyph:'传说'},
-  {id:'kelp',      name:'海带',   cat:'sea',   price:6,   hunger:8,  tier:1, color:'#6aa84f', glyph:'带'},
-  {id:'laver',     name:'紫菜',   cat:'sea',   price:8,   hunger:8,  tier:1, color:'#5f6f9a', glyph:'菜'},
-  {id:'driedfish', name:'鱼干',   cat:'sea',   price:38,  hunger:35, tier:3, color:'#d9a06b', glyph:'干'},
-  {id:'driedsea',  name:'海菜干', cat:'sea',   price:20,  hunger:18, tier:2, color:'#8a9a5a', glyph:'干'},
-  {id:'shell',     name:'贝壳',   cat:'rare',  price:12,  color:'#f2b8c8', glyph:'贝'},
-  {id:'pearl',     name:'珍珠',   cat:'rare',  price:40,  color:'#fff4f8', glyph:'珠'},
-  {id:'coral',     name:'珊瑚',   cat:'rare',  price:35,  color:'#f08a7a', glyph:'珊'},
-  {id:'seaweed',   name:'海草',   cat:'rare',  price:5,   hunger:6, color:'#6fbf6f', glyph:'草'},
-  {id:'bottle',    name:'漂流瓶', cat:'rare',  price:25,  color:'#a8d8c0', glyph:'瓶'},
-  {id:'barrel',    name:'木桶',   cat:'chest', price:15,  color:'#b98952', glyph:'桶'},
-  {id:'crate',     name:'木箱',   cat:'chest', price:30,  color:'#c9955f', glyph:'箱'},
-  {id:'chest',     name:'宝箱',   cat:'chest', price:60,  color:'#e8b53c', glyph:'宝'},
-  {id:'parts',     name:'旧零件', cat:'chest', price:25,  color:'#9aa6b0', glyph:'件'},
-  {id:'filter',    name:'海水过滤器', cat:'tool', price:30, color:'#7dc4f0', glyph:'滤'},
-  {id:'firewood',  name:'柴火',   cat:'tool', price:3,   color:'#b07b4a', glyph:'柴'}
-];
-const RAFT_ITEM_BY_ID = {};
-RAFT_ITEMS.forEach(it => RAFT_ITEM_BY_ID[it.id] = it);
-
-const RAFT_FILTER_LEVELS = [
-  {lv:1, name:'旧网',   interval:30000, count:3, rare:0.05},
-  {lv:2, name:'加固网', interval:22000, count:5, rare:0.10},
-  {lv:3, name:'细密网', interval:16000, count:7, rare:0.17},
-  {lv:4, name:'金缕网', interval:12000, count:9, rare:0.25}
-];
-const RAFT_ROD_LEVELS = [
-  {lv:1, name:'竹竿',     rare:0.06, legend:0.00},
-  {lv:2, name:'木鱼竿',   rare:0.14, legend:0.01},
-  {lv:3, name:'碳素竿',   rare:0.24, legend:0.04},
-  {lv:4, name:'传说钓竿', rare:0.36, legend:0.10}
-];
-const RAFT_FILTER_UPGRADES = [
-  null,
-  {wood:12, rope:4,  nail:2,  coins:200},
-  {wood:24, rope:10, nail:6,  canvas:3, coins:650},
-  {wood:40, rope:18, nail:12, canvas:6, coins:1500}
-];
-const RAFT_ROD_UPGRADES = [
-  null,
-  {wood:10, rope:6,  coins:180},
-  {wood:22, rope:12, nail:5, coins:700},
-  {wood:36, rope:20, nail:10, canvas:4, coins:1600}
-];
-/* 自动水族箱：升级后自动投苗、自动产出，离开也会累积 */
-const RAFT_AQ_UPGRADES = [
-  {lv:1, name:'自动水族箱', time:45000, cap:24, cost:{wood:30, canvas:8, parts:8, coins:1500},
-   desc:'自动投放鱼苗，定时产出小鱼、珍珠、珊瑚等，离线也会累积。'},
-  {lv:2, name:'生态循环缸', time:30000, cap:36, cost:{wood:45, canvas:12, pearl:2, parts:12, coins:2800},
-   desc:'循环更快、稀有产出更多，待领取上限更高。'}
-];
-/* 自动钓鱼：产出略低于手动，保留手动优势 */
-const RAFT_AUTO_FISH_COST = {wood:20, rope:10, nail:6, parts:4, coins:1000};
-const RAFT_AUTO_FISH_INTERVALS = [0, 20000, 16000, 12000, 9000];
-const RAFT_EXPANSIONS = [
-  {to:8,  wood:16, rope:5,  coins:250},
-  {to:12, wood:32, rope:11, coins:720},
-  {to:16, wood:50, rope:20, coins:1500},
-  {to:20, wood:75, rope:32, coins:2600},
-  {to:24, wood:105, rope:42, nail:16, canvas:8, coins:3800},
-  {to:28, wood:140, rope:58, nail:26, canvas:12, coins:5200},
-  {to:32, wood:180, rope:78, nail:38, canvas:18, coins:7200}
-];
-const RAFT_BUILDINGS = [
-  {id:'storage',   name:'储物箱',   glyph:'箱', color:'#c9955f',
-   desc:'暴风雨损失 -12%，材料上限 +30', cost:{wood:12, rope:4, nail:3}, limit:6},
-  {id:'bigstorage',name:'大储物柜', glyph:'柜', color:'#a9744f',
-   desc:'暴风雨损失 -8%，材料上限 +55', cost:{wood:26, rope:10, nail:8}, limit:2},
-  {id:'dryer',     name:'晾晒台',   glyph:'晒', color:'#e8b53c',
-   desc:'解锁晒鱼、晒海草', cost:{wood:14, rope:5, canvas:2}, limit:3},
-  {id:'plot',      name:'海菜种植格', glyph:'菜', color:'#6aa84f',
-   desc:'种海带或紫菜，定时收成', cost:{wood:10, rope:6, seaweed:2}, limit:10},
-  {id:'workbench', name:'加工台',   glyph:'工', color:'#9aa6b0',
-   desc:'合成鱼饵、海水过滤器', cost:{wood:16, rope:6, nail:4}, limit:1},
-  {id:'netrack',   name:'渔网架',   glyph:'网', color:'#7fb7c9',
-   desc:'整理渔网，滤网收成略快', cost:{wood:12, rope:8, canvas:3}, limit:2},
-  {id:'lighthouse',name:'小灯塔',   glyph:'灯', color:'#ffe08a',
-   desc:'夜里会亮，海上的温暖小灯', cost:{wood:14, nail:6, pearl:1}, limit:2},
-  {id:'chime',     name:'贝壳风铃', glyph:'铃', color:'#f2b8c8',
-   desc:'叮叮当当的海风装饰', cost:{shell:3, rope:3}, limit:4},
-  {id:'flag',      name:'小旗子',   glyph:'旗', color:'#ff9db2',
-   desc:'随风飘的小旗子', cost:{canvas:2, rope:2}, limit:6},
-  {id:'planter',   name:'海上花盆', glyph:'花', color:'#f08fa8',
-   desc:'种一盆海花，好看的小装饰', cost:{wood:6, rope:3, seaweed:2}, limit:4},
-  {id:'lantern',   name:'船灯',     glyph:'灯', color:'#ffd45e',
-   desc:'暖黄的灯光，夜里很安心', cost:{wood:8, nail:3, shell:2}, limit:4},
-  {id:'hammock',   name:'吊床',     glyph:'床', color:'#c9a06a',
-   desc:'摇摇晃晃的午后', cost:{canvas:4, rope:5}, limit:2},
-  {id:'telescope', name:'望远镜',   glyph:'望', color:'#9aa6b0',
-   desc:'看看远处的海平线', cost:{nail:6, canvas:2, parts:2, coins:600}, limit:1},
-  {id:'aquarium',  name:'水族箱',   glyph:'鱼', color:'#5fc7d8',
-   desc:'可升级成自动水族箱，自动投苗产出', cost:{wood:10, canvas:5, pearl:1, coins:900}, limit:1},
-  {id:'shellfountain',name:'贝壳喷泉', glyph:'泉', color:'#7fd0e0',
-   desc:'海上最气派的装饰', cost:{shell:8, coral:2, nail:8, coins:1200}, limit:1}
-];
-const RAFT_BUILDING_BY_ID = {};
-RAFT_BUILDINGS.forEach(b => RAFT_BUILDING_BY_ID[b.id] = b);
-
-const RAFT_SAIL_COST = {canvas:6, rope:6, wood:10};
-const RAFT_SAIL_COINS = 400;
-const RAFT_CABIN_COST = {wood:22, rope:8, nail:8};
-const RAFT_CABIN_COINS = 600;
-const RAFT_GREENHOUSE_UPGRADES = [
-  {wood:30, canvas:6, coins:500},
-  {wood:50, canvas:12, coins:1200},
-  {wood:80, canvas:20, coins:2500}
-];
-
-const RAFT_KELP_CROPS = {
-  kelp:  {name:'海带', time:70000,  yield:2, color:'#6aa84f'},
-  laver: {name:'紫菜', time:100000, yield:2, color:'#5f6f9a'}
-};
-
-const RAFT_SEA_FISH = ['smallfish','bigfish','puffer','octopus','starfish','jellyfish','legendfish'];
-const RAFT_RARE_POOL = ['shell','pearl','coral','seaweed','bottle','parts','chest','legendfish'];
-const RAFT_SALVAGE_POOL = [
-  {id:'wood', w:20}, {id:'rope', w:14}, {id:'nail', w:11}, {id:'canvas', w:6},
-  {id:'firewood', w:9}, {id:'shell', w:12}, {id:'seaweed', w:12}, {id:'barrel', w:8}, {id:'crate', w:5},
-  {id:'bottle', w:5}, {id:'starfish', w:4}, {id:'jellyfish', w:3}, {id:'parts', w:3},
-  {id:'chest', w:1}, {id:'filter', w:10}
-];
-const RAFT_FISH_TABLE = {
-  1: [ {id:'smallfish',w:38},{id:'bigfish',w:14},{id:'starfish',w:10},{id:'jellyfish',w:8},
-       {id:'seaweed',w:10},{id:'bottle',w:8},{id:'shell',w:7},{id:'wood',w:5} ],
-  2: [ {id:'smallfish',w:24},{id:'bigfish',w:24},{id:'puffer',w:8},{id:'shell',w:12},
-       {id:'seaweed',w:8},{id:'bottle',w:8},{id:'starfish',w:6},{id:'jellyfish',w:6},{id:'wood',w:4} ],
-  3: [ {id:'bigfish',w:18},{id:'puffer',w:12},{id:'octopus',w:10},{id:'shell',w:10},
-       {id:'pearl',w:8},{id:'coral',w:8},{id:'bottle',w:8},{id:'seaweed',w:8},
-       {id:'jellyfish',w:6},{id:'starfish',w:6} ],
-  4: [ {id:'bigfish',w:12},{id:'octopus',w:12},{id:'puffer',w:10},{id:'pearl',w:10},
-       {id:'coral',w:10},{id:'bottle',w:10},{id:'parts',w:10},{id:'chest',w:8},
-       {id:'legendfish',w:8},{id:'shell',w:5},{id:'seaweed',w:5} ]
-};
-
-const RAFT_EVENT_MIN_MS = 65000;
-const RAFT_EVENT_MAX_MS = 110000;
-
-function freshRaftState(){
-  return {
-    visited: false,
-    slots: 4,
-    expandLv: 1,
-    filterLv: 1,
-    rodLv: 1,
-    sail: false,
-    cabin: false,
-    greenhouse: 0,
-    stock: {},
-    built: {},
-    water: 1,
-    bait: 0,
-    survival: {hp:100, hunger:100, water:100},
-    lastTick: Date.now(),
-    filterAt: Date.now() + RAFT_FILTER_LEVELS[0].interval,
-    spawnAt: Date.now() + 2500,
-    eventAt: Date.now() + rand(RAFT_EVENT_MIN_MS, RAFT_EVENT_MAX_MS),
-    event: null,
-    moonUntil: 0,
-    stormUntil: 0,
-    filterPauseUntil: 0,
-    islandUsed: 0,
-    decorOwned: [],
-    chestsOpened: 0,
-    bottlesOpened: 0,
-    totalSalvage: 0,
-    totalFish: 0,
-    baitMade: 0,
-    aq: {lv:0, pool:{}, at:Date.now(), auto:false},
-    autoFishOwned: false,
-    autoFishOn: false,
-    autoFishAt: 0
-  };
-}
-
-
-
 /* ---------- 地图静态数据 ---------- */
 const HOUSE = {x:1, y:2, w:4, h:3};
 const SHOP = {x:6, y:2, w:3, h:2};
@@ -2474,7 +2257,11 @@ function freshState(){
     houseStyle: 'classic',
     houseStyles: ['classic'],
     houseLevel: 1,
-    items: {fertilizer: 2, pesticide: 1, feed: 3},
+    items: {fertilizer: 2, pesticide: 1, feed: 3, can: 1},
+    weather: {id:'sunny', since: Date.now(), until: Date.now() + 90000},
+    mutantSeeds: {},
+    mutantMode: false,
+    fieldPests: [],
     machine: false,
     machineAuto: false,
     lastAutoAt: 0,
@@ -2489,7 +2276,8 @@ function freshState(){
     pet: null,
     pets: [],
     achievements: {},
-    stats: {harvested: 0, planted: 0, earned: 0, adopted: 0, productsMade: 0, slaughtered: 0},
+    stats: {harvested: 0, planted: 0, earned: 0, adopted: 0, productsMade: 0, slaughtered: 0,
+            mutants: 0, pestLosses: 0, pestsDriven: 0, stormLosses: 0, weatherDays: 1},
     buffs: {sellUntil: 0, moodUntil: 0},
     market: {hold: false, pressure: {}, stock: {}, fest: null, lastDecay: Date.now()},
     explore: {},
@@ -2520,8 +2308,6 @@ function freshState(){
     seasonIndex: 0,
     seasonStartAt: Date.now(),
     expeditions: [],
-    scene: 'farm',
-    raft: freshRaftState(),
     createdAt: Date.now(),
     lastSeen: Date.now(),
     tutorialDone: false
@@ -2583,6 +2369,9 @@ function applySaveRaw(raw){
     // Object.assign 会污染 base，先留一份干净的玩家兜底数据
     const safePlayer = {x: base.player.x, y: base.player.y, dir: base.player.dir};
     state = Object.assign(base, s);
+    // 木筏模块已下线：老存档里的 raft / scene 字段直接丢掉，避免继续被写回存档
+    delete state.raft;
+    delete state.scene;
     state.plots = Array.from({length: PLOT_COUNT}, (_, i) => {
       const p = (s.plots && s.plots[i]) || {};
       return {
@@ -2597,6 +2386,7 @@ function applySaveRaw(raw){
           pest: !!p.crop.pest,
           pestSince: +p.crop.pestSince || 0,
           pestShieldUntil: +p.crop.pestShieldUntil || 0,
+          mutant: !!p.crop.mutant,
           idle: !!p.crop.idle
         } : null
       };
@@ -2645,12 +2435,40 @@ function applySaveRaw(raw){
     state.market.lastDecay = mNow;
     state.explore = (state.explore && typeof state.explore === 'object') ? state.explore : {};
     state.casual = !!state.casual;
-    const baseItems = {fertilizer: 0, pesticide: 0, feed: 0};
+    const baseItems = {fertilizer: 0, pesticide: 0, feed: 0, can: 0};
     state.items = Object.assign(baseItems, (state.items && typeof state.items === 'object') ? state.items : {});
     Object.keys(state.items).forEach(id => {
       if (!ITEM_BY_ID[id]) delete state.items[id];
       else state.items[id] = Math.max(0, Math.floor(+state.items[id] || 0));
     });
+    /* ---- 天气 / 变异 / 灾害动物存档兼容 ---- */
+    const wRaw = (state.weather && typeof state.weather === 'object') ? state.weather : null;
+    if (!wRaw || !WEATHERS[wRaw.id]){
+      state.weather = {id: 'sunny', since: Date.now(), until: Date.now() + 90000};
+    }else{
+      state.weather = {
+        id: wRaw.id,
+        since: Math.max(0, +wRaw.since || Date.now()),
+        until: Math.max(Date.now() + 5000, +wRaw.until || (Date.now() + 90000))
+      };
+    }
+    state.mutantSeeds = (state.mutantSeeds && typeof state.mutantSeeds === 'object') ? state.mutantSeeds : {};
+    Object.keys(state.mutantSeeds).forEach(id => {
+      if (!CROP_BY_ID[id]) delete state.mutantSeeds[id];
+      else state.mutantSeeds[id] = Math.max(0, Math.floor(+state.mutantSeeds[id] || 0));
+      if (state.mutantSeeds[id] === 0) delete state.mutantSeeds[id];
+    });
+    state.mutantMode = false;
+    const sNow = Date.now();
+    state.fieldPests = Array.isArray(state.fieldPests)
+      ? state.fieldPests.filter(f => f && (f.type === 'mole' || f.type === 'crow')
+          && state.plots[f.plot] && state.plots[f.plot].crop && +f.until > sNow)
+        .slice(0, 8)
+        .map(f => ({type: f.type, plot: f.plot | 0, at: +f.at || sNow, until: +f.until || (sNow + FIELD_PEST_MS)}))
+      : [];
+    state.stats = (state.stats && typeof state.stats === 'object') ? state.stats : {};
+    ['harvested','planted','earned','adopted','productsMade','slaughtered','mutants','pestLosses','pestsDriven','stormLosses','weatherDays']
+      .forEach(k => { state.stats[k] = Math.max(0, Math.floor(+state.stats[k] || 0)); });
     state.machine = !!state.machine;
     state.machineAuto = !!state.machineAuto;
     state.lastAutoAt = Math.max(0, +state.lastAutoAt || 0);
@@ -2705,8 +2523,6 @@ function applySaveRaw(raw){
             itemId: ITEM_BY_ID[e.itemId] ? e.itemId : 'fertilizer',
             itemN: clamp(Math.floor(+e.itemN || 1), 1, 5),
             coins: Math.max(0, Math.floor(+e.coins || 50)),
-            raftItem: RAFT_ITEM_BY_ID[e.raftItem] ? e.raftItem : null,
-            raftN: clamp(Math.floor(+e.raftN || 0), 0, 9),
             notified: !!e.notified
           };
         })
@@ -2810,84 +2626,6 @@ function applySaveRaw(raw){
       };
     });
     if (!BATTLE_PET_BY_ID[state.arenaPet] || !state.battlePets[state.arenaPet].owned) state.arenaPet = 'bdog';
-    /* ---- 海上漂流筏存档兼容 ---- */
-    state.scene = 'farm'; // 木筏已移除：读档一律回农场场景
-    const sr = (s.raft && typeof s.raft === 'object') ? s.raft : {};
-    const raft = freshRaftState();
-    raft.visited = !!sr.visited;
-    raft.slots = [4,8,12,16,20,24,28,32].indexOf(+sr.slots) >= 0 ? +sr.slots : 4;
-    raft.expandLv = clamp(Math.floor(+sr.expandLv || 1), 1, 8);
-    raft.filterLv = clamp(Math.floor(+sr.filterLv || 1), 1, 4);
-    raft.rodLv = clamp(Math.floor(+sr.rodLv || 1), 1, 4);
-    raft.sail = !!sr.sail;
-    raft.cabin = !!sr.cabin;
-    raft.greenhouse = clamp(Math.floor(+sr.greenhouse || 0), 0, 3);
-    raft.stock = {};
-    if (sr.stock && typeof sr.stock === 'object'){
-      Object.keys(sr.stock).forEach(id => {
-        if (RAFT_ITEM_BY_ID[id]) raft.stock[id] = Math.max(0, Math.floor(+sr.stock[id] || 0));
-      });
-    }
-    raft.built = {};
-    if (sr.built && typeof sr.built === 'object'){
-      Object.keys(sr.built).forEach(k => {
-        const idx = parseInt(k, 10);
-        const b = sr.built[k];
-        if (!(idx >= 0 && idx < 32) || !b || !RAFT_BUILDING_BY_ID[b.type]) return;
-        const built = {type: b.type};
-        if (b.type === 'plot'){
-          built.crop = RAFT_KELP_CROPS[b.crop] ? b.crop : null;
-          built.plantedAt = Math.max(0, +b.plantedAt || 0);
-          built.readyAt = Math.max(0, +b.readyAt || 0);
-        }
-        raft.built[idx] = built;
-      });
-    }
-    raft.water = Math.max(0, Math.floor(+sr.water || 0));
-    raft.bait = Math.max(0, Math.floor(+sr.bait || 0));
-    const surv = (sr.survival && typeof sr.survival === 'object') ? sr.survival : {};
-    raft.survival = {
-      hp: clamp(Math.floor(isFinite(+surv.hp) ? +surv.hp : 100), 1, 100),
-      hunger: clamp(Math.floor(isFinite(+surv.hunger) ? +surv.hunger : 100), 0, 100),
-      water: clamp(Math.floor(isFinite(+surv.water) ? +surv.water : 100), 0, 100)
-    };
-    raft.lastTick = Math.max(0, +sr.lastTick || Date.now());
-    raft.filterAt = Math.max(0, +sr.filterAt || Date.now() + 60000);
-    raft.spawnAt = Math.max(0, +sr.spawnAt || Date.now() + 2500);
-    raft.eventAt = Math.max(0, +sr.eventAt || Date.now() + 60000);
-    raft.moonUntil = Math.max(0, +sr.moonUntil || 0);
-    raft.stormUntil = Math.max(0, +sr.stormUntil || 0);
-    raft.filterPauseUntil = Math.max(0, +sr.filterPauseUntil || 0);
-    raft.islandUsed = Math.max(0, +sr.islandUsed || 0);
-    const allowedEvents = ['merchant','storm','dolphin','island','trash','moon'];
-    raft.event = (sr.event && allowedEvents.indexOf(sr.event.type) >= 0) ? sr.event : null;
-    raft.decorOwned = Array.isArray(sr.decorOwned)
-      ? Array.from(new Set(sr.decorOwned.filter(id => RAFT_BUILDING_BY_ID[id]))) : [];
-    raft.chestsOpened = Math.max(0, Math.floor(+sr.chestsOpened || 0));
-    raft.bottlesOpened = Math.max(0, Math.floor(+sr.bottlesOpened || 0));
-    raft.totalSalvage = Math.max(0, Math.floor(+sr.totalSalvage || 0));
-    raft.totalFish = Math.max(0, Math.floor(+sr.totalFish || 0));
-    raft.baitMade = Math.max(0, Math.floor(+sr.baitMade || 0));
-    /* ---- 自动水族箱 / 自动钓鱼兼容 ---- */
-    const aq = (sr.aq && typeof sr.aq === 'object') ? sr.aq : {};
-    raft.aq = {
-      lv: clamp(Math.floor(+aq.lv || 0), 0, RAFT_AQ_UPGRADES.length),
-      pool: {},
-      at: Math.max(0, +aq.at || Date.now()),
-      auto: !!aq.auto
-    };
-    if (aq.pool && typeof aq.pool === 'object'){
-      Object.keys(aq.pool).forEach(id => {
-        if (RAFT_ITEM_BY_ID[id]) raft.aq.pool[id] = clamp(Math.floor(+aq.pool[id] || 0), 0, 99);
-      });
-    }
-    raft.autoFishOwned = !!sr.autoFishOwned;
-    raft.autoFishOn = !!(sr.autoFishOwned && sr.autoFishOn);
-    raft.autoFishAt = Math.max(0, +sr.autoFishAt || 0);
-    if (raft.autoFishOwned && raft.autoFishOn && !raft.autoFishAt){
-      raft.autoFishAt = Date.now() + RAFT_AUTO_FISH_INTERVALS[raft.rodLv];
-    }
-    state.raft = raft;
     state.sv = SAVE_VERSION;
     return true;
   }catch(e){
@@ -3214,24 +2952,28 @@ function battlePetStamina(id){ return clamp(Math.floor(battlePetState(id).stamin
 function growthRate(crop, plot){
   const soil = plot ? soilOf(plot).grow : 1;
   const sandyDry = (plot && plot.soil === 'sand' && !crop.watered) ? 0.75 : 1;
-  return (crop.watered ? 1 : 0.5) * soil * sandyDry * seasonGrowthMult() * houseGrowthMult() * hoeGrowthMult() * petGrowthMult() * (1 + clamp(Math.floor((state.raft && state.raft.greenhouse) || 0), 0, 3) * 0.06);
+  return (crop.watered ? 1 : 0.5) * soil * sandyDry * seasonGrowthMult() * weatherGrowthMult() * houseGrowthMult() * hoeGrowthMult() * petGrowthMult();
+}
+function cropGrowMs(c){
+  const def = CROP_BY_ID[c.id];
+  if (!def) return 60000;
+  return def.grow * 1000 * (c.mutant ? MUTANT_GROW_MULT : 1);
 }
 function cropGrowth(plot, now){
   const c = plot.crop;
   if (!c) return 0;
-  const def = CROP_BY_ID[c.id];
-  if (c.pest) return clamp((c.growthAcc || 0) / (def.grow * 1000), 0, 1);
+  if (c.pest) return clamp((c.growthAcc || 0) / cropGrowMs(c), 0, 1);
   const elapsed = Math.max(0, now - (c.grownSince || now)) * growthRate(c, plot);
-  return clamp(((c.growthAcc || 0) + elapsed) / (def.grow * 1000), 0, 1);
+  return clamp(((c.growthAcc || 0) + elapsed) / cropGrowMs(c), 0, 1);
 }
 function growthRemain(plot, now){
   const c = plot.crop;
   if (!c) return 0;
-  const def = CROP_BY_ID[c.id];
-  if (c.pest) return Math.max(0, (def.grow * 1000 - (c.growthAcc || 0)) / 1000);
+  const total = cropGrowMs(c);
+  if (c.pest) return Math.max(0, (total - (c.growthAcc || 0)) / 1000);
   const rate = growthRate(c, plot);
   const cur = (c.growthAcc || 0) + Math.max(0, now - (c.grownSince || now)) * rate;
-  return Math.max(0, (def.grow * 1000 - cur) / (rate * 1000));
+  return Math.max(0, (total - cur) / (rate * 1000));
 }
 function plotCenter(i){
   const c = i % PLOT_COLS, r = Math.floor(i / PLOT_COLS);
@@ -3298,6 +3040,66 @@ function addSeeds(id, n){
 function seedTotal(){
   return Object.keys(state.seeds).reduce((s,k) => s + countSeeds(k), 0);
 }
+/* ---------- 变异种子 ---------- */
+function countMutantSeeds(id){
+  if (!state.mutantSeeds) state.mutantSeeds = {};
+  return Math.max(0, Math.floor(state.mutantSeeds[id] || 0));
+}
+function mutantSeedTotal(){
+  if (!state.mutantSeeds) return 0;
+  return Object.keys(state.mutantSeeds).reduce((s,k) => s + countMutantSeeds(k), 0);
+}
+function mutantChance(plot){
+  let p = 0.055;
+  const wid = weatherId();
+  if (wid === 'rain') p += 0.03;
+  else if (wid === 'storm') p += 0.015;
+  if (plot && plot.soil === 'fertile') p += 0.02;
+  if (currentSeason().id === 'spring') p += 0.015;
+  return p;
+}
+function harvestMutantSeed(id){
+  if (!CROP_BY_ID[id]) return 0;
+  if (!state.mutantSeeds) state.mutantSeeds = {};
+  state.mutantSeeds[id] = countMutantSeeds(id) + 1;
+  return 1;
+}
+/* ---------- 灾害动物（地鼠 / 乌鸦）---------- */
+function fieldPestAt(i){
+  if (!state.fieldPests || !state.fieldPests.length) return null;
+  const now = Date.now();
+  for (const f of state.fieldPests) if (f.plot === i && f.until > now) return f;
+  return null;
+}
+function fieldPestCount(){
+  const now = Date.now();
+  return (state.fieldPests || []).filter(f => f.until > now).length;
+}
+function plotScarecrowShield(i){
+  const c = plotCenter(i);
+  return (state.decor || []).some(d => {
+    if (d.id !== 'scarecrow') return false;
+    const dx = Math.abs((d.x + 0.5) * TILE - c.x);
+    const dy = Math.abs((d.y + 0.5) * TILE - c.y);
+    return dx <= TILE * 2.6 && dy <= TILE * 2.6;
+  });
+}
+function driveFieldPest(i){
+  const f = fieldPestAt(i);
+  if (!f) return;
+  state.fieldPests = (state.fieldPests || []).filter(x => x !== f);
+  state.stats.pestsDriven = (state.stats.pestsDriven || 0) + 1;
+  const c = plotCenter(i);
+  spawnParticles(c.x, c.y, 'dust', 10);
+  spawnFloat(c.x, c.y - 26, '保住了！', '#d8f5a8');
+  const gain = 6 + Math.floor(rand(0, 8));
+  state.coins += gain;
+  setPlayerExpr('happy', 900);
+  sfx('click');
+  toast((f.type === 'mole' ? '把地鼠赶跑了' : '乌鸦被赶走了') + '，保住了这一茬 +' + gain + ' 金币', 'gold');
+  updateCoins(true);
+  saveGame(true);
+}
 /* ================= 渲染层 ================= */
 const cv = document.getElementById('cv');
 let ctx = cv.getContext('2d');
@@ -3315,6 +3117,8 @@ function resizeCanvas(){
   const h = Math.max(320, window.innerHeight - reserve);
   dpr = perfDpr;
   zoom = clamp(Math.min(w / 400, h / 320) * 1.45, 1.5, 2.6);
+  // 横屏（矮而宽）：视野再放宽一点，多看到几垄田
+  if (w >= h * 1.45 && h <= 640) zoom = Math.max(1.32, zoom * 0.80);
   zoom = Math.max(zoom, w / (WORLD_W * TILE), h / (WORLD_H * TILE));
   VW = w / zoom;
   VH = h / zoom;
@@ -3328,6 +3132,61 @@ window.addEventListener('resize', () => {
   resizeCanvas();
   clampCamera();
 });
+
+/* ---------- 横屏引导 ---------- */
+const ROTATE_SKIP_KEY = 'xiaosen_rotate_skip';
+function isTouchLike(){
+  try{
+    return (window.matchMedia && matchMedia('(pointer: coarse)').matches)
+      || ('ontouchstart' in window)
+      || ((navigator.maxTouchPoints || 0) > 0);
+  }catch(e){ return false; }
+}
+function rotateSkipped(){
+  try{ return sessionStorage.getItem(ROTATE_SKIP_KEY) === '1'; }catch(e){ return false; }
+}
+function updateRotateTip(){
+  const el = document.getElementById('rotateTip');
+  if (!el) return;
+  const portrait = window.innerHeight > window.innerWidth;
+  const smallScreen = Math.min(window.innerWidth, window.innerHeight) <= 900;
+  el.classList.toggle('show', portrait && smallScreen && isTouchLike() && !rotateSkipped());
+}
+function skipRotateTip(){
+  try{ sessionStorage.setItem(ROTATE_SKIP_KEY, '1'); }catch(e){}
+  updateRotateTip();
+}
+async function enterLandscapeMode(){
+  try{
+    if (!document.fullscreenElement){
+      const el = document.documentElement;
+      if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' });
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    }
+  }catch(e){}
+  try{
+    if (screen.orientation && typeof screen.orientation.lock === 'function'){
+      await screen.orientation.lock('landscape');
+    }
+  }catch(e){}
+  skipRotateTip();
+  setTimeout(() => {
+    try{ resizeCanvas(); clampCamera(); }catch(e){}
+    if (window.innerHeight > window.innerWidth){
+      try{ toast('设备没自动转过来，手动把手机横过来就好', 'warn'); }catch(e){}
+    }
+  }, 700);
+}
+(function bindRotateTip(){
+  const start = document.getElementById('rotateStart');
+  const skip = document.getElementById('rotateSkip');
+  if (start) start.addEventListener('click', e => { e.stopPropagation(); enterLandscapeMode(); });
+  if (skip) skip.addEventListener('click', e => { e.stopPropagation(); skipRotateTip(); });
+  window.addEventListener('resize', updateRotateTip);
+  window.addEventListener('orientationchange', () => setTimeout(updateRotateTip, 320));
+  document.addEventListener('fullscreenchange', updateRotateTip);
+  updateRotateTip();
+})();
 
 function px(x, y, w, h, color){
   ctx.fillStyle = color;
@@ -4419,6 +4278,15 @@ function drawPlot(i, t){
   if (p.crop && p.crop.watered){
     px(x + 1, y + 1, 30, 30, 'rgba(52,32,20,0.22)');
   }
+  // 冬天土地冻结：铺一层薄霜
+  if (currentSeason().id === 'winter'){
+    ctx.globalAlpha = (p.crop && p.crop.watered) ? 0.10 : 0.20;
+    px(x + 1, y + 1, 30, 30, '#e8f4ff');
+    ctx.globalAlpha = 1;
+    px(x + 4, y + 26, 3, 1, 'rgba(255,255,255,0.7)');
+    px(x + 22, y + 6, 4, 1, 'rgba(255,255,255,0.6)');
+    px(x + 13, y + 16, 2, 1, 'rgba(255,255,255,0.55)');
+  }
   // 垄沟
   for (let k = 0; k < 3; k++){
     px(x + 5, y + 7 + k * 7, 22, 2, p.crop && p.crop.watered ? soil.dark : soil.accent);
@@ -4469,6 +4337,17 @@ function drawPlot(i, t){
       ctx.globalAlpha = 1;
     }
     drawCropSprite(x, y, p.crop.id, growth, t);
+    // 变异作物：金色描边
+    if (p.crop.mutant){
+      const mp = 0.32 + 0.22 * Math.sin(t * 0.006 + i);
+      ctx.globalAlpha = mp;
+      ctx.strokeStyle = '#ffd45e';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x + 2, y + 2, 28, 28);
+      ctx.globalAlpha = 1;
+      px(x + 3, y + 4, 3, 2, '#ffd45e');
+      px(x + 26, y + 27, 3, 2, '#ffe9a8');
+    }
     // 成长进度条（未成熟时）
     if (growth < 1){
       px(x + 5, y + 32, 22, 4, 'rgba(43,26,15,0.45)');
@@ -4477,6 +4356,41 @@ function drawPlot(i, t){
   }else{
     px(x + 11, y + 14, 4, 3, '#6f4527');
     px(x + 18, y + 20, 3, 2, '#6f4527');
+  }
+  // 灾害动物（地鼠 / 乌鸦）
+  const fpest = fieldPestAt(i);
+  if (fpest && p.crop){
+    const pulse = 0.45 + 0.55 * Math.abs(Math.sin(t * 0.005 + i));
+    ctx.globalAlpha = 0.42 + 0.3 * pulse;
+    ctx.strokeStyle = '#ffb3a0';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 3]);
+    ctx.strokeRect(x + 2, y + 2, 28, 28);
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+    if (fpest.type === 'mole'){
+      const bx = x + 11, by = Math.round(y + 17 + Math.sin(t * 0.008 + i) * 1.2);
+      px(x + 8, y + 25, 14, 2, '#7a5a38');
+      px(bx, by, 10, 7, '#5a4230');
+      px(bx + 1, by - 2, 8, 3, '#6b5038');
+      px(bx + 7, by + 2, 3, 2, '#e8a0a0');
+      px(bx + 1, by + 2, 2, 2, '#2c1e12');
+      px(bx + 2, by + 7, 2, 1, '#8a6a4a');
+      px(bx + 6, by + 7, 2, 1, '#8a6a4a');
+    }else{
+      const bx = x + 13, by = Math.round(y + 11 + Math.sin(t * 0.006 + i) * 2.2);
+      px(bx, by + 4, 9, 6, '#2b2b33');
+      px(bx + 1, by + 1, 7, 4, '#3a3a45');
+      px(bx + 7, by + 3, 4, 2, '#e8a93c');
+      px(bx + 2, by + 3, 2, 2, '#fff6df');
+      px(bx - 1, by + 10, 3, 1, '#e8a93c');
+      px(bx + 4, by + 10, 3, 1, '#e8a93c');
+      px(bx + 2, by - 2, 4, 3, '#20202a');
+    }
+    const ex = x + 22, ey = Math.round(y - 6 - pulse * 3);
+    px(ex, ey, 8, 10, '#e2604a');
+    px(ex + 3, ey + 2, 2, 4, '#fff6df');
+    px(ex + 3, ey + 8, 2, 2, '#fff6df');
   }
 }
 
@@ -5522,9 +5436,12 @@ function getAction(tgt){
   if (!plot.crop){
     const def = CROP_BY_ID[state.selected];
     const n = countSeeds(state.selected);
+    const useMut = !!state.mutantMode && countMutantSeeds(state.selected) > 0;
+    if (useMut) return {kind: 'plant', label: '种变异', icon: '#i-sprout', seedName: '✦' + def.name};
     if (n > 0) return {kind: 'plant', label: '种植', icon: '#i-sprout', seedName: def.name};
     return {kind: 'noseed', label: '买种子', icon: '#i-sprout'};
   }
+  if (fieldPestAt(tgt.i)) return {kind: 'drive', label: fieldPestAt(tgt.i).type === 'mole' ? '赶走地鼠' : '赶走乌鸦', icon: '#i-spray', urgent: true};
   if (plot.crop.pest){
     const ok = countItem('pesticide') > 0;
     return {kind: 'pest', label: ok ? '喷药' : '买农药', icon: '#i-spray'};
@@ -5593,6 +5510,7 @@ function infectPlot(i, quiet){
 }
 function useItem(id){
   if (!ITEM_BY_ID[id]) return;
+  if (id === 'can'){ useWaterCan(); return; }
   const tgt = findTarget();
   if (!tgt || tgt.type !== 'plot'){
     toast('先走到农田旁边再用' + ITEM_BY_ID[id].name, 'warn');
@@ -5601,6 +5519,36 @@ function useItem(id){
   }
   if (id === 'fertilizer') useFertilizer(tgt.i);
   else usePesticide(tgt.i);
+}
+function useWaterCan(){
+  if (countItem('can') <= 0){
+    openShop('items');
+    toast('洒水壶用完了，去商店「道具」页买一个', 'warn');
+    sfx('error');
+    return;
+  }
+  const now = Date.now();
+  let n = 0;
+  state.plots.forEach(p => {
+    if (!p.unlocked || !p.crop || p.crop.pest || p.crop.watered) return;
+    freezeCrop(p, now);
+    p.crop.watered = true;
+    p.crop.waterUntil = now + soilWaterMs(p);
+    p.crop.grownSince = now;
+    n++;
+  });
+  if (!n){
+    toast('田里的作物都已经浇透了', '');
+    return;
+  }
+  state.items.can = countItem('can') - 1;
+  refreshItemBar();
+  const c = plotCenter(Math.max(0, state.plots.findIndex(p => p.crop && p.crop.watered)));
+  spawnParticles(c.x, c.y, 'water', 12);
+  setPlayerExpr('happy', 900);
+  sfx('water');
+  toast(`洒水壶浇好了 ${n} 块农田，保水 ${Math.round(soilWaterMs(state.plots[0]) / 1000)} 秒`, 'gold');
+  saveGame(true);
 }
 function useFertilizer(i){
   const plot = state.plots[i];
@@ -5628,8 +5576,8 @@ function useFertilizer(i){
   const def = CROP_BY_ID[plot.crop.id];
   state.items.fertilizer = countItem('fertilizer') - 1;
   freezeCrop(plot, now);
-  plot.crop.growthAcc = Math.min(def.grow * 1000,
-    (plot.crop.growthAcc || 0) + def.grow * 1000 * FERTILIZER_BOOST);
+  plot.crop.growthAcc = Math.min(cropGrowMs(plot.crop),
+    (plot.crop.growthAcc || 0) + cropGrowMs(plot.crop) * FERTILIZER_BOOST);
   plot.crop.grownSince = now;
   const c = plotCenter(i);
   spawnParticles(c.x, c.y, 'fertilize', 12);
@@ -5723,7 +5671,7 @@ function runAutoCare(){
       const def = CROP_BY_ID[c.id];
       state.items.fertilizer = countItem('fertilizer') - 1;
       freezeCrop(p, now);
-      c.growthAcc = Math.min(def.grow * 1000, (c.growthAcc || 0) + def.grow * 1000 * FERTILIZER_BOOST);
+      c.growthAcc = Math.min(cropGrowMs(c), (c.growthAcc || 0) + cropGrowMs(c) * FERTILIZER_BOOST);
       c.grownSince = now;
       fertilized++;
       touched++;
@@ -6926,14 +6874,11 @@ function sendAnimalExpedition(uid){
   const seedPool = currentSeason().crops.concat(SEASONS[(state.seasonIndex + 1) % 4].crops);
   const seedId = pick(seedPool);
   const itemId = pick(['fertilizer','pesticide','feed']);
-  const raftOk = state.raft && state.raft.visited;
-  const raftItem = raftOk && Math.random() < 0.45 ? pick(['wood','rope','nail','shell','seaweed']) : null;
   const exp = {
     uid, species: a.species, startedAt: now, endsAt: now + dur,
     seedId, seedN: Math.floor(rand(2, 5)),
     itemId, itemN: Math.floor(rand(1, 3)),
     coins: Math.floor(rand(60, 150) + (a.produced || 0) * 3),
-    raftItem, raftN: raftItem ? Math.floor(rand(2, 5)) : 0,
     notified: false
   };
   state.expeditions.push(exp);
@@ -6968,13 +6913,8 @@ function claimExpedition(uid){
   addSeeds(e.seedId, e.seedN);
   state.items[e.itemId] = (state.items[e.itemId] || 0) + e.itemN;
   state.coins += e.coins;
-  let raftTxt = '';
-  if (e.raftItem && e.raftN && state.raft && state.raft.visited){
-    raftAdd(e.raftItem, e.raftN);
-    raftTxt = '、' + RAFT_ITEM_BY_ID[e.raftItem].name + '×' + e.raftN;
-  }
   state.expeditions.splice(idx, 1);
-  toast('探险收获：' + CROP_BY_ID[e.seedId].name + '种子×' + e.seedN + '、' + ITEM_BY_ID[e.itemId].name + '×' + e.itemN + '、金币×' + e.coins + raftTxt, 'gold');
+  toast('探险收获：' + CROP_BY_ID[e.seedId].name + '种子×' + e.seedN + '、' + ITEM_BY_ID[e.itemId].name + '×' + e.itemN + '、金币×' + e.coins, 'gold');
   updateCoins(true);
   sfx('coin');
   saveGame(true);
@@ -6988,12 +6928,17 @@ function plantCrop(i, silent){
   if (!def) return false;
   if (!inSeason(id)){
     if (!silent){
-      toast('现在是' + currentSeason().full + '，' + def.name + '是' + seasonNameOf(id) + '季作物', 'warn');
+      if (currentSeason().id === 'winter'){
+        toast(currentSeason().full + '土地冻结了，' + def.name + '种不下去。冬天只适合种' + SEASONS[3].crops.map(cid => CROP_BY_ID[cid].name).join('、'), 'warn');
+      }else{
+        toast('现在是' + currentSeason().full + '，' + def.name + '是' + seasonNameOf(id) + '季作物', 'warn');
+      }
       sfx('error');
     }
     return false;
   }
-  if (countSeeds(id) <= 0){
+  const useMutant = !!state.mutantMode && countMutantSeeds(id) > 0;
+  if (!useMutant && countSeeds(id) <= 0){
     if (!silent){
       openShop('seeds');
       toast('没有这种种子了，去商店买一些吧', 'warn');
@@ -7001,16 +6946,23 @@ function plantCrop(i, silent){
     }
     return false;
   }
-  state.seeds[id] = countSeeds(id) - 1;
-  plot.crop = {id, growthAcc: 0, grownSince: Date.now(), watered: false, waterUntil: 0, pest: false};
+  if (useMutant){
+    state.mutantSeeds[id] = countMutantSeeds(id) - 1;
+    if (state.mutantSeeds[id] <= 0) delete state.mutantSeeds[id];
+    state.mutantMode = false;
+  }else{
+    state.seeds[id] = countSeeds(id) - 1;
+  }
+  plot.crop = {id, growthAcc: 0, grownSince: Date.now(), watered: false, waterUntil: 0, pest: false, mutant: useMutant};
   state.stats.planted++;
   state.tutorialDone = true;
   const c = plotCenter(i);
-  spawnParticles(c.x, c.y + 6, 'leaf', 7);
+  spawnParticles(c.x, c.y + 6, useMutant ? 'sparkle' : 'leaf', useMutant ? 12 : 7);
   if (!silent){
     setPlayerExpr('happy', 900);
     sfx('plant');
-    toast(`种下了${def.name}，记得浇水`);
+    if (useMutant) toast(`✦ 种下了变异${def.name}，成熟后能卖出 ${MUTANT_SELL_MULT} 倍价钱，但长得慢一些`, 'gold');
+    else toast(`种下了${def.name}，记得浇水`);
     hideIntro();
     rebuildSeedbar();
     updateCoins();
@@ -7024,6 +6976,7 @@ function harvestPlot(i, silent){
   const now = Date.now();
   if (cropGrowth(plot, now) < 1) return 0;
   const def = CROP_BY_ID[plot.crop.id];
+  const harvestMutant = !!plot.crop.mutant;
   const mkt = state.market || (state.market = {hold:false, pressure:{}, stock:{}, fest:null, lastDecay:Date.now()});
   if (mkt.hold){
     // 囤货模式：作物存入仓库，不立即换钱，之后去商店「行情」页择机出售
@@ -7032,6 +6985,7 @@ function harvestPlot(i, silent){
     state.stats.harvested++;
     if (!state.pantry) state.pantry = {};
     state.pantry[def.id] = countPantry(def.id) + 1;
+    if (harvestMutant) harvestMutantSeed(def.id);
     const ch = plotCenter(i);
     plot.crop = null;
     spawnParticles(ch.x, ch.y, 'leaf', 10);
@@ -7043,7 +6997,8 @@ function harvestPlot(i, silent){
     }
     return -1;
   }
-  let gain = Math.round(marketUnitPrice(def, now) * houseSellMult() * petSellMult());
+  const mutated = harvestMutant || Math.random() < mutantChance(plot);
+  let gain = Math.round(marketUnitPrice(def, now) * houseSellMult() * petSellMult() * (mutated ? MUTANT_SELL_MULT : 1));
   let double = false;
   let springBonus = false;
   const boosted = state.buffs.sellUntil > now;
@@ -7064,16 +7019,22 @@ function harvestPlot(i, silent){
   state.stats.earned += gain;
   if (!state.pantry) state.pantry = {};
   state.pantry[def.id] = countPantry(def.id) + 1;
+  if (mutated){
+    state.stats.mutants = (state.stats.mutants || 0) + 1;
+    harvestMutantSeed(def.id);
+  }
   const c = plotCenter(i);
   plot.crop = null;
   spawnParticles(c.x, c.y, 'coin', 14);
-  spawnParticles(c.x, c.y - 4, 'sparkle', 8);
-  spawnFloat(c.x, c.y - 22, '+' + gain, double ? '#ffe27a' : '#fff2b0');
+  spawnParticles(c.x, c.y - 4, 'sparkle', mutated ? 16 : 8);
+  spawnFloat(c.x, c.y - 22, (mutated ? '✦+' : '+') + gain, mutated ? '#ffd45e' : (double ? '#ffe27a' : '#fff2b0'));
   if (!silent){
     setPlayerExpr('joy', 1500);
     sfx('harvest');
     PF.vibrate('light');
-    if (double && !state.casual) setTimeout(() => toast(`大丰收！${def.name}卖出了双倍价钱 +${gain}`, 'gold'), 120);
+    if (mutated && !state.casual) setTimeout(() => toast(`✦ 变异${def.name}！卖出 ${MUTANT_SELL_MULT} 倍价钱 +${gain}，种子留下一颗`, 'gold'), 100);
+    if (mutated && state.casual) setTimeout(() => toast(`✦ 这颗${def.name}长得格外不一样`, 'gold'), 100);
+    if (double && !state.casual) setTimeout(() => toast(`大丰收！${def.name}卖出了双倍价钱 +${gain}`, 'gold'), 260);
     if (double && state.casual) setTimeout(() => toast(`大丰收！${def.name}长得格外饱满`, 'gold'), 120);
     if (springBonus && !state.casual) setTimeout(() => toast(`春雨丰收！${def.name}多卖了 50% +${gain}`, 'gold'), 220);
     if (springBonus && state.casual) setTimeout(() => toast(`春雨润过的${def.name}，收成格外好`, 'gold'), 220);
@@ -7150,6 +7111,7 @@ function doAction(){
   if (act.kind === 'noseed'){ openShop('seeds'); return; }
   if (act.kind === 'water'){ waterPlot(tgt.i); return; }
   if (act.kind === 'pest'){ usePesticide(tgt.i); return; }
+  if (act.kind === 'drive'){ driveFieldPest(tgt.i); return; }
   if (act.kind === 'harvest'){ harvestPlot(tgt.i); return; }
   if (act.kind === 'wait'){ toast('还没成熟，再等等吧'); return; }
 }
@@ -7384,6 +7346,20 @@ function renderItemIcon(canvas, id){
     r(16, 28, 13, 6, '#fff6df');
     r(18, 30, 9, 2, '#e2604a');
     r(19, 34, 7, 2, '#5a92c8');
+  }else if (id === 'can'){
+    r(14, 34, 22, 8, '#8a9aa2');
+    r(14, 34, 22, 2, '#b6c4ca');
+    r(12, 22, 20, 14, '#7dc4f0');
+    r(12, 22, 20, 3, '#a8e2ff');
+    r(12, 33, 20, 3, '#5a92c8');
+    r(15, 25, 6, 5, '#e6f7ff');
+    r(31, 24, 8, 4, '#7dc4f0');
+    r(34, 20, 3, 4, '#a8e2ff');
+    r(29, 20, 4, 4, '#5a92c8');
+    r(18, 17, 9, 6, '#8a9aa2');
+    r(18, 17, 9, 2, '#b6c4ca');
+    r(36, 28, 2, 3, '#a8e2ff');
+    r(37, 33, 2, 2, '#7dc4f0');
   }else if (id === 'barn'){
     r(6, 20, 36, 20, '#f3e2be');
     r(6, 20, 36, 3, '#fff2d8');
@@ -7453,9 +7429,9 @@ function renderItemIcon(canvas, id){
   g.restore();
 }
 function refreshItemBar(){
-  ['fertilizer', 'pesticide'].forEach(id => {
-    const cntEl = document.getElementById(id === 'fertilizer' ? 'cntFertilizer' : 'cntPesticide');
-    const btn = document.getElementById(id === 'fertilizer' ? 'btnFertilizer' : 'btnPesticide');
+  [['fertilizer','cntFertilizer','btnFertilizer'], ['pesticide','cntPesticide','btnPesticide'], ['can','cntCan','btnCan']].forEach(([id, cntId, btnId]) => {
+    const cntEl = document.getElementById(cntId);
+    const btn = document.getElementById(btnId);
     const n = countItem(id);
     if (cntEl) cntEl.textContent = n;
     if (btn) btn.classList.toggle('empty', n <= 0);
@@ -7494,10 +7470,42 @@ function rebuildSeedbar(){
     seedbarEl.appendChild(slot);
     renderCropIcon(c, def.id);
   });
+  // 变异种子：当前作物有存货时，多一个小格子切换「变异播种」
+  const mutN = countMutantSeeds(state.selected);
+  if (mutN > 0){
+    const selMut = CROP_BY_ID[state.selected];
+    const mslot = document.createElement('button');
+    mslot.className = 'seed-slot mutant' + (state.mutantMode ? ' sel' : '');
+    mslot.title = '变异' + selMut.name + '种子 ×' + mutN;
+    const mc = document.createElement('canvas');
+    mc.width = 48; mc.height = 48;
+    mc.setAttribute('data-crop', selMut.id);
+    mslot.appendChild(mc);
+    const star = document.createElement('span');
+    star.className = 'mut-star';
+    star.textContent = '✦';
+    mslot.appendChild(star);
+    const mcnt = document.createElement('span');
+    mcnt.className = 'cnt';
+    mcnt.textContent = mutN;
+    mslot.appendChild(mcnt);
+    mslot.addEventListener('click', () => {
+      state.mutantMode = !state.mutantMode;
+      rebuildSeedbar();
+      sfx('click');
+      toast(state.mutantMode ? '✦ 变异模式：下一次播种会用掉一颗变异种子' : '已取消变异模式');
+      saveGame(true);
+    });
+    seedbarEl.appendChild(mslot);
+    renderCropIcon(mc, selMut.id);
+  }else if (state.mutantMode){
+    state.mutantMode = false;
+  }
   const hint = $('#seedHint');
   if (hint){
     const sel = CROP_BY_ID[state.selected];
-    hint.textContent = `${currentSeason().name}季 · 已选 ${sel.name} ×${countSeeds(state.selected)} · 左右滑动`;
+    const mn = countMutantSeeds(state.selected);
+    hint.textContent = `${currentSeason().name}季 · 已选 ${sel.name} ×${countSeeds(state.selected)}${mn > 0 ? ' · ✦变异 ' + mn : ''} · 左右滑动`;
   }
   const selDef = CROP_BY_ID[state.selected];
   const entryIcon = $('#seedEntryIcon');
@@ -9963,7 +9971,6 @@ let lastActionInfoHtml = null;
 let lastBuffText = '', lastPestText = '', lastFarmText = '';
 let houseHintShown = false;
 function refreshHUD(force){
-  if (state.scene === 'raft'){ refreshRaftDom(); return; }
   const t = nowMs;
   if (!force && t - lastHudAt < 160) return;
   lastHudAt = t;
@@ -10072,7 +10079,7 @@ function refreshHUD(force){
     actionInfo.classList.toggle('show', !!html);
   }
   updateSeasonChip();
-  // buff
+  updateWeatherChip();
   const moodLeft = (state.buffs.moodUntil || 0) - nowMs;
   if (state.buffs.sellUntil > nowMs || moodLeft > 0){
     buffChip.classList.add('show');
@@ -10084,9 +10091,14 @@ function refreshHUD(force){
     buffChip.classList.remove('show');
   }
   const pestN = pestPlotCount();
+  const beastN = fieldPestCount();
   if (pestN > 0){
     pestChip.classList.add('show');
-    const pt = `虫害 ${pestN} 处 · 用农药清除`;
+    const pt = beastN > 0 ? `虫害 ${pestN} 处 · 地鼠/乌鸦 ${beastN} 只` : `虫害 ${pestN} 处 · 用农药清除`;
+    if (pt !== lastPestText){ lastPestText = pt; pestText.textContent = pt; }
+  }else if (beastN > 0){
+    pestChip.classList.add('show');
+    const pt = `田里有 ${beastN} 只地鼠/乌鸦偷吃 · 走过去按动作键赶走`;
     if (pt !== lastPestText){ lastPestText = pt; pestText.textContent = pt; }
   }else{
     pestChip.classList.remove('show');
@@ -10203,6 +10215,179 @@ function seasonWeatherTick(now){
   rainUntil = Math.max(rainUntil, now + rand(14000, 24000));
   if (n > 0) toast('春雨来了，浇灌了 ' + n + ' 块农田', 'gold');
   sfx('water');
+}
+
+/* ================= 天气系统 ================= */
+let nextRainWaterAt = 0;
+let nextStormHitAt = 0;
+
+function flushFarmGrowth(now){
+  state.plots.forEach(p => { if (p.crop) freezeCrop(p, now); });
+}
+function updateWeatherChip(){
+  const chip = document.getElementById('weatherChip');
+  if (!chip) return;
+  const w = weatherDef();
+  chip.style.background = w.bg;
+  chip.style.color = w.color;
+  chip.classList.toggle('warn', w.id === 'storm' || w.id === 'drought');
+  const g = document.getElementById('weatherGlyph');
+  if (g) g.textContent = w.glyph;
+  const n = document.getElementById('weatherLabel');
+  if (n) n.textContent = w.full;
+  const c = document.getElementById('weatherClock');
+  if (c){
+    const left = Math.max(0, ((state.weather && state.weather.until) || 0) - Date.now()) / 1000;
+    c.textContent = Math.floor(left / 60) + ':' + String(Math.floor(left % 60)).padStart(2, '0');
+  }
+}
+function applyWeather(id, now, quiet){
+  if (!WEATHERS[id]) id = 'sunny';
+  const prev = weatherId();
+  flushFarmGrowth(now);
+  state.weather = {id, since: now, until: now + rand(WEATHER_MIN_MS, WEATHER_MAX_MS)};
+  state.stats.weatherDays = (state.stats.weatherDays || 0) + 1;
+  const w = WEATHERS[id];
+  if (!quiet){
+    if (id === 'rain'){
+      if (w.id === 'rain') rainUntil = Math.max(rainUntil, now + 6000);
+      const n = waterAllCrops();
+      toast(n > 0 ? `下起了${w.full}，${n} 块农田自动喝饱了水（生长 +12%）` : `下起了${w.full}，空气里全是湿润的土味`, 'gold');
+      sfx('water');
+    }else if (id === 'drought'){
+      toast('天旱了，土地保水时间 -45%，记得多浇几次水（洒水壶很有用）', 'warn');
+      sfx('error');
+    }else if (id === 'storm'){
+      toast('暴雨来了！作物生长变慢，还可能被打坏 —— 田边放稻草人能挡住', 'warn');
+      sfx('error');
+    }else if (prev !== 'sunny'){
+      toast('天放晴了，地里的活儿好干多了');
+    }
+  }
+  updateWeatherChip();
+  if (!quiet) saveGame(true);
+}
+function rollWeather(now){
+  const season = currentSeason().id;
+  const cur = weatherId();
+  const pool = WEATHER_ORDER.filter(id => id !== cur && (WEATHERS[id].weight[season] || 0) > 0);
+  if (!pool.length){ applyWeather('sunny', now); return; }
+  const total = pool.reduce((s, id) => s + WEATHERS[id].weight[season], 0);
+  let r = Math.random() * total, chosen = pool[pool.length - 1];
+  for (const id of pool){
+    r -= WEATHERS[id].weight[season];
+    if (r <= 0){ chosen = id; break; }
+  }
+  applyWeather(chosen, now);
+}
+function stormStrike(now){
+  if (state.casual) return;
+  if (Math.random() > 0.36) return;
+  const cands = [];
+  state.plots.forEach((p, i) => {
+    if (p.unlocked && p.crop && !p.crop.pest && cropGrowth(p, now) < 0.98) cands.push(i);
+  });
+  if (!cands.length) return;
+  const i = pick(cands);
+  const plot = state.plots[i];
+  const def = CROP_BY_ID[plot.crop.id];
+  const c = plotCenter(i);
+  if (plotScarecrowShield(i) && Math.random() < 0.62){
+    spawnFloat(c.x, c.y - 26, '稻草人挡住了', '#d8f5a8');
+    return;
+  }
+  freezeCrop(plot, now);
+  if (Math.random() < 0.30){
+    plot.crop = null;
+    state.stats.stormLosses = (state.stats.stormLosses || 0) + 1;
+    spawnParticles(c.x, c.y, 'dust', 12);
+    spawnFloat(c.x, c.y - 26, '被雨打坏', '#ffb3a0');
+    toast('暴雨把' + def.name + '打坏了，这一茬没了', 'warn');
+  }else{
+    plot.crop.growthAcc = Math.max(0, (plot.crop.growthAcc || 0) - cropGrowMs(plot.crop) * 0.18);
+    spawnParticles(c.x, c.y, 'water', 8);
+    spawnFloat(c.x, c.y - 26, '生长 -18%', '#a8c8f0');
+    toast('暴雨打蔫了' + def.name + '，生长退了一些', 'warn');
+  }
+  sfx('error');
+  saveGame(true);
+}
+function weatherTick(now){
+  if (!state.weather || !WEATHERS[state.weather.id]){
+    state.weather = {id: 'sunny', since: now, until: now + rand(WEATHER_MIN_MS, WEATHER_MAX_MS)};
+  }
+  if (now >= state.weather.until) rollWeather(now);
+  const wid = weatherId();
+  if (wid === 'rain' || wid === 'storm'){
+    rainUntil = Math.max(rainUntil, now + 4000);
+  }
+  if (wid === 'rain' && now > nextRainWaterAt){
+    nextRainWaterAt = now + 9000;
+    waterAllCrops();
+  }else if (wid === 'storm'){
+    if (now > nextRainWaterAt) nextRainWaterAt = now + 9000;
+    if (now > nextStormHitAt){
+      nextStormHitAt = now + 7000;
+      stormStrike(now);
+    }
+  }
+  updateWeatherChip();
+}
+
+/* ================= 农田灾害动物 ================= */
+let nextFieldPestAt = Date.now() + rand(50, 80) * 1000;
+function fieldPestTick(now){
+  if (!state.fieldPests) state.fieldPests = [];
+  // 1) 到期的灾害动物下嘴
+  const expired = state.fieldPests.filter(f => f.until <= now);
+  if (expired.length){
+    state.fieldPests = state.fieldPests.filter(f => f.until > now);
+    expired.forEach(f => {
+      const plot = state.plots[f.plot];
+      if (!plot || !plot.crop) return;
+      if (cropGrowth(plot, now) >= 1) return;     // 已经熟了，就当没吃着
+      freezeCrop(plot, now);
+      const def = CROP_BY_ID[plot.crop.id];
+      if (f.type === 'mole'){
+        plot.crop.growthAcc = Math.max(0, (plot.crop.growthAcc || 0) - cropGrowMs(plot.crop) * 0.30);
+        state.stats.pestLosses = (state.stats.pestLosses || 0) + 1;
+        toast('地鼠啃了' + def.name + '，生长掉了三成 —— 下次早点把它赶走', 'warn');
+      }else if (Math.random() < 0.28){
+        plot.crop = null;
+        state.stats.pestLosses = (state.stats.pestLosses || 0) + 1;
+        toast('乌鸦把' + def.name + '啄光了，这一茬没了', 'warn');
+      }else{
+        plot.crop.growthAcc = Math.max(0, (plot.crop.growthAcc || 0) - cropGrowMs(plot.crop) * 0.18);
+        state.stats.pestLosses = (state.stats.pestLosses || 0) + 1;
+        toast('乌鸦啄了几口' + def.name + '，生长少了一点', 'warn');
+      }
+      sfx('error');
+    });
+    saveGame(true);
+  }
+  // 2) 随机刷新
+  if (now < nextFieldPestAt) return;
+  nextFieldPestAt = now + rand(55000, 95000);
+  if (document.hidden || state.casual) return;
+  if (weatherId() === 'storm') return;           // 暴雨天都躲起来了
+  if (state.fieldPests.length >= 3) return;
+  const cands = [];
+  state.plots.forEach((p, i) => {
+    if (!p.unlocked || !p.crop || p.crop.pest) return;
+    if (cropGrowth(p, now) >= 0.92) return;
+    if (fieldPestAt(i)) return;
+    if (plotScarecrowShield(i)) return;
+    cands.push(i);
+  });
+  if (!cands.length) return;
+  if (Math.random() > 0.5 * petPestMult()) return;
+  const i = pick(cands);
+  const type = (weatherId() === 'drought' ? Math.random() < 0.62 : Math.random() < 0.4) ? 'mole' : 'crow';
+  state.fieldPests.push({type, plot: i, at: now, until: now + FIELD_PEST_MS});
+  const c = plotCenter(i);
+  spawnParticles(c.x, c.y, type === 'crow' ? 'petal' : 'dust', 8);
+  toast(type === 'mole' ? '地鼠钻进了田里！走近它按动作键赶走' : '乌鸦来偷吃了！靠近把它赶走', 'warn');
+  sfx('error');
 }
 function soilTick(now){
   let changed = false;
@@ -11507,7 +11692,6 @@ function render(){
   const dayP = ((t / 720000) + 0.2) % 1;
   lightLevel = clamp(0.55 + 0.45 * Math.sin(dayP * Math.PI * 2), 0.02, 1);
 
-  if (state.scene === 'raft'){ renderRaft(t, at); return; }
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, cv.width, cv.height);
@@ -11625,1837 +11809,6 @@ function render(){
       photoFlash = Math.max(0, photoFlash - 0.14);
     }
   }
-}
-
-/* ================= 海上漂流筏：逻辑与渲染 ================= */
-let raftTab = 'stock';
-let raftSlotSel = -1;
-let raftFloaters = [];
-let raftFloatHits = [];
-let raftTexts = [];
-let raftFx = [];
-let raftCast = null;
-let raftLayout = null;
-let raftPlayer = {x:0, y:0, inited:false, moving:false};
-let raftFirstFill = true;
-let raftHintAt = 0;
-let raftAutosaveAt = Date.now() + 9000;
-
-const RAFT_EVENT_META = {
-  merchant:{name:'漂流商船', glyph:'商', color:'#e8b53c', banner:'漂流商船靠过来了，去看看能换点什么'},
-  storm:{name:'暴风雨', glyph:'雨', color:'#5b8fb0', banner:'暴风雨来了！滤网暂停，物资被吹走了一些'},
-  dolphin:{name:'海豚报信', glyph:'豚', color:'#4fa8cf', banner:'一只海豚在筏边跃起，好像发现了什么'},
-  island:{name:'搁浅小岛', glyph:'岛', color:'#8fb56a', banner:'远处有座小岛搁浅了，可以上去采一次'},
-  trash:{name:'垃圾潮', glyph:'潮', color:'#8a97a2', banner:'一大片垃圾漂过来，里面有不少旧零件'},
-  moon:{name:'满月夜', glyph:'月', color:'#d9a93c', banner:'满月升起来了，稀有鱼更容易上钩'}
-};
-
-function weightedPick(list){
-  let total = 0;
-  for (let i = 0; i < list.length; i++) total += Math.max(0.0001, list[i].w || 1);
-  let r = Math.random() * total;
-  for (let i = 0; i < list.length; i++){
-    r -= Math.max(0.0001, list[i].w || 1);
-    if (r <= 0) return list[i];
-  }
-  return list[list.length - 1];
-}
-function raftStockOf(id){ return Math.max(0, Math.floor(state.raft.stock[id] || 0)); }
-function raftMatCap(){
-  let st = 0, big = 0;
-  Object.keys(state.raft.built).forEach(k => {
-    const b = state.raft.built[k];
-    if (!b) return;
-    if (b.type === 'storage') st++;
-    else if (b.type === 'bigstorage') big++;
-  });
-  return 60 + st * 30 + big * 55 + (state.raft.cabin ? 80 : 0);
-}
-function raftAdd(id, n){
-  const def = RAFT_ITEM_BY_ID[id];
-  if (!def) return 0;
-  n = Math.floor(n || 0);
-  if (n <= 0) return 0;
-  if (def.cat === 'mat'){
-    const cur = raftStockOf(id);
-    const add = Math.min(n, Math.max(0, raftMatCap() - cur));
-    state.raft.stock[id] = cur + add;
-    return add;
-  }
-  state.raft.stock[id] = raftStockOf(id) + n;
-  return n;
-}
-function raftTake(id, n){
-  n = Math.floor(n || 0);
-  if (n <= 0 || raftStockOf(id) < n) return false;
-  state.raft.stock[id] = raftStockOf(id) - n;
-  if (state.raft.stock[id] <= 0) delete state.raft.stock[id];
-  return true;
-}
-function raftBuiltCount(type){
-  let c = 0;
-  Object.keys(state.raft.built).forEach(k => { if (state.raft.built[k] && state.raft.built[k].type === type) c++; });
-  return c;
-}
-function raftMissing(mats, coins){
-  const miss = [];
-  Object.keys(mats || {}).forEach(id => {
-    if (raftStockOf(id) < mats[id]) miss.push((RAFT_ITEM_BY_ID[id] ? RAFT_ITEM_BY_ID[id].name : id) + ' ' + raftStockOf(id) + '/' + mats[id]);
-  });
-  if (coins && state.coins < coins) miss.push('金币 ' + state.coins + '/' + coins);
-  return miss;
-}
-function raftPay(mats, coins){
-  const miss = raftMissing(mats, coins);
-  if (miss.length){ toast('材料不够：' + miss.join('，'), 'warn'); sfx('error'); return false; }
-  Object.keys(mats || {}).forEach(id => raftTake(id, mats[id]));
-  if (coins){ state.coins -= coins; updateCoins(true); }
-  return true;
-}
-function raftCostOf(obj){
-  const mats = {};
-  Object.keys(obj || {}).forEach(k => { if (RAFT_ITEM_BY_ID[k]) mats[k] = obj[k]; });
-  return mats;
-}
-function raftCostHtml(mats, coins){
-  const parts = [];
-  Object.keys(mats || {}).forEach(id => {
-    const def = RAFT_ITEM_BY_ID[id];
-    const have = raftStockOf(id);
-    const need = mats[id];
-    parts.push('<span style="color:' + (have >= need ? '#6b8a3a' : '#c0392b') + '">' + (def ? def.name : id) + ' ' + have + '/' + need + '</span>');
-  });
-  if (coins) parts.push('<span style="color:' + (state.coins >= coins ? '#6b8a3a' : '#c0392b') + '">金币 ' + state.coins + '/' + coins + '</span>');
-  return parts.join(' · ');
-}
-function raftPantryCount(){
-  return Object.keys(state.pantry || {}).reduce((s, k) => s + (CROP_BY_ID[k] ? Math.max(0, Math.floor(state.pantry[k] || 0)) : 0), 0);
-}
-function raftTakePantry(n){
-  let need = n;
-  for (const k of Object.keys(state.pantry || {})){
-    if (!CROP_BY_ID[k]) continue;
-    const have = Math.max(0, Math.floor(state.pantry[k] || 0));
-    const take = Math.min(have, need);
-    state.pantry[k] = have - take;
-    if (state.pantry[k] <= 0) delete state.pantry[k];
-    need -= take;
-    if (need <= 0) break;
-  }
-  return need <= 0;
-}
-
-/* ---------- 场景切换 ---------- */
-function applySceneUI(){
-  const app = document.getElementById('app');
-  if (app) app.classList.toggle('raft-mode', state.scene === 'raft');
-  document.querySelectorAll('#sceneSwitch button').forEach(b => b.classList.toggle('on', b.dataset.scene === state.scene));
-  if (state.scene === 'raft' && seedDrawerOpen) setSeedDrawer(false);
-  refreshRaftDom();
-}
-function switchScene(scene){
-  scene = 'farm'; // 木筏玩法已移除：任何切换请求一律留在农场
-  if (state.scene === scene){ applySceneUI(); return; }
-  state.scene = scene;
-  raftFloaters = [];
-  raftFloatHits = [];
-  raftCast = null;
-  raftTexts = [];
-  raftFx = [];
-  raftLayout = null;
-  raftFirstFill = true;
-  raftPlayer.moving = false;
-  raftPlayer.inited = false;
-  if (scene === 'raft'){
-    const r = state.raft;
-    // 去海上期间先记下时间，回农场时统一结算挂机收益
-    if (state.idle) state.idle.lastAt = Date.now();
-    if (!r.visited){
-      r.visited = true;
-      raftAdd('wood', 8); raftAdd('rope', 6); raftAdd('nail', 3);
-      raftAdd('kelp', 2); raftAdd('laver', 1);
-      setTimeout(() => toast('摇杆/方向键在木板上走动，靠近漂浮物自动捞起', 'gold'), 350);
-    }
-    raftCatchUp();
-    if (typeof hideIntro === 'function') hideIntro();
-  }else{
-    updateRaftEventDom();
-    autoMachineCatchUp(6);
-  }
-  applySceneUI();
-  refreshHUD(true);
-  saveGame(true);
-  sfx('click');
-}
-function exitRaftToFarm(){
-  closeModal('raftMask');
-  closeModal('raftEventMask');
-  switchScene('farm');
-  toast('回到农场啦');
-}
-
-/* ---------- 生存与挂机 ---------- */
-function raftFilterInterval(){
-  const r = state.raft;
-  const low = r.survival.hunger < 25 || r.survival.water < 25;
-  const racks = raftBuiltCount('netrack');
-  return RAFT_FILTER_LEVELS[clamp(r.filterLv, 1, 4) - 1].interval * (low ? 1.5 : 1) * (r.sail ? 0.92 : 1) * Math.pow(0.96, racks);
-}
-function raftFilterTick(){
-  const r = state.raft;
-  const now = Date.now();
-  let cycles = 0;
-  const totalGot = {};
-  while (now >= r.filterAt && cycles < 12){
-    if (now < (r.filterPauseUntil || 0)){ r.filterAt = r.filterPauseUntil; break; }
-    const lvDef = RAFT_FILTER_LEVELS[clamp(r.filterLv, 1, 4) - 1];
-    const low = r.survival.hunger < 25 || r.survival.water < 25;
-    const count = Math.max(1, lvDef.count - (low ? 1 : 0));
-    for (let i = 0; i < count; i++){
-      let id = weightedPick(RAFT_SALVAGE_POOL).id;
-      if (Math.random() < lvDef.rare + (r.moonUntil > now ? 0.12 : 0)) id = pick(['shell','pearl','coral','chest','bottle','parts']);
-      if (raftAdd(id, 1)) totalGot[id] = (totalGot[id] || 0) + 1;
-    }
-    r.filterAt += Math.round(raftFilterInterval());
-    cycles++;
-  }
-  if (cycles >= 12 && now >= r.filterAt) r.filterAt = now + raftFilterInterval();
-  if (cycles > 0){
-    const names = Object.keys(totalGot).map(id => RAFT_ITEM_BY_ID[id].name + '×' + totalGot[id]).join('、');
-    if (names) raftSay('滤网收获：' + names, '#d8f4ff');
-    saveGame(true);
-  }
-  return cycles;
-}
-function raftCatchUp(){
-  const r = state.raft;
-  if (!r.visited) return;
-  const now = Date.now();
-  const elapsed = clamp((now - (r.lastTick || now)) / 1000, 0, 1200);
-  if (elapsed > 0){
-    const s = r.survival;
-    s.hunger = clamp(s.hunger - elapsed / 22, 0, 100);
-    s.water = clamp(s.water - elapsed / 17, 0, 100);
-    if (s.hunger <= 0 || s.water <= 0) s.hp = clamp(s.hp - elapsed / 25, 1, 100);
-  }
-  r.lastTick = now;
-  const cycles = raftFilterTick();
-  if (cycles > 0) setTimeout(() => toast('滤网在你离开时收了 ' + cycles + ' 次', 'gold'), 500);
-  raftAqTick(now, true);
-  raftAutoFishTick(now, true);
-  if (!r.spawnAt || now - r.spawnAt > 15000) r.spawnAt = now + 1200;
-  if (!r.eventAt || r.eventAt < now - 180000) r.eventAt = now + rand(RAFT_EVENT_MIN_MS, RAFT_EVENT_MAX_MS);
-  updateRaftEventDom();
-  saveGame(true);
-}
-
-/* ---------- 浮动文字 / 粒子 ---------- */
-function raftSay(text, color, big){
-  if (!text) return;
-  const w = raftLayout ? raftLayout.w : (window.innerWidth || 360);
-  const y = raftLayout ? raftLayout.raftY - 34 : 220;
-  raftTexts.push({text:String(text), color:color || '#fff6df', x:w / 2 + rand(-26, 26), y, life:big ? 2.1 : 1.5, max:big ? 2.1 : 1.5, size:big ? 17 : 13});
-  if (raftTexts.length > 8) raftTexts.splice(0, raftTexts.length - 8);
-}
-function raftSplash(x, y, color, n){
-  for (let i = 0; i < (n || 8); i++){
-    raftFx.push({x, y, vx:rand(-45, 45), vy:rand(-80, -20), life:rand(0.4, 0.85), max:0.85, color:color || '#d8f4ff', size:rand(2, 4)});
-  }
-  if (raftFx.length > 80) raftFx.splice(0, raftFx.length - 80);
-}
-
-/* ---------- 手动钓鱼 ---------- */
-function raftCastLine(){
-  if (state.scene !== 'raft') return;
-  if (raftCast){ raftReel(); return; }
-  const r = state.raft;
-  const low = r.survival.hunger < 25 || r.survival.water < 25;
-  let bait = false;
-  if (r.bait > 0){ r.bait--; bait = true; }
-  raftCast = {phase:'wait', t:nowMs, biteAt:nowMs + rand(1400, 3000) * (low ? 1.5 : 1), bait};
-  sfx('water');
-  raftSay(bait ? '抛竿 · 用了鱼饵' : '抛竿，盯住浮漂…', '#d8f4ff');
-  saveGame(true);
-}
-function raftReel(){
-  if (!raftCast) return;
-  const c = raftCast;
-  if (c.phase === 'wait'){
-    raftSay('浮漂还没动，再等等', '#ffe08a');
-    sfx('error');
-    return;
-  }
-  if (c.phase !== 'bite') return;
-  const r = state.raft;
-  let id = weightedPick(RAFT_FISH_TABLE[r.rodLv] || RAFT_FISH_TABLE[1]).id;
-  if (c.bait && Math.random() < 0.55) id = pick(['pearl','coral','chest','octopus','legendfish']);
-  if (r.moonUntil > nowMs && Math.random() < 0.4) id = pick(['legendfish','chest','pearl','coral','octopus']);
-  const def = RAFT_ITEM_BY_ID[id];
-  const got = raftAdd(id, 1);
-  r.totalFish++;
-  raftCast = {phase:'result', item:id, resultUntil:nowMs + 1300};
-  if (got){
-    raftSay('钓到 ' + def.name + '！', (def.cat === 'rare' || def.cat === 'chest') ? '#ffe08a' : '#d8f4ff', true);
-    toast('钓到了' + def.name, 'gold');
-  }else{
-    raftSay('钓到 ' + def.name + '，但材料舱满了', '#ffb08a');
-    toast('材料满了，' + def.name + '溜走了', 'warn');
-  }
-  sfx('harvest');
-  saveGame(true);
-}
-function raftUpdateFishing(now){
-  if (!raftCast) return;
-  const c = raftCast;
-  if (c.phase === 'wait' && now >= c.biteAt){
-    c.phase = 'bite';
-    c.biteUntil = now + 2400;
-    sfx('click');
-    raftSay('咬钩了！快点收竿', '#ffe08a', true);
-  }else if (c.phase === 'bite' && now > c.biteUntil){
-    raftCast = {phase:'result', item:null, resultUntil:now + 1000};
-    raftSay('鱼跑掉了…', '#ffb08a');
-  }else if (c.phase === 'result' && now > c.resultUntil){
-    raftCast = null;
-  }
-}
-
-/* ---------- 手动打捞 ---------- */
-function raftSpawnFloater(atX){
-  const w = raftLayout ? raftLayout.w : (window.innerWidth || 400);
-  const h = raftLayout ? raftLayout.h : (window.innerHeight || 600);
-  const horizon = raftLayout ? raftLayout.horizon : h * 0.33;
-  const raftTop = raftLayout ? raftLayout.raftTop : h * 0.52;
-  const raftBottom = raftLayout ? raftLayout.raftBottom : raftTop + 140;
-  const id = pick(['barrel','crate','shell','seaweed','parts','bottle','starfish']);
-  // 两条贴近筏子的水道：上边缘外侧和下边缘外侧，走过去就能捞
-  const lane = Math.random() < 0.55 ? 'top' : 'bottom';
-  const baseY = lane === 'top'
-    ? rand(Math.max(horizon + 20, raftTop - 34), raftTop - 14)
-    : rand(raftBottom + 14, Math.min(h - 16, raftBottom + 36));
-  raftFloaters.push({
-    id,
-    x: atX !== undefined ? atX : w + 44,
-    baseY,
-    bob: rand(0, Math.PI * 2),
-    speed: rand(26, 44)
-  });
-  if (raftFloaters.length > 16) raftFloaters.shift();
-}
-function raftCollectFloater(f){
-  let id = f.id;
-  let amount = 2;
-  if (Math.random() < 0.15){
-    id = pick(['chest','pearl','coral','parts']);
-    amount = 1;
-  }else{
-    amount = 2 + (Math.random() < 0.7 ? 1 : 0) + (Math.random() < 0.3 ? 1 : 0);
-  }
-  const got = raftAdd(id, amount);
-  const def = RAFT_ITEM_BY_ID[id];
-  state.raft.totalSalvage++;
-  if (raftLayout) raftSplash(f.x, f.baseY, '#d8f4ff', 10);
-  if (got){
-    raftSay('捞到 ' + def.name + (got > 1 ? '×' + got : '') + '！', '#ffe08a');
-    sfx('harvest');
-  }else{
-    raftSay('材料舱满了，' + def.name + '漂走了', '#ffb08a');
-    sfx('error');
-  }
-  saveGame(true);
-}
-function handleRaftClick(x, y){
-  for (let i = raftFloatHits.length - 1; i >= 0; i--){
-    const hit = raftFloatHits[i];
-    if (Math.hypot(x - hit.x, y - hit.y) <= hit.r){
-      const idx = raftFloaters.indexOf(hit.f);
-      if (idx >= 0) raftFloaters.splice(idx, 1);
-      raftCollectFloater(hit.f);
-      return;
-    }
-  }
-  const L = raftLayout;
-  if (!L) return;
-  if (L.slots){
-    for (let i = 0; i < L.slots.length; i++){
-      const s = L.slots[i];
-      if (x >= s.x - 6 && x <= s.x + s.size + 6 && y >= s.y - 6 && y <= s.y + s.size + 6){
-        const built = state.raft.built[s.idx];
-        if (built && built.type === 'plot' && built.crop && nowMs >= built.readyAt){
-          raftHarvestPlot(s.idx, true);
-          return;
-        }
-        raftSlotSel = s.idx;
-        openRaft('build');
-        return;
-      }
-    }
-  }
-  if (L.filter && Math.hypot(x - L.filter.x, y - L.filter.y) <= L.filter.r){ openRaft('upgrade'); return; }
-  if (L.rod && Math.hypot(x - L.rod.x, y - L.rod.y) <= L.rod.r){ raftCastLine(); return; }
-  if (y > L.horizon && y < L.raftTop - 4){ raftCastLine(); return; }
-  if (nowMs > raftHintAt){
-    raftHintAt = nowMs + 2600;
-    raftSay('摇杆走动靠近漂浮物 · 点格子建造', '#d8f4ff');
-  }
-}
-
-/* ---------- 建造 / 种植 / 升级 ---------- */
-function raftBuildAt(idx, type){
-  const def = RAFT_BUILDING_BY_ID[type];
-  if (!def || !(idx >= 0 && idx < state.raft.slots)) return;
-  if (state.raft.built[idx]){ toast('这里已经有东西啦', 'warn'); return; }
-  if (raftBuiltCount(type) >= def.limit){ toast(def.name + '最多造 ' + def.limit + ' 个', 'warn'); return; }
-  const isDecor = type === 'lighthouse' || type === 'chime' || type === 'flag';
-  const free = isDecor && (state.raft.decorOwned || []).indexOf(type) >= 0;
-  if (!free && !raftPay(raftCostOf(def.cost), +def.cost.coins || 0)) return;
-  if (free) state.raft.decorOwned = state.raft.decorOwned.filter(x => x !== type);
-  const built = {type};
-  if (type === 'plot'){ built.crop = null; built.plantedAt = 0; built.readyAt = 0; }
-  state.raft.built[idx] = built;
-  raftSlotSel = idx;
-  renderRaftPanel();
-  sfx('levelup');
-  toast((free ? '用宝箱图纸免费造好' : '在格子上建好了') + def.name, 'gold');
-  if (raftLayout) raftSplash(raftLayout.cx, raftLayout.slotY, '#ffe08a', 12);
-  saveGame(true);
-}
-function raftPlantAt(idx, cropId){
-  const b = state.raft.built[idx];
-  if (!b || b.type !== 'plot') return;
-  if (b.crop){ toast('这块格子上已经有海菜了', 'warn'); return; }
-  const def = RAFT_KELP_CROPS[cropId];
-  if (!def) return;
-  if (!raftTake(cropId, 1)){ toast('需要 1 个' + def.name + '做种', 'warn'); sfx('error'); return; }
-  b.crop = cropId; b.plantedAt = nowMs; b.readyAt = nowMs + def.time;
-  toast('种下了' + def.name + '，' + fmtTime(def.time / 1000) + '后收成');
-  sfx('plant');
-  renderRaftPanel();
-  saveGame(true);
-}
-function raftHarvestPlot(idx, silent){
-  const b = state.raft.built[idx];
-  if (!b || b.type !== 'plot') return;
-  if (!b.crop || nowMs < b.readyAt){ toast('海菜还没长好', 'warn'); return; }
-  const crop = RAFT_KELP_CROPS[b.crop];
-  const got = raftAdd(b.crop, crop.yield);
-  b.crop = null; b.plantedAt = 0; b.readyAt = 0;
-  if (got) toast('收成 ' + crop.name + '×' + got, 'gold');
-  else toast('收成时材料舱满了…', 'warn');
-  if (!silent) renderRaftPanel();
-  sfx('harvest');
-  saveGame(true);
-  if (raftLayout) raftSay('收成 ' + crop.name + '×' + got, '#c8ff9a');
-}
-function raftUpgradeFilter(){
-  const r = state.raft;
-  if (r.filterLv >= 4){ toast('滤网已经满级啦'); return; }
-  const cost = RAFT_FILTER_UPGRADES[r.filterLv];
-  if (!raftPay(raftCostOf(cost), +cost.coins || 0)) return;
-  r.filterLv++;
-  toast('滤网升级到 · ' + RAFT_FILTER_LEVELS[r.filterLv - 1].name, 'gold');
-  sfx('levelup');
-  renderRaftPanel(); refreshRaftDom(); saveGame(true);
-}
-function raftUpgradeRod(){
-  const r = state.raft;
-  if (r.rodLv >= 4){ toast('鱼竿已经满级啦'); return; }
-  const cost = RAFT_ROD_UPGRADES[r.rodLv];
-  if (!raftPay(raftCostOf(cost), +cost.coins || 0)) return;
-  r.rodLv++;
-  toast('鱼竿升级到 · ' + RAFT_ROD_LEVELS[r.rodLv - 1].name, 'gold');
-  sfx('levelup');
-  renderRaftPanel(); refreshRaftDom(); saveGame(true);
-}
-
-/* ---------- 自动水族箱 ---------- */
-function raftHasAquarium(){ return raftBuiltCount('aquarium') > 0; }
-function raftAqPoolCount(){
-  const pool = (state.raft.aq && state.raft.aq.pool) || {};
-  let n = 0;
-  Object.keys(pool).forEach(id => n += pool[id] || 0);
-  return n;
-}
-function raftAqPick(){
-  const lv = clamp(state.raft.aq.lv, 1, 2);
-  const table = lv >= 2
-    ? [['smallfish',26],['bigfish',20],['starfish',10],['jellyfish',8],['shell',10],['pearl',10],['coral',10],['puffer',6]]
-    : [['smallfish',34],['bigfish',16],['starfish',12],['jellyfish',10],['shell',12],['pearl',6],['coral',6],['seaweed',4]];
-  return weightedPick(table.map(([id, w]) => ({id, w}))).id;
-}
-function raftAqTick(now, offline){
-  const r = state.raft, aq = r.aq;
-  if (!aq || aq.lv <= 0 || !raftHasAquarium()) return 0;
-  const def = RAFT_AQ_UPGRADES[aq.lv - 1];
-  if (!def) return 0;
-  if (!aq.at) aq.at = now;
-  // 离线最多补 12 小时，防止一次刷爆
-  if (aq.at < now - 12 * 3600 * 1000) aq.at = now - 12 * 3600 * 1000;
-  let cycles = 0;
-  while (now >= aq.at && cycles < 120){
-    if (raftAqPoolCount() >= def.cap) break;
-    const id = raftAqPick();
-    aq.pool[id] = (aq.pool[id] || 0) + 1;
-    aq.at += def.time;
-    cycles++;
-  }
-  if (now >= aq.at) aq.at = now + def.time;
-  if (aq.auto){
-    const moved = raftAqClaim(true);
-    if (moved && offline) toast('水族箱自动入账 ' + moved + ' 件产出', 'gold');
-  }
-  if (cycles > 0) saveGame(true);
-  return cycles;
-}
-function raftAqClaim(silent){
-  const aq = state.raft.aq;
-  if (!aq) return 0;
-  let moved = 0;
-  const got = {};
-  Object.keys(aq.pool || {}).forEach(id => {
-    const n = Math.floor(aq.pool[id] || 0);
-    if (n <= 0) return;
-    const add = raftAdd(id, n);
-    if (add > 0){
-      moved += add;
-      got[id] = (got[id] || 0) + add;
-      aq.pool[id] = n - add;
-      if (aq.pool[id] <= 0) delete aq.pool[id];
-    }
-  });
-  if (moved > 0){
-    if (!silent){
-      const names = Object.keys(got).map(id => RAFT_ITEM_BY_ID[id].name + '×' + got[id]).join('、');
-      toast('水族箱产出：' + names, 'gold');
-      sfx('harvest');
-      renderRaftPanel();
-    }else{
-      raftSay('水族箱自动入账 ' + moved + ' 件', '#d8f4ff');
-    }
-    saveGame(true);
-  }else if (!silent){
-    toast('现在没有可领取的产出', 'warn');
-  }
-  return moved;
-}
-function raftAqUpgrade(){
-  const r = state.raft;
-  if (!raftHasAquarium()){ toast('先在建造页造一个水族箱', 'warn'); return; }
-  if (r.aq.lv >= RAFT_AQ_UPGRADES.length){ toast('水族箱已经是最高级啦'); return; }
-  const def = RAFT_AQ_UPGRADES[r.aq.lv];
-  if (!raftPay(raftCostOf(def.cost), +def.cost.coins || 0)) return;
-  r.aq.lv++;
-  r.aq.at = Date.now() + def.time;
-  toast('水族箱升级为 · ' + def.name, 'gold');
-  sfx('levelup');
-  renderRaftPanel(); saveGame(true);
-}
-function raftAqToggle(){
-  const aq = state.raft.aq;
-  if (!aq || aq.lv <= 0) return;
-  aq.auto = !aq.auto;
-  toast(aq.auto ? '水族箱产出改为自动入账' : '水族箱产出改为手动领取');
-  sfx('click');
-  if (aq.auto) raftAqClaim(true);
-  renderRaftPanel(); saveGame(true);
-}
-
-/* ---------- 自动钓鱼 ---------- */
-function raftAutoFishPick(){
-  // 自动略低于手动：约 1/3 概率只捞到普通海料，不享受鱼饵加成
-  if (Math.random() < 0.35) return pick(['smallfish','seaweed','wood','shell']);
-  const table = RAFT_FISH_TABLE[clamp(state.raft.rodLv, 1, 4)] || RAFT_FISH_TABLE[1];
-  return weightedPick(table).id;
-}
-function raftAutoFishTick(now, offline){
-  const r = state.raft;
-  if (!r.autoFishOwned || !r.autoFishOn) return 0;
-  const interval = RAFT_AUTO_FISH_INTERVALS[clamp(r.rodLv, 1, 4)];
-  if (!interval) return 0;
-  if (!r.autoFishAt) r.autoFishAt = now + interval;
-  // 离线最多补 6 小时
-  if (r.autoFishAt < now - 6 * 3600 * 1000) r.autoFishAt = now - 6 * 3600 * 1000;
-  let cycles = 0;
-  const got = {};
-  while (now >= r.autoFishAt && cycles < 160){
-    r.autoFishAt += interval;
-    cycles++;
-    const id = raftAutoFishPick();
-    if (raftAdd(id, 1)) got[id] = (got[id] || 0) + 1;
-  }
-  if (now >= r.autoFishAt) r.autoFishAt = now + interval;
-  if (cycles > 0){
-    const ids = Object.keys(got);
-    if (ids.length){
-      const names = ids.map(id => RAFT_ITEM_BY_ID[id].name + '×' + got[id]).join('、');
-      if (offline) toast('自动钓鱼回来：' + names, 'gold');
-      else raftSay('自动钓到 ' + names, '#d8f4ff');
-      sfx('harvest');
-    }else if (offline){
-      toast('自动钓鱼收了一波，但材料舱满了', 'warn');
-    }
-    refreshRaftDom();
-    saveGame(true);
-  }
-  return cycles;
-}
-function raftAutoFishUpgrade(){
-  const r = state.raft;
-  if (r.autoFishOwned){ toast('已经装了自动钓具'); return; }
-  if (!raftPay(raftCostOf(RAFT_AUTO_FISH_COST), +RAFT_AUTO_FISH_COST.coins || 0)) return;
-  r.autoFishOwned = true;
-  r.autoFishOn = true;
-  r.autoFishAt = Date.now() + RAFT_AUTO_FISH_INTERVALS[clamp(r.rodLv, 1, 4)];
-  toast('自动钓具装好了，开始自动钓鱼', 'gold');
-  sfx('levelup');
-  renderRaftPanel(); refreshRaftDom(); saveGame(true);
-}
-function raftAutoFishToggle(){
-  const r = state.raft;
-  if (!r.autoFishOwned){ toast('先在升级页安装自动钓具', 'warn'); return; }
-  r.autoFishOn = !r.autoFishOn;
-  if (r.autoFishOn) r.autoFishAt = Date.now() + RAFT_AUTO_FISH_INTERVALS[clamp(r.rodLv, 1, 4)];
-  toast(r.autoFishOn ? '自动钓鱼已开启' : '自动钓鱼已关闭');
-  sfx('click');
-  renderRaftPanel(); refreshRaftDom(); saveGame(true);
-}
-function raftExpand(){
-  const r = state.raft;
-  const next = RAFT_EXPANSIONS[r.expandLv - 1];
-  if (!next){ toast('筏子已经扩到最大啦'); return; }
-  if (!raftPay(raftCostOf(next), +next.coins || 0)) return;
-  r.slots = next.to;
-  r.expandLv++;
-  toast('筏子扩建到 ' + r.slots + ' 格！', 'gold');
-  sfx('levelup');
-  renderRaftPanel(); saveGame(true);
-}
-function raftUpgradeSail(){
-  const r = state.raft;
-  if (r.sail){ toast('船帆已经装好啦'); return; }
-  if (!raftPay(RAFT_SAIL_COST, RAFT_SAIL_COINS)) return;
-  r.sail = true;
-  toast('挂上船帆，滤网和打捞都更顺手了', 'gold');
-  sfx('levelup');
-  renderRaftPanel(); saveGame(true);
-}
-function raftUpgradeCabin(){
-  const r = state.raft;
-  if (r.cabin){ toast('储物舱已经建好啦'); return; }
-  if (!raftPay(RAFT_CABIN_COST, RAFT_CABIN_COINS)) return;
-  r.cabin = true;
-  toast('储物舱完成，材料上限提高', 'gold');
-  sfx('levelup');
-  renderRaftPanel(); saveGame(true);
-}
-
-/* ---------- 售卖 / 开箱 ---------- */
-function raftSellItem(id, all){
-  const def = RAFT_ITEM_BY_ID[id];
-  if (!def) return;
-  const n = all ? raftStockOf(id) : 1;
-  if (n <= 0) return;
-  const price = def.price * n;
-  raftTake(id, n);
-  state.coins += price;
-  updateCoins(true);
-  toast('卖出 ' + def.name + '×' + n + '，+' + price + ' 金币', 'gold');
-  sfx('coin');
-  renderRaftPanel(); saveGame(true);
-}
-function raftOpenChest(id){
-  if (raftStockOf(id) < 1) return;
-  const def = RAFT_ITEM_BY_ID[id];
-  raftTake(id, 1);
-  const loot = [];
-  const give = (iid, n) => {
-    const got = raftAdd(iid, n);
-    if (got) loot.push(RAFT_ITEM_BY_ID[iid].name + '×' + got);
-  };
-  if (id === 'barrel'){
-    give(pick(['wood','rope','nail']), Math.floor(rand(2, 5)));
-    give('seaweed', 1);
-  }else if (id === 'crate'){
-    give(pick(['wood','rope','canvas','nail']), Math.floor(rand(2, 4)));
-    give(pick(['shell','seaweed','parts']), 1);
-  }else if (id === 'chest'){
-    state.raft.chestsOpened++;
-    give(pick(['pearl','coral','canvas']), Math.floor(rand(1, 3)));
-    const seeds = pick(['tomato','strawberry','corn','sunflower','pumpkin']);
-    addSeeds(seeds, 2);
-    loot.push(CROP_BY_ID[seeds].name + '种子×2');
-    if (Math.random() < 0.35){
-      state.raft.decorOwned = Array.from(new Set(state.raft.decorOwned.concat(['chime'])));
-      loot.push('贝壳风铃图纸');
-    }
-    if (Math.random() < 0.2) give('legendfish', 1);
-  }else if (id === 'bottle'){
-    state.raft.bottlesOpened++;
-    const roll = Math.random();
-    if (roll < 0.4){
-      const c = Math.floor(rand(60, 160));
-      state.coins += c;
-      updateCoins(true);
-      loot.push('金币×' + c);
-    }else if (roll < 0.7){
-      give('pearl', 1);
-    }else{
-      give(pick(['chest','coral','parts']), 1);
-    }
-    if (Math.random() < 0.25){ state.raft.bait += 2; loot.push('鱼饵×2'); }
-  }
-  toast('打开' + def.name + '：' + (loot.join('、') || '空空如也'), 'gold');
-  sfx('levelup');
-  raftSay('开箱：' + (loot.join('、') || '空的'), '#ffe08a', true);
-  renderRaftPanel(); refreshRaftDom(); saveGame(true);
-}
-
-/* ---------- 工坊配方 ---------- */
-function raftDryFish(){
-  if (raftBuiltCount('dryer') < 1){ toast('先造一个晾晒台', 'warn'); return; }
-  if (raftStockOf('smallfish') < 2){ toast('需要 2 条小鱼', 'warn'); return; }
-  raftTake('smallfish', 2);
-  raftAdd('driedfish', 1);
-  toast('晒好鱼干×1，卖得更贵啦', 'gold');
-  sfx('harvest');
-  renderRaftPanel(); saveGame(true);
-}
-function raftDrySea(){
-  if (raftBuiltCount('dryer') < 1){ toast('先造一个晾晒台', 'warn'); return; }
-  if (raftStockOf('seaweed') < 2){ toast('需要 2 份海草', 'warn'); return; }
-  raftTake('seaweed', 2);
-  raftAdd('driedsea', 1);
-  toast('晒好海菜干×1', 'gold');
-  sfx('harvest');
-  renderRaftPanel(); saveGame(true);
-}
-function raftMakeBait(){
-  if (raftBuiltCount('workbench') < 1){ toast('先造一个加工台', 'warn'); return; }
-  let used = '';
-  if (raftPantryCount() >= 2){
-    raftTakePantry(2);
-    used = '农场作物×2';
-  }else if (raftStockOf('seaweed') >= 2 && raftStockOf('shell') >= 1){
-    raftTake('seaweed', 2);
-    raftTake('shell', 1);
-    used = '海草×2+贝壳×1';
-  }else{
-    toast('需要 2 份农场作物，或 海草×2+贝壳×1', 'warn');
-    sfx('error');
-    return;
-  }
-  state.raft.bait += 2;
-  state.raft.baitMade += 2;
-  toast('用' + used + '做好鱼饵×2', 'gold');
-  sfx('buy');
-  renderRaftPanel(); refreshRaftDom(); saveGame(true);
-}
-function raftCraftFilter(){
-  if (raftBuiltCount('workbench') < 1){ toast('先造一个加工台', 'warn'); return; }
-  if (!raftPay({parts:2, rope:1}, 0)) return;
-  raftAdd('filter', 1);
-  toast('做好海水过滤器×1', 'gold');
-  sfx('buy');
-  renderRaftPanel(); saveGame(true);
-}
-function raftMakeSnack(){
-  if (raftStockOf('smallfish') < 2){ toast('需要 2 条小鱼', 'warn'); return; }
-  raftTake('smallfish', 2);
-  state.petSnacks = (state.petSnacks || 0) + 1;
-  toast('做好宠物零食×1，可在斗兽场使用', 'gold');
-  sfx('buy');
-  renderRaftPanel(); saveGame(true);
-}
-function raftUpgradeGreenhouse(){
-  const r = state.raft;
-  const lv = clamp(Math.floor(r.greenhouse || 0), 0, 3);
-  const up = RAFT_GREENHOUSE_UPGRADES[lv];
-  if (!up){ toast('农场大棚已经满级啦'); return; }
-  if (!raftPay(raftCostOf(up), +up.coins || 0)) return;
-  r.greenhouse = lv + 1;
-  toast('农场大棚升级到 Lv.' + r.greenhouse + '，作物长得更快了', 'gold');
-  sfx('levelup');
-  renderRaftPanel(); saveGame(true);
-}
-function raftCraftSeabench(){
-  if (!raftPay({wood:20, rope:8, shell:2}, 0)) return;
-  closeModal('raftMask');
-  switchScene('farm');
-  placeMode = {id:'seabench', refund:0};
-  placeBar.classList.add('show');
-  placeText.textContent = '摆放：海风长椅（点击空地）';
-  toast('海风长椅做好了，点击农场空地摆放', 'gold');
-  sfx('levelup');
-  saveGame(true);
-}
-
-/* ---------- 补给 ---------- */
-function raftEat(id){
-  const def = RAFT_ITEM_BY_ID[id];
-  if (!def || !def.hunger) return;
-  if (raftStockOf(id) < 1) return;
-  const s = state.raft.survival;
-  if (s.hunger >= 98){ toast('现在还不饿', 'warn'); return; }
-  raftTake(id, 1);
-  s.hunger = clamp(s.hunger + def.hunger, 0, 100);
-  s.hp = clamp(s.hp + 2, 1, 100);
-  toast('吃了' + def.name + '，饥饿 +' + def.hunger, 'gold');
-  sfx('coin');
-  renderRaftPanel(); refreshRaftDom(); saveGame(true);
-}
-function raftDrink(){
-  const s = state.raft.survival;
-  if (state.raft.water <= 0){ toast('没有淡水了，先烧水或用过滤器', 'warn'); return; }
-  if (s.water >= 98){ toast('现在不渴', 'warn'); return; }
-  state.raft.water--;
-  s.water = clamp(s.water + 40, 0, 100);
-  toast('喝了一杯淡水，水量 +40');
-  sfx('water');
-  renderRaftPanel(); refreshRaftDom(); saveGame(true);
-}
-function raftBoil(){
-  if (raftStockOf('firewood') < 1){ toast('需要 1 个柴火', 'warn'); return; }
-  raftTake('firewood', 1);
-  state.raft.water++;
-  toast('烧好 1 份淡水');
-  sfx('water');
-  renderRaftPanel(); refreshRaftDom(); saveGame(true);
-}
-function raftUseFilter(){
-  if (raftStockOf('filter') < 1){ toast('没有海水过滤器', 'warn'); return; }
-  raftTake('filter', 1);
-  state.raft.water += 3;
-  toast('过滤器净化出 3 份淡水');
-  sfx('water');
-  renderRaftPanel(); refreshRaftDom(); saveGame(true);
-}
-
-/* ---------- 海上事件 ---------- */
-function startRaftEvent(forceType){
-  const r = state.raft;
-  const type = forceType || pick(['merchant','storm','dolphin','island','trash','moon']);
-  const ev = {type, at:nowMs, bought:{}};
-  if (type === 'storm'){
-    r.stormUntil = nowMs + 45000;
-    r.filterPauseUntil = nowMs + 45000;
-    const lossChance = Math.max(0.04, 0.35 - Math.min(0.3, raftBuiltCount('storage') * 0.12 + raftBuiltCount('bigstorage') * 0.08) - (state.raft.expandLv - 1) * 0.03);
-    const lost = {};
-    ['wood','rope','nail','canvas'].forEach(id => {
-      const n = raftStockOf(id);
-      if (n > 0 && Math.random() < lossChance){
-        const take = Math.max(1, Math.floor(n * 0.25));
-        raftTake(id, take);
-        lost[id] = take;
-      }
-    });
-    ev.lost = lost;
-  }
-  if (type === 'moon') r.moonUntil = nowMs + 120000;
-  r.event = ev;
-  r.eventAt = nowMs + rand(RAFT_EVENT_MIN_MS, RAFT_EVENT_MAX_MS);
-  const meta = RAFT_EVENT_META[type];
-  raftSay(meta.name, meta.color, true);
-  sfx(type === 'storm' ? 'error' : 'event');
-  updateRaftEventDom();
-  saveGame(true);
-}
-function clearRaftEvent(){
-  state.raft.event = null;
-  closeModal('raftEventMask');
-  updateRaftEventDom();
-  renderRaftPanel();
-  refreshRaftDom();
-  saveGame(true);
-}
-function raftEventAction(act){
-  const r = state.raft;
-  const ev = r.event;
-  if (!ev){ closeModal('raftEventMask'); return; }
-  if (act === 'leave'){ clearRaftEvent(); return; }
-  ev.bought = ev.bought || {};
-  if (ev.bought[act]){ toast('这次已经领过啦', 'warn'); return; }
-  const done = msg => {
-    toast(msg, 'gold');
-    sfx('coin');
-    renderRaftEvent();
-    refreshRaftDom();
-    saveGame(true);
-  };
-  if (ev.type === 'merchant'){
-    if (act === 'seed'){
-      if (!raftPay({wood:8, rope:4}, 0)) return;
-      const id = pick(['tomato','strawberry','corn','sunflower']);
-      addSeeds(id, 3);
-      ev.bought.seed = true;
-      done('换到' + CROP_BY_ID[id].name + '种子×3');
-    }else if (act === 'bait'){
-      if (!raftPay({shell:2}, 0)) return;
-      r.bait += 3;
-      ev.bought.bait = true;
-      done('换到鱼饵×3');
-    }else if (act === 'tool'){
-      if (!raftPay({parts:2}, 0)) return;
-      raftAdd('filter', 1);
-      ev.bought.tool = true;
-      done('换到海水过滤器×1');
-    }else if (act === 'blueprint'){
-      if (!raftPay({parts:2, shell:2}, 0)) return;
-      const deco = pick(['chime','flag','lighthouse']);
-      if ((r.decorOwned || []).indexOf(deco) < 0) r.decorOwned.push(deco);
-      ev.bought.blueprint = true;
-      done('换到' + RAFT_BUILDING_BY_ID[deco].name + '图纸，可在工坊免费建造');
-    }
-  }else if (ev.type === 'dolphin' && act === 'gift'){
-    ev.bought.gift = true;
-    raftAdd('chest', 1);
-    done('海豚带你找到一只宝箱');
-  }else if (ev.type === 'island' && act === 'gift'){
-    ev.bought.gift = true;
-    const ids = ['coral','seaweed','starfish','shell','kelp','laver','bigfish'];
-    const loot = [];
-    for (let i = 0; i < 3; i++){
-      const id = pick(ids);
-      if (raftAdd(id, 1)) loot.push(RAFT_ITEM_BY_ID[id].name);
-    }
-    done('在岛上采到：' + (loot.join('、') || '一点东西'));
-  }else if (ev.type === 'trash' && act === 'gift'){
-    ev.bought.gift = true;
-    const n = Math.floor(rand(2, 5));
-    raftAdd('parts', n);
-    raftAdd('wood', Math.floor(rand(2, 4)));
-    done('从垃圾潮里回收旧零件×' + n);
-  }else{
-    clearRaftEvent();
-  }
-}
-function updateRaftEventDom(){
-  const banner = document.getElementById('raftEventBanner');
-  const text = document.getElementById('raftEventText');
-  if (!banner || !text) return;
-  const ev = state.raft.event;
-  const anyModal = document.querySelector('.modal-mask.show');
-  if (ev && state.scene === 'raft' && !anyModal){
-    const meta = RAFT_EVENT_META[ev.type];
-    text.textContent = meta ? meta.banner : '海上有点动静';
-    banner.classList.add('show');
-  }else{
-    banner.classList.remove('show');
-  }
-}
-function openRaftEvent(){
-  if (!state.raft.event) return;
-  renderRaftEvent();
-  const mask = document.getElementById('raftEventMask');
-  if (mask) mask.classList.add('show');
-  sfx('click');
-}
-function renderRaftEvent(){
-  const body = document.getElementById('raftEventBody');
-  const title = document.getElementById('raftEventTitle');
-  if (!body) return;
-  const ev = state.raft.event;
-  if (!ev){
-    if (title) title.textContent = '海上事件';
-    body.innerHTML = '<div class="raft-empty-note">海面很平静，滤网在慢慢工作。</div>';
-    return;
-  }
-  const meta = RAFT_EVENT_META[ev.type] || RAFT_EVENT_META.dolphin;
-  if (title) title.textContent = meta.name;
-  let desc = meta.banner;
-  if (ev.type === 'storm'){
-    const lostText = Object.keys(ev.lost || {}).map(id => RAFT_ITEM_BY_ID[id].name + '×' + ev.lost[id]).join('、');
-    desc = '风浪打翻了没存好的物资：' + (lostText || '这次没损失什么') + '。滤网会暂停一会儿，储物箱能减少损失。';
-  }
-  if (ev.type === 'moon') desc = '满月照在海面上，接下来 2 分钟稀有鱼和宝箱更容易出现。';
-  let html = '<div style="display:flex;gap:9px;align-items:flex-start;margin-bottom:9px">' +
-    '<div style="width:44px;height:44px;flex:none;border-radius:8px;background:' + meta.color + ';border:2px solid #3b2414;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:16px;text-shadow:0 1px 0 rgba(0,0,0,.3)">' + meta.glyph + '</div>' +
-    '<div style="font-size:11.5px;font-weight:800;color:#6b4a26;line-height:1.55">' + desc + '</div></div>';
-  if (ev.type === 'merchant'){
-    const offers = [
-      {id:'seed', title:'农场种子包', desc:'换 3 颗随机作物种子', cost:{wood:8, rope:4}},
-      {id:'bait', title:'鱼饵配方', desc:'换 3 个鱼饵', cost:{shell:2}},
-      {id:'blueprint', title:'海上装饰图纸', desc:'换 1 张随机装饰图纸（可免费建造）', cost:{parts:2, shell:2}}
-    ];
-    html += '<div class="raft-build-list">';
-    offers.forEach(o => {
-      const done = !!(ev.bought && ev.bought[o.id]);
-      html += '<div class="raft-build-row">' +
-        '<div class="bi" style="background:#e8b53c">' + (o.id === 'seed' ? '种' : o.id === 'bait' ? '饵' : '纸') + '</div>' +
-        '<div class="bs"><div class="bn">' + o.title + '</div><div class="bd">' + o.desc + '</div><div class="bc">' + raftCostHtml(o.cost, 0) + '</div></div>' +
-        '<button class="pixel-btn primary" data-eract="' + o.id + '" ' + (done || raftMissing(o.cost, 0).length ? 'disabled' : '') + '>' + (done ? '换过了' : '交换') + '</button></div>';
-    });
-    html += '</div>';
-  }else if (ev.type === 'dolphin'){
-    html += '<div class="raft-sell-row"><button class="pixel-btn primary" data-eract="gift">跟海豚去看看</button></div>';
-  }else if (ev.type === 'island'){
-    html += '<div class="raft-sell-row"><button class="pixel-btn primary" data-eract="gift">上岛采集</button></div>';
-  }else if (ev.type === 'trash'){
-    html += '<div class="raft-sell-row"><button class="pixel-btn primary" data-eract="gift">翻找旧零件</button></div>';
-  }else{
-    html += '<div class="raft-sell-row"><button class="pixel-btn primary" data-eract="leave">知道了</button></div>';
-  }
-  html += '<div class="raft-sell-row"><button class="pixel-btn" data-eract="leave">先不管它</button></div>';
-  body.innerHTML = html;
-}
-
-/* ---------- 管理面板 ---------- */
-function openRaft(tab){
-  return; // 木筏玩法已移除：禁止打开木筏面板
-  if (seedDrawerOpen) setSeedDrawer(false);
-  if (state.scene !== 'raft') switchScene('raft');
-  raftTab = tab || raftTab || 'stock';
-  document.querySelectorAll('#raftTabs .raft-tab').forEach(b => b.classList.toggle('on', b.dataset.raftTab === raftTab));
-  renderRaftPanel();
-  const mask = document.getElementById('raftMask');
-  if (mask) mask.classList.add('show');
-  sfx('click');
-}
-function setRaftTab(tab){
-  raftTab = tab;
-  raftSlotSel = -1;
-  document.querySelectorAll('#raftTabs .raft-tab').forEach(b => b.classList.toggle('on', b.dataset.raftTab === tab));
-  renderRaftPanel();
-  const body = document.getElementById('raftBody');
-  if (body) body.scrollTop = 0;
-  sfx('click');
-}
-function renderRaftPanel(){
-  const body = document.getElementById('raftBody');
-  if (!body) return;
-  const top = body.scrollTop;
-  if (raftTab === 'stock') body.innerHTML = raftStockHtml();
-  else if (raftTab === 'expand') body.innerHTML = raftExpandHtml();
-  else if (raftTab === 'upgrade') body.innerHTML = raftUpgradeHtml();
-  else if (raftTab === 'build') body.innerHTML = raftBuildHtml();
-  else if (raftTab === 'event') body.innerHTML = raftEventTabHtml();
-  else body.innerHTML = raftSupplyHtml();
-  body.scrollTop = top;
-}
-function raftItemRow(id){
-  const def = RAFT_ITEM_BY_ID[id];
-  const n = raftStockOf(id);
-  const canOpen = def.cat === 'chest' || id === 'bottle';
-  return '<div class="raft-item">' +
-    '<span class="ic" style="background:' + def.color + '">' + def.glyph + '</span>' +
-    '<span class="nm">' + def.name + '</span>' +
-    '<span class="ct">×' + n + '</span>' +
-    '<button data-ract="sell" data-arg="' + id + '" ' + (n < 1 ? 'disabled' : '') + '>卖' + def.price + '</button>' +
-    (canOpen ? '<button data-ract="open" data-arg="' + id + '" ' + (n < 1 ? 'disabled' : '') + '>开</button>' : '') +
-    '</div>';
-}
-function raftStockHtml(){
-  const groups = [['mat','基础材料'], ['sea','海产'], ['rare','稀有收获'], ['chest','宝箱与回收'], ['tool','工具']];
-  let html = '<div class="raft-survival-big" style="margin-bottom:8px">' +
-    '<div class="rs"><div class="lbl"><span>金币</span><b>' + state.coins + '</b></div></div>' +
-    '<div class="rs"><div class="lbl"><span>淡水</span><b>' + state.raft.water + '</b></div></div>' +
-    '<div class="rs"><div class="lbl"><span>鱼饵</span><b>' + state.raft.bait + '</b></div></div>' +
-    '</div><div style="font-size:10px;font-weight:800;color:#8a6c46;margin-bottom:6px">材料上限 ' + raftMatCap() + '（储物箱、储物舱可提高）</div>';
-  groups.forEach(([cat, label]) => {
-    const ids = RAFT_ITEMS.filter(it => it.cat === cat).map(it => it.id);
-    const rows = ids.filter(id => raftStockOf(id) > 0 || cat === 'mat');
-    if (!rows.length) return;
-    html += '<div style="font-size:11px;font-weight:900;color:#7a5a34;margin:8px 0 4px">' + label + '</div><div class="raft-stock-grid">';
-    rows.forEach(id => { html += raftItemRow(id); });
-    html += '</div>';
-  });
-  const seaIds = RAFT_ITEMS.filter(it => (it.cat === 'sea' || it.cat === 'rare') && raftStockOf(it.id) > 0);
-  if (seaIds.length) html += '<div class="raft-sell-row"><button class="pixel-btn" data-ract="sellallsea">一键卖光海产</button></div>';
-  html += '<div class="raft-empty-note">海产可以在「工坊」晒成干货卖更贵，也能做成宠物零食。</div>';
-  return html;
-}
-function raftExpandHtml(){
-  const r = state.raft;
-  const next = RAFT_EXPANSIONS[r.expandLv - 1];
-  let html = '<div class="raft-upg"><div class="uh"><span class="un">筏子加固</span><span class="ul">' + r.slots + ' 格</span></div>' +
-    '<div class="ud">木板加固可以扩大筏面，也能多摆几块功能格。</div>';
-  if (next){
-    const mats = raftCostOf(next), coins = +next.coins || 0;
-    html += '<div class="uc">' + raftCostHtml(mats, coins) + '<button class="pixel-btn primary mini-buy" data-ract="expand" ' + (raftMissing(mats, coins).length ? 'disabled' : '') + '>扩建到 ' + next.to + ' 格</button></div>';
-  }else{
-    html += '<div class="uc">已经扩到最大 32 格啦。</div>';
-  }
-  html += '</div>';
-  html += '<div class="raft-upg"><div class="uh"><span class="un">船帆</span><span class="ul">' + (r.sail ? '已装' : '未装') + '</span></div>' +
-    '<div class="ud">挂上船帆后，滤网收网和漂浮物来的速度会快一点。</div>' +
-    (r.sail ? '<div class="uc">已经挂好啦</div>'
-      : '<div class="uc">' + raftCostHtml(RAFT_SAIL_COST, RAFT_SAIL_COINS) + '<button class="pixel-btn primary mini-buy" data-ract="sail" ' + (raftMissing(RAFT_SAIL_COST, RAFT_SAIL_COINS).length ? 'disabled' : '') + '>装船帆</button></div>') + '</div>';
-  html += '<div class="raft-upg"><div class="uh"><span class="un">储物舱</span><span class="ul">' + (r.cabin ? '已建' : '未建') + '</span></div>' +
-    '<div class="ud">储物舱能大幅提高材料上限，暴风雨时也更稳。</div>' +
-    (r.cabin ? '<div class="uc">已经建好啦</div>'
-      : '<div class="uc">' + raftCostHtml(RAFT_CABIN_COST, RAFT_CABIN_COINS) + '<button class="pixel-btn primary mini-buy" data-ract="cabin" ' + (raftMissing(RAFT_CABIN_COST, RAFT_CABIN_COINS).length ? 'disabled' : '') + '>建储物舱</button></div>') + '</div>';
-  return html;
-}
-function raftUpgradeHtml(){
-  const r = state.raft;
-  const fl = RAFT_FILTER_LEVELS[r.filterLv - 1];
-  const rl = RAFT_ROD_LEVELS[r.rodLv - 1];
-  const fCost = RAFT_FILTER_UPGRADES[r.filterLv];
-  const rCost = RAFT_ROD_UPGRADES[r.rodLv];
-  let html = '<div class="raft-upg"><div class="uh"><span class="un">滤网 · ' + fl.name + '</span><span class="ul">Lv.' + r.filterLv + '</span></div>' +
-    '<div class="ud">每 ' + Math.round(fl.interval / 1000) + ' 秒自动收 ' + fl.count + ' 件，稀有概率 ' + Math.round(fl.rare * 100) + '%。</div>';
-  if (fCost){
-    const mats = raftCostOf(fCost), coins = +fCost.coins || 0;
-    html += '<div class="uc">' + raftCostHtml(mats, coins) + '<button class="pixel-btn primary mini-buy" data-ract="upgfilter" ' + (raftMissing(mats, coins).length ? 'disabled' : '') + '>升级滤网</button></div>';
-  }else html += '<div class="uc">已经是最高级金缕网啦</div>';
-  html += '</div>';
-  html += '<div class="raft-upg"><div class="uh"><span class="un">鱼竿 · ' + rl.name + '</span><span class="ul">Lv.' + r.rodLv + '</span></div>' +
-    '<div class="ud">稀有鱼概率 ' + Math.round(rl.rare * 100) + '%，传说鱼概率 ' + Math.round(rl.legend * 100) + '%。</div>';
-  if (rCost){
-    const mats = raftCostOf(rCost), coins = +rCost.coins || 0;
-    html += '<div class="uc">' + raftCostHtml(mats, coins) + '<button class="pixel-btn primary mini-buy" data-ract="upgrod" ' + (raftMissing(mats, coins).length ? 'disabled' : '') + '>升级鱼竿</button></div>';
-  }else html += '<div class="uc">已经是最高级传说钓竿啦</div>';
-  html += '</div>';
-  /* 自动钓鱼 */
-  const afInt = Math.round((RAFT_AUTO_FISH_INTERVALS[r.rodLv] || 20000) / 1000);
-  html += '<div class="raft-upg"><div class="uh"><span class="un">自动钓具</span><span class="ul">' +
-    (r.autoFishOwned ? (r.autoFishOn ? '运行中' : '已关闭') : '未安装') + '</span></div>' +
-    '<div class="ud">' + (r.autoFishOwned
-      ? '每 ' + afInt + ' 秒自动收一竿，稀有度随鱼竿等级；产出略低于手动。离线也会累积。'
-      : '装上后自动抛竿收竿，可随时开关，离线也能累积。') + '</div>';
-  if (!r.autoFishOwned){
-    const afMats = raftCostOf(RAFT_AUTO_FISH_COST), afCoins = +RAFT_AUTO_FISH_COST.coins || 0;
-    html += '<div class="uc">' + raftCostHtml(afMats, afCoins) + '<button class="pixel-btn primary mini-buy" data-ract="autofish" ' + (raftMissing(afMats, afCoins).length ? 'disabled' : '') + '>安装自动钓具</button></div>';
-  }else{
-    html += '<div class="uc"><button class="pixel-btn primary mini-buy" data-ract="autofishtoggle">' + (r.autoFishOn ? '关闭自动钓鱼' : '开启自动钓鱼') + '</button></div>';
-  }
-  html += '</div>';
-  /* 自动水族箱 */
-  const aq = r.aq || {lv:0, pool:{}, auto:false};
-  const aqDef = aq.lv > 0 ? RAFT_AQ_UPGRADES[aq.lv - 1] : null;
-  const aqNext = RAFT_AQ_UPGRADES[aq.lv];
-  html += '<div class="raft-upg"><div class="uh"><span class="un">水族箱 · ' + (aqDef ? aqDef.name : '普通鱼缸') + '</span><span class="ul">' +
-    (aq.lv > 0 ? 'Lv.' + aq.lv : '未升级') + '</span></div>' +
-    '<div class="ud">' + (aqDef
-      ? '每 ' + Math.round(aqDef.time / 1000) + ' 秒自动投苗产出 1 件，待领取上限 ' + aqDef.cap + ' 件。' + aqDef.desc
-      : '在水族箱格子上建造后，可以升级成自动水族箱，自动投苗与产出。') + '</div>';
-  if (!raftHasAquarium()){
-    html += '<div class="uc">还没有水族箱，先到建造页造一个。</div>';
-  }else{
-    if (aq.lv > 0){
-      const pending = raftAqPoolCount();
-      const poolNames = Object.keys(aq.pool || {}).filter(id => aq.pool[id] > 0)
-        .map(id => (RAFT_ITEM_BY_ID[id] ? RAFT_ITEM_BY_ID[id].name : id) + '×' + aq.pool[id]).join('、');
-      html += '<div class="uc">待领取 ' + pending + ' 件' + (poolNames ? '（' + poolNames + '）' : '') + '</div>' +
-        '<div class="uc"><button class="pixel-btn primary mini-buy" data-ract="aqclaim" ' + (pending < 1 ? 'disabled' : '') + '>领取产出</button>' +
-        '<button class="pixel-btn" data-ract="aqauto">' + (aq.auto ? '自动入账：开' : '自动入账：关') + '</button></div>';
-    }
-    if (aqNext){
-      const aqMats = raftCostOf(aqNext.cost), aqCoins = +aqNext.cost.coins || 0;
-      html += '<div class="uc">' + raftCostHtml(aqMats, aqCoins) + '<button class="pixel-btn primary mini-buy" data-ract="upgaq" ' + (raftMissing(aqMats, aqCoins).length ? 'disabled' : '') + '>升级为 ' + aqNext.name + '</button></div>';
-    }else{
-      html += '<div class="uc">已经是最高级生态循环缸啦</div>';
-    }
-  }
-  html += '</div><div class="raft-empty-note">点画布上的滤网、鱼竿也能快速打开这里。</div>';
-  return html;
-}
-function raftBuildHtml(){
-  const r = state.raft;
-  let html = '<div style="font-size:10.5px;font-weight:800;color:#8a6c46;margin-bottom:4px">点一个格子，再选要造的东西。当前 ' + r.slots + ' 格。</div><div class="raft-slot-grid">';
-  for (let i = 0; i < r.slots; i++){
-    const b = r.built[i];
-    let label = '空地', glyph = '+', cls = '';
-    let prog = '';
-    if (b){
-      cls = 'built';
-      const bd = RAFT_BUILDING_BY_ID[b.type];
-      glyph = bd ? bd.glyph : '?';
-      label = bd ? bd.name : '建筑';
-      if (b.type === 'plot'){
-        if (b.crop){
-          const def = RAFT_KELP_CROPS[b.crop];
-          glyph = b.crop === 'kelp' ? '带' : '菜';
-          label = def.name;
-          const p = clamp((nowMs - b.plantedAt) / def.time, 0, 1);
-          prog = '<span class="p"><i style="width:' + Math.round(p * 100) + '%"></i></span>';
-        }else{
-          glyph = '菜';
-          label = '空海菜格';
-        }
-      }
-    }
-    html += '<div class="raft-slot ' + cls + (raftSlotSel === i ? ' sel' : '') + '" data-ract="slot" data-arg="' + i + '"><span class="g">' + glyph + '</span><span class="l">' + label + '</span>' + prog + '</div>';
-  }
-  html += '</div>';
-  if (raftSlotSel >= 0 && raftSlotSel < r.slots){
-    const b = r.built[raftSlotSel];
-    html += '<div style="margin-top:10px;font-size:11px;font-weight:900;color:#7a5a34">第 ' + (raftSlotSel + 1) + ' 格</div>';
-    if (!b){
-      html += '<div class="raft-build-list">';
-      RAFT_BUILDINGS.forEach(def => {
-        const have = raftBuiltCount(def.id);
-        const full = have >= def.limit;
-        const free = (state.raft.decorOwned || []).indexOf(def.id) >= 0;
-        const mats = raftCostOf(def.cost);
-        const coins = +def.cost.coins || 0;
-        const canBuild = free || raftMissing(mats, coins).length === 0;
-        html += '<div class="raft-build-row"><div class="bi" style="background:' + def.color + '">' + def.glyph + '</div>' +
-          '<div class="bs"><div class="bn">' + def.name + ' <span style="font-size:9px;color:#a08a68">' + have + '/' + def.limit + '</span></div><div class="bd">' + def.desc + '</div><div class="bc">' + (free ? '<span style="color:#6b8a3a">有宝箱图纸，可免费建造</span>' : raftCostHtml(mats, coins)) + '</div></div>' +
-          '<button class="pixel-btn primary" data-ract="build" data-arg="' + def.id + '" ' + (full || !canBuild ? 'disabled' : '') + '>' + (full ? '已满' : free ? '图纸建造' : '建造') + '</button></div>';
-      });
-      html += '</div>';
-    }else if (b.type === 'plot'){
-      if (!b.crop){
-        html += '<div class="raft-sell-row">' +
-          '<button class="pixel-btn' + (raftStockOf('kelp') > 0 ? ' primary' : '') + '" data-ract="plant" data-arg="kelp" ' + (raftStockOf('kelp') < 1 ? 'disabled' : '') + '>种海带（海带×1 · 70秒）</button>' +
-          '<button class="pixel-btn' + (raftStockOf('laver') > 0 ? ' primary' : '') + '" data-ract="plant" data-arg="laver" ' + (raftStockOf('laver') < 1 ? 'disabled' : '') + '>种紫菜（紫菜×1 · 100秒）</button>' +
-          '</div><div class="raft-empty-note">海带、紫菜可从搁浅小岛、宝箱和滤网里找到。</div>';
-      }else{
-        const def = RAFT_KELP_CROPS[b.crop];
-        const ready = nowMs >= b.readyAt;
-        const left = Math.max(0, (b.readyAt - nowMs) / 1000);
-        html += '<div class="raft-upg" style="margin-top:6px"><div class="uh"><span class="un">' + def.name + '</span><span class="ul">' + (ready ? '可收成' : '生长中') + '</span></div>' +
-          '<div class="ud">' + (ready ? '成熟啦，收成 ' + def.yield + ' 个。' : '还需 ' + fmtTime(left) + '。') + '</div>' +
-          '<div class="uc"><button class="pixel-btn primary mini-buy" data-ract="harvest" data-arg="' + raftSlotSel + '" ' + (ready ? '' : 'disabled') + '>收成</button></div></div>';
-      }
-    }else{
-      const bd = RAFT_BUILDING_BY_ID[b.type];
-      html += '<div class="raft-upg" style="margin-top:6px"><div class="uh"><span class="un">' + bd.name + '</span><span class="ul">已建造</span></div><div class="ud">' + bd.desc + '</div></div>';
-      if (b.type === 'aquarium'){
-        const aqMax = r.aq.lv >= RAFT_AQ_UPGRADES.length;
-        html += '<div class="uc"><button class="pixel-btn primary mini-buy" data-ract="upgaq" ' + (aqMax ? 'disabled' : '') + '>' + (aqMax ? '已是最高级' : r.aq.lv > 0 ? '升级循环缸' : '升级成自动水族箱') + '</button></div>';
-      }
-    }
-  }
-  html += '<div style="font-size:11px;font-weight:900;color:#7a5a34;margin:12px 0 4px">工坊配方</div><div class="raft-sell-row">' +
-    '<button class="pixel-btn" data-ract="dryfish" ' + (raftBuiltCount('dryer') < 1 ? 'disabled' : '') + '>晒小鱼（2小鱼→1鱼干）</button>' +
-    '<button class="pixel-btn" data-ract="drysea" ' + (raftBuiltCount('dryer') < 1 ? 'disabled' : '') + '>晒海草（2海草→1海菜干）</button>' +
-    '<button class="pixel-btn" data-ract="bait" ' + (raftBuiltCount('workbench') < 1 ? 'disabled' : '') + '>做鱼饵（作物×2 或 海草×2+贝壳）</button>' +
-    '<button class="pixel-btn" data-ract="filtercraft" ' + (raftBuiltCount('workbench') < 1 ? 'disabled' : '') + '>做过滤器（旧零件×2+绳子）</button>' +
-    '<button class="pixel-btn" data-ract="snack" ' + (raftStockOf('smallfish') < 2 ? 'disabled' : '') + '>海鱼零食（2小鱼→宠物零食）</button>' +
-    '<button class="pixel-btn" data-ract="seabench">海风长椅（木板20+绳8+贝壳2）</button>' +
-    '</div>';
-  const ghLv = clamp(Math.floor(state.raft.greenhouse || 0), 0, 3);
-  const gh = RAFT_GREENHOUSE_UPGRADES[ghLv];
-  html += '<div style="font-size:11px;font-weight:900;color:#7a5a34;margin:12px 0 4px">回农场建造</div><div class="raft-sell-row">';
-  if (gh){
-    html += '<button class="pixel-btn" data-ract="greenhouse" ' + (raftMissing(raftCostOf(gh), +gh.coins || 0).length ? 'disabled' : '') + '>' + (ghLv === 0 ? '建造农场大棚' : '升级农场大棚 Lv.' + ghLv + ' → ' + (ghLv + 1)) + '（' + raftCostHtml(raftCostOf(gh), +gh.coins || 0) + '）</button>';
-  }else{
-    html += '<button class="pixel-btn" disabled>农场大棚已满级 Lv.3</button>';
-  }
-  html += '</div>';
-  return html;
-}
-function raftSupplyHtml(){
-  const s = state.raft.survival;
-  const edibles = RAFT_ITEMS.filter(it => it.hunger && raftStockOf(it.id) > 0);
-  let html = '<div class="raft-survival-big">' +
-    '<div class="rs hp"><div class="lbl"><span>生命</span><b>' + Math.round(s.hp) + '/100</b></div><div class="bar"><i style="width:' + Math.round(s.hp) + '%"></i></div></div>' +
-    '<div class="rs hunger"><div class="lbl"><span>饥饿</span><b>' + Math.round(s.hunger) + '/100</b></div><div class="bar"><i style="width:' + Math.round(s.hunger) + '%"></i></div></div>' +
-    '<div class="rs water"><div class="lbl"><span>水量</span><b>' + Math.round(s.water) + '/100</b></div><div class="bar"><i style="width:' + Math.round(s.water) + '%"></i></div></div>' +
-    '</div><div style="font-size:10.5px;font-weight:800;color:#8a6c46;margin-bottom:6px">数值见底不会死亡，只会让采集产出变慢。吃饱喝足后生命会慢慢恢复。</div>' +
-    '<div class="raft-sell-row">' +
-    '<button class="pixel-btn primary" data-ract="drink" ' + (state.raft.water < 1 ? 'disabled' : '') + '>喝淡水（+40 水量）</button>' +
-    '<button class="pixel-btn" data-ract="boil" ' + (raftStockOf('firewood') < 1 ? 'disabled' : '') + '>烧水（柴火×1→淡水×1）</button>' +
-    '<button class="pixel-btn" data-ract="usefilter" ' + (raftStockOf('filter') < 1 ? 'disabled' : '') + '>用过滤器（→淡水×3）</button>' +
-    '</div><div style="font-size:11px;font-weight:900;color:#7a5a34;margin:10px 0 4px">能吃的东西（点一下吃掉一个）</div>';
-  if (!edibles.length){
-    html += '<div class="raft-empty-note">没有能吃的海产，去钓一条鱼或打捞吧。</div>';
-  }else{
-    html += '<div class="raft-stock-grid">';
-    edibles.forEach(it => {
-      html += '<div class="raft-item"><span class="ic" style="background:' + it.color + '">' + it.glyph + '</span>' +
-        '<span class="nm">' + it.name + '<br><span style="font-size:8.5px;color:#a08a68">饥饿+' + it.hunger + '</span></span>' +
-        '<span class="ct">×' + raftStockOf(it.id) + '</span><button data-ract="eat" data-arg="' + it.id + '">吃</button></div>';
-    });
-    html += '</div>';
-  }
-  html += '<div class="raft-empty-note">淡水 ' + state.raft.water + ' 份 · 鱼饵 ' + state.raft.bait + ' 个</div>';
-  return html;
-}
-function raftEventTabHtml(){
-  const ev = state.raft.event;
-  if (!ev){
-    const left = Math.max(0, Math.ceil((state.raft.eventAt - nowMs) / 1000));
-    return '<div class="raft-empty-note">海面很平静。<br>大约 ' + fmtTime(left) + ' 后可能出现新的海上事件。</div>';
-  }
-  const meta = RAFT_EVENT_META[ev.type];
-  return '<div class="raft-upg"><div class="uh"><span class="un">' + meta.name + '</span><span class="ul">正在发生</span></div>' +
-    '<div class="ud">' + meta.banner + '</div>' +
-    '<div class="uc"><button class="pixel-btn primary mini-buy" data-ract="openevent">查看事件</button></div></div>';
-}
-
-function handleRaftAction(act, arg){
-  switch (act){
-    case 'sell': raftSellItem(arg, false); break;
-    case 'sellallsea': {
-      let total = 0, count = 0;
-      RAFT_ITEMS.forEach(it => {
-        if (it.cat !== 'sea' && it.cat !== 'rare') return;
-        const n = raftStockOf(it.id);
-        if (n > 0){ total += it.price * n; count += n; raftTake(it.id, n); }
-      });
-      if (!count){ toast('现在没有可卖的海产', 'warn'); return; }
-      state.coins += total;
-      updateCoins(true);
-      toast('卖掉 ' + count + ' 份海产，+' + total + ' 金币', 'gold');
-      sfx('coin');
-      renderRaftPanel(); saveGame(true);
-      break;
-    }
-    case 'open': raftOpenChest(arg); break;
-    case 'expand': raftExpand(); break;
-    case 'sail': raftUpgradeSail(); break;
-    case 'cabin': raftUpgradeCabin(); break;
-    case 'upgfilter': raftUpgradeFilter(); break;
-    case 'upgrod': raftUpgradeRod(); break;
-    case 'upgaq': raftAqUpgrade(); break;
-    case 'aqclaim': raftAqClaim(false); break;
-    case 'aqauto': raftAqToggle(); break;
-    case 'autofish': raftAutoFishUpgrade(); break;
-    case 'autofishtoggle': raftAutoFishToggle(); break;
-    case 'slot': raftSlotSel = parseInt(arg, 10); renderRaftPanel(); sfx('click'); break;
-    case 'build': raftBuildAt(raftSlotSel, arg); break;
-    case 'plant': raftPlantAt(raftSlotSel, arg); break;
-    case 'harvest': raftHarvestPlot(parseInt(arg, 10), false); break;
-    case 'dryfish': raftDryFish(); break;
-    case 'drysea': raftDrySea(); break;
-    case 'bait': raftMakeBait(); break;
-    case 'filtercraft': raftCraftFilter(); break;
-    case 'snack': raftMakeSnack(); break;
-    case 'seabench': raftCraftSeabench(); break;
-    case 'greenhouse': raftUpgradeGreenhouse(); break;
-    case 'eat': raftEat(arg); break;
-    case 'drink': raftDrink(); break;
-    case 'boil': raftBoil(); break;
-    case 'usefilter': raftUseFilter(); break;
-    case 'openevent': openRaftEvent(); break;
-    default: break;
-  }
-}
-
-/* ---------- HUD ---------- */
-function refreshRaftDom(){
-  const s = state.raft.survival;
-  const hpBar = document.getElementById('raftHpBar');
-  const hungerBar = document.getElementById('raftHungerBar');
-  const waterBar = document.getElementById('raftWaterBar');
-  if (hpBar) hpBar.style.width = Math.round(clamp(s.hp, 0, 100)) + '%';
-  if (hungerBar) hungerBar.style.width = Math.round(clamp(s.hunger, 0, 100)) + '%';
-  if (waterBar) waterBar.style.width = Math.round(clamp(s.water, 0, 100)) + '%';
-  const status = document.getElementById('raftStatus');
-  if (status){
-    if (state.scene !== 'raft'){
-      status.textContent = '';
-    }else{
-      const now = Date.now();
-      let txt;
-      if (state.raft.stormUntil > now) txt = '暴风雨 ' + Math.ceil((state.raft.stormUntil - now) / 1000) + 's';
-      else if (state.raft.moonUntil > now) txt = '满月夜 ' + Math.ceil((state.raft.moonUntil - now) / 1000) + 's';
-      else {
-        txt = '滤网 ' + Math.max(0, Math.ceil((state.raft.filterAt - now) / 1000)) + 's · 鱼竿 Lv.' + state.raft.rodLv;
-        if (state.raft.autoFishOwned && state.raft.autoFishOn){
-          txt += ' · 自动钓 ' + Math.max(0, Math.ceil((state.raft.autoFishAt - now) / 1000)) + 's';
-        }
-      }
-      status.textContent = txt;
-    }
-  }
-  const castBtn = document.getElementById('raftCastBtn');
-  if (castBtn){
-    let label = '抛竿', sub = '手动钓鱼';
-    if (raftCast){
-      label = '收竿';
-      sub = raftCast.phase === 'bite' ? '咬钩了！' : '等浮漂';
-    }
-    const html = label + '<small>' + sub + '</small>';
-    if (castBtn.innerHTML !== html) castBtn.innerHTML = html;
-  }
-  updateRaftEventDom();
-}
-
-/* ---------- 筏子更新 ---------- */
-function updateRaft(dt){
-  const r = state.raft;
-  const now = nowMs;
-  const s = r.survival;
-  s.hunger = clamp(s.hunger - dt / 22, 0, 100);
-  s.water = clamp(s.water - dt / 17, 0, 100);
-  if (s.hunger <= 0 || s.water <= 0){
-    s.hp = clamp(s.hp - dt / 25, 1, 100);
-  }else if (s.hunger > 55 && s.water > 55){
-    s.hp = clamp(s.hp + dt / 40, 1, 100);
-  }
-  r.lastTick = now;
-  raftFilterTick();
-  raftAqTick(now, false);
-  raftAutoFishTick(now, false);
-  raftUpdateFishing(now);
-
-  // 在木板上走动（与农场一致的摇杆/方向键）
-  const L = raftLayout;
-  const canControl = !modalOpen();
-  let mvx = 0, mvy = 0;
-  if (canControl){
-    if (keys.size){
-      if (keys.has('w') || keys.has('arrowup')) mvy -= 1;
-      if (keys.has('s') || keys.has('arrowdown')) mvy += 1;
-      if (keys.has('a') || keys.has('arrowleft')) mvx -= 1;
-      if (keys.has('d') || keys.has('arrowright')) mvx += 1;
-    }
-    mvx += joyVec.x;
-    mvy += joyVec.y;
-  }
-  const mlen = Math.hypot(mvx, mvy);
-  raftPlayer.moving = mlen > 0.12 && !!L;
-  if (raftPlayer.moving){
-    const left = L.cx - L.raftW / 2 + 10, right = L.cx + L.raftW / 2 - 10;
-    const top = L.raftTop + 14, bottom = L.raftBottom - 6;
-    raftPlayer.x = clamp(raftPlayer.x + mvx / mlen * 92 * dt, left, right);
-    raftPlayer.y = clamp(raftPlayer.y + mvy / mlen * 92 * dt, top, bottom);
-    if (Math.abs(mvx) > Math.abs(mvy) * 1.15) state.player.dir = mvx > 0 ? 'right' : 'left';
-    else if (Math.abs(mvy) > Math.abs(mvx) * 1.15) state.player.dir = mvy > 0 ? 'down' : 'up';
-  }
-
-  // 进入筏子先补一批漂浮物，保证一进来海面就是热闹的
-  if (raftFirstFill && L){
-    raftFirstFill = false;
-    for (let i = 0; i < 6; i++) raftSpawnFloater(rand(L.w * 0.12, L.w));
-  }
-  if (!r.spawnAt) r.spawnAt = now + 900;
-  if (now >= r.spawnAt){
-    raftSpawnFloater();
-    r.spawnAt = now + rand(550, 1050) * (r.sail ? 0.9 : 1);
-  }
-  for (let i = raftFloaters.length - 1; i >= 0; i--){
-    const f = raftFloaters[i];
-    f.x -= f.speed * dt;
-    if (f.x < -60) raftFloaters.splice(i, 1);
-  }
-
-  // 走到筏子边缘靠近漂浮物就自动捞起
-  if (canControl && L){
-    for (let i = raftFloaters.length - 1; i >= 0; i--){
-      const f = raftFloaters[i];
-      const fy = f.baseY + Math.sin(animT * 0.0025 + f.bob) * 4;
-      if (Math.hypot(raftPlayer.x - f.x, raftPlayer.y - fy) < 54){
-        raftFloaters.splice(i, 1);
-        raftCollectFloater(f);
-      }
-    }
-    // 走到成熟的海菜格上自动收成
-    for (let i = 0; i < L.slots.length; i++){
-      const sl = L.slots[i];
-      const b = state.raft.built[sl.idx];
-      if (!b || b.type !== 'plot' || !b.crop || now < b.readyAt) continue;
-      const sdx = raftPlayer.x - (sl.x + sl.size / 2);
-      const sdy = raftPlayer.y - (sl.y + sl.size / 2);
-      if (Math.hypot(sdx, sdy) < sl.size * 0.8){
-        raftHarvestPlot(sl.idx, true);
-        break;
-      }
-    }
-  }
-  for (let i = raftTexts.length - 1; i >= 0; i--){
-    const tx = raftTexts[i];
-    tx.life -= dt;
-    tx.y -= 20 * dt;
-    if (tx.life <= 0) raftTexts.splice(i, 1);
-  }
-  for (let i = raftFx.length - 1; i >= 0; i--){
-    const p = raftFx[i];
-    p.life -= dt;
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
-    p.vy += 130 * dt;
-    if (p.life <= 0) raftFx.splice(i, 1);
-  }
-  if (!r.event && now >= r.eventAt) startRaftEvent();
-  refreshRaftDom();
-  if (now > raftAutosaveAt){
-    raftAutosaveAt = now + 9000;
-    saveGame(true);
-  }
-}
-
-/* ---------- 筏子渲染 ---------- */
-function drawRaftFloater(id, x, y, at){
-  const bob = Math.sin(at * 0.003 + x * 0.01) * 2;
-  if (id === 'barrel'){
-    px(x - 13, y - 9 + bob, 26, 18, '#b98952');
-    px(x - 13, y - 9 + bob, 26, 3, '#8a5f34');
-    px(x - 13, y + 6 + bob, 26, 3, '#8a5f34');
-    px(x - 10, y - 12 + bob, 20, 4, '#d8a874');
-    px(x - 10, y - 5 + bob, 20, 8, '#c9955f');
-  }else if (id === 'crate'){
-    px(x - 14, y - 11 + bob, 28, 22, '#c9955f');
-    px(x - 14, y - 11 + bob, 28, 3, '#ddb07a');
-    px(x - 14, y + 8 + bob, 28, 3, '#8b5a3a');
-    ctx.strokeStyle = '#8b5a3a';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(x - 13, y - 10 + bob); ctx.lineTo(x + 13, y + 9 + bob);
-    ctx.moveTo(x + 13, y - 10 + bob); ctx.lineTo(x - 13, y + 9 + bob);
-    ctx.stroke();
-  }else if (id === 'shell'){
-    ctx.fillStyle = '#f2b8c8';
-    ctx.beginPath(); ctx.arc(x, y + 2 + bob, 12, Math.PI, 0); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#d98fa6';
-    ctx.lineWidth = 1;
-    for (let i = -1; i <= 1; i++){
-      ctx.beginPath(); ctx.moveTo(x, y + 2 + bob); ctx.lineTo(x + i * 8, y - 10 + bob); ctx.stroke();
-    }
-  }else if (id === 'seaweed'){
-    ctx.strokeStyle = '#4d8f38';
-    ctx.lineWidth = 3;
-    for (let i = 0; i < 3; i++){
-      const ox = x - 8 + i * 8;
-      ctx.beginPath();
-      ctx.moveTo(ox, y + 10 + bob);
-      ctx.quadraticCurveTo(ox + Math.sin(at * 0.004 + i) * 6, y - 2 + bob, ox + Math.cos(at * 0.003 + i) * 4, y - 14 + bob);
-      ctx.stroke();
-    }
-  }else if (id === 'parts'){
-    px(x - 11, y - 8 + bob, 22, 16, '#9aa6b0');
-    px(x - 11, y - 8 + bob, 22, 4, '#c3ccd4');
-    px(x - 4, y - 3 + bob, 8, 8, '#6f7d88');
-    px(x - 14, y - 2 + bob, 6, 6, '#8a97a2');
-  }else if (id === 'bottle'){
-    px(x - 4, y - 14 + bob, 8, 20, '#a8d8c0');
-    px(x - 2, y - 18 + bob, 4, 5, '#8fbfa6');
-    px(x - 2, y - 8 + bob, 4, 10, '#d8f4e4');
-  }else if (id === 'starfish'){
-    ctx.fillStyle = '#f2a35e';
-    ctx.beginPath();
-    for (let i = 0; i < 10; i++){
-      const ang = -Math.PI / 2 + i * Math.PI / 5;
-      const rr = i % 2 === 0 ? 12 : 5;
-      const sx2 = x + Math.cos(ang) * rr;
-      const sy2 = y + 2 + bob + Math.sin(ang) * rr;
-      if (i === 0) ctx.moveTo(sx2, sy2); else ctx.lineTo(sx2, sy2);
-    }
-    ctx.closePath();
-    ctx.fill();
-  }else if (id === 'chest'){
-    px(x - 14, y - 9 + bob, 28, 18, '#d8a03c');
-    px(x - 14, y - 9 + bob, 28, 4, '#f0c860');
-    px(x - 3, y - 2 + bob, 6, 6, '#fff1b8');
-  }else{
-    px(x - 10, y - 10 + bob, 20, 20, '#c9955f');
-  }
-}
-function renderRaft(t, at){
-  const w = cv.width / dpr;
-  const h = cv.height / dpr;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
-  ctx.imageSmoothingEnabled = false;
-  const horizon = Math.round(h * 0.33);
-  const storm = t < state.raft.stormUntil;
-  const moon = t < state.raft.moonUntil;
-
-  const sky = ctx.createLinearGradient(0, 0, 0, horizon);
-  sky.addColorStop(0, storm ? '#6e8794' : '#8fd8f2');
-  sky.addColorStop(0.62, storm ? '#93a7ae' : '#b9ecf8');
-  sky.addColorStop(1, storm ? '#b4c2c4' : '#e8f7f2');
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, w, horizon);
-
-  if (moon){
-    ell(w * 0.80, horizon * 0.34, 26, 26, '#fff4c9');
-    ell(w * 0.80 - 7, horizon * 0.34 - 5, 5, 5, '#eadfa8');
-    ell(w * 0.80 + 8, horizon * 0.34 + 6, 4, 4, '#eadfa8');
-  }else{
-    ell(w * 0.84, horizon * 0.30, 20, 20, storm ? '#dfe6e2' : '#fff3b8');
-    ctx.globalAlpha = 0.25;
-    ell(w * 0.84, horizon * 0.30, 34, 34, storm ? '#dfe6e2' : '#fff3b8');
-    ctx.globalAlpha = 1;
-  }
-
-  for (let i = 0; i < 4; i++){
-    const cw = 88 + i * 18;
-    const x = ((at * (0.006 + i * 0.002) + i * 137) % (w + cw + 80)) - cw - 40;
-    const y = horizon * (0.18 + i * 0.12) + Math.sin(at * 0.0007 + i) * 4;
-    ctx.globalAlpha = storm ? 0.4 : 0.9;
-    ell(x + cw * 0.3, y, cw * 0.3, 13, '#ffffff');
-    ell(x + cw * 0.58, y - 6, cw * 0.22, 16, '#ffffff');
-    ell(x + cw * 0.82, y + 1, cw * 0.18, 11, '#ffffff');
-    ctx.globalAlpha = 1;
-  }
-  if (!storm){
-    ctx.strokeStyle = 'rgba(70,95,110,.75)';
-    ctx.lineWidth = 2;
-    for (let i = 0; i < 3; i++){
-      const gx = ((at * 0.02 + i * 170) % (w + 120)) - 60;
-      const gy = horizon * 0.55 + Math.sin(at * 0.001 + i * 2) * 10;
-      const flap = Math.sin(at * 0.006 + i * 1.7) * 4;
-      ctx.beginPath();
-      ctx.moveTo(gx - 7, gy + flap * 0.4);
-      ctx.quadraticCurveTo(gx - 2, gy - 4 - flap, gx, gy);
-      ctx.quadraticCurveTo(gx + 2, gy - 4 - flap, gx + 7, gy + flap * 0.4);
-      ctx.stroke();
-    }
-  }
-
-  const sea = ctx.createLinearGradient(0, horizon, 0, h);
-  sea.addColorStop(0, storm ? '#3f6d80' : '#59b3d8');
-  sea.addColorStop(0.45, storm ? '#2c5568' : '#2f86b2');
-  sea.addColorStop(1, storm ? '#1d3c4d' : '#1d5d86');
-  ctx.fillStyle = sea;
-  ctx.fillRect(0, horizon, w, h - horizon);
-  px(0, horizon, w, 2, storm ? 'rgba(200,230,240,.25)' : 'rgba(230,250,255,.55)');
-
-  for (let row = 0; row < 7; row++){
-    const yy = horizon + 16 + row * ((h - horizon - 24) / 7);
-    ctx.strokeStyle = storm ? 'rgba(185,220,235,.2)' : 'rgba(200,240,255,.28)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    for (let xx = -20; xx <= w + 20; xx += 14){
-      const d = Math.sin(xx * 0.035 + at * 0.0018 + row * 1.4) * 3;
-      if (xx === -20) ctx.moveTo(xx, yy + d); else ctx.lineTo(xx, yy + d);
-    }
-    ctx.stroke();
-  }
-
-  const cx = w / 2;
-  const raftW = Math.min(w * 0.9, 560);
-  const raftH = clamp(raftW * 0.32, 108, 200);
-  const raftY = horizon + (h - horizon) * 0.58;
-  const raftTop = raftY - raftH / 2;
-  const raftBottom = raftY + raftH / 2;
-
-  ctx.globalAlpha = 0.25;
-  ell(cx, raftBottom + 10, raftW * 0.42, 14, '#0a3550');
-  ctx.globalAlpha = 1;
-
-  if (state.raft.sail){
-    const mastTop = raftTop - 92;
-    px(cx - 2, mastTop, 4, 92, '#8b5a3a');
-    px(cx + 2, mastTop + 12, 46, 34, '#fff6df');
-    px(cx + 2, mastTop + 12, 46, 3, '#e8d3ae');
-    px(cx + 2, mastTop + 46, 46, 12, '#e8d3ae');
-    px(cx + 2, mastTop + 58, 46, 3, '#c9b48f');
-    px(cx + 2, mastTop + 12, 3, 46, '#c9b48f');
-    px(cx + 44, mastTop + 8, 12, 6, '#e2604a');
-  }
-  if (raftBuiltCount('lighthouse') > 0){
-    const lx = cx + raftW * 0.42;
-    px(lx - 7, raftTop - 46, 14, 46, '#efe6d2');
-    px(lx - 9, raftTop - 50, 18, 6, '#c95f45');
-    px(lx - 5, raftTop - 40, 10, 8, '#ffe58a');
-    ctx.globalAlpha = 0.22;
-    ell(lx, raftTop - 36, 30, 26, '#ffe08a');
-    ctx.globalAlpha = 1;
-  }
-
-  px(cx - raftW / 2, raftTop, raftW, raftH, '#a9744f');
-  px(cx - raftW / 2 + 3, raftTop + 3, raftW - 6, raftH - 6, '#c9955f');
-  for (let i = 1; i < Math.floor(raftW / 26); i++){
-    px(cx - raftW / 2 + i * 26, raftTop + 3, 2, raftH - 6, '#a9744f');
-  }
-  px(cx - raftW / 2 + 6, raftTop + 6, raftW - 12, 3, '#ddb07a');
-  px(cx - raftW / 2 + 6, raftBottom - 10, raftW - 12, 3, '#8b5a3a');
-  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx, sy]) => {
-    const bx = cx + sx * (raftW / 2 - 14);
-    const by = raftTop + (sy < 0 ? 8 : raftH - 14);
-    px(bx - 6, by, 12, 4, '#e8d3ae');
-    px(bx - 6, by + 4, 12, 2, '#c9a06a');
-  });
-
-  const n = clamp(state.raft.slots, 4, 32);
-  const maxRowW = raftW - 24;
-  const perRow = n > 20 ? 16 : n;
-  const gap = perRow > 14 ? 2 : 6;
-  const size = clamp((maxRowW - (perRow - 1) * gap) / perRow, 12, 52);
-  const rowGap = 6;
-  const rowCount = Math.ceil(n / perRow);
-  const totalH = rowCount * size + (rowCount - 1) * rowGap;
-  const slotY = raftTop + (raftH - totalH) / 2 + raftH * 0.03;
-  const slots = [];
-  for (let i = 0; i < n; i++){
-    const row = Math.floor(i / perRow);
-    const col = i % perRow;
-    const inRow = Math.min(perRow, n - row * perRow);
-    const rowW = inRow * size + (inRow - 1) * gap;
-    const sxx = cx - rowW / 2 + col * (size + gap);
-    const syy = slotY + row * (size + rowGap);
-    const built = state.raft.built[i];
-    if (built){
-      px(sxx, syy, size, size, '#fff4d8');
-      const bdef = RAFT_BUILDING_BY_ID[built.type];
-      px(sxx, syy, size, Math.max(3, size * 0.09), bdef ? bdef.color : '#8fd06b');
-      ctx.strokeStyle = '#a9744f';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(sxx, syy, size, size);
-      let glyph = bdef ? bdef.glyph : '?';
-      if (built.type === 'plot' && built.crop) glyph = built.crop === 'kelp' ? '带' : '菜';
-      ctx.fillStyle = '#6b4518';
-      ctx.font = '900 ' + Math.round(size * 0.56) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(glyph, sxx + size / 2, syy + size * 0.50);
-      if (built.type === 'plot' && built.crop){
-        const def = RAFT_KELP_CROPS[built.crop];
-        const p = clamp((nowMs - built.plantedAt) / def.time, 0, 1);
-        px(sxx + 3, syy + size - 6, size - 6, 3, '#d8c8b0');
-        px(sxx + 3, syy + size - 6, (size - 6) * p, 3, p >= 1 ? '#ffd45e' : '#8fd06b');
-      }
-    }else{
-      ctx.fillStyle = 'rgba(255,246,223,.18)';
-      ctx.fillRect(sxx, syy, size, size);
-      ctx.strokeStyle = 'rgba(255,246,223,.55)';
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([4, 3]);
-      ctx.strokeRect(sxx + 1, syy + 1, size - 2, size - 2);
-      ctx.setLineDash([]);
-      ctx.fillStyle = 'rgba(255,250,235,.6)';
-      ctx.font = '900 ' + Math.round(size * 0.42) + 'px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('+', sxx + size / 2, syy + size / 2);
-    }
-    slots.push({x:sxx, y:syy, size, idx:i});
-  }
-
-  const filterX = cx - raftW / 2 + 18;
-  const filterY = raftTop - 4;
-  px(filterX - 2, filterY - 44, 3, 50, '#8b5a3a');
-  ctx.strokeStyle = '#e8d3ae';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(filterX - 14, filterY - 66, 26, 22);
-  ctx.beginPath();
-  for (let i = 1; i < 4; i++){ ctx.moveTo(filterX - 14, filterY - 66 + i * 5.5); ctx.lineTo(filterX + 12, filterY - 66 + i * 5.5); }
-  for (let i = 1; i < 4; i++){ ctx.moveTo(filterX - 14 + i * 6.5, filterY - 66); ctx.lineTo(filterX - 14 + i * 6.5, filterY - 44); }
-  ctx.stroke();
-  ctx.fillStyle = '#fff6df';
-  ctx.font = '900 10px "PingFang SC","Microsoft YaHei",sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'alphabetic';
-  ctx.fillText('滤网 Lv.' + state.raft.filterLv, filterX, filterY - 72);
-
-  const rodX = cx + raftW / 2 - 16;
-  const rodBaseY = raftTop + 6;
-  ctx.strokeStyle = '#8b5a3a';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(rodX - 6, rodBaseY + 20);
-  ctx.lineTo(rodX + 20, rodBaseY - 52);
-  ctx.stroke();
-  ctx.strokeStyle = '#c9a06a';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(rodX + 20, rodBaseY - 52);
-  ctx.lineTo(rodX + 30, rodBaseY - 12);
-  ctx.stroke();
-  ctx.fillStyle = '#fff6df';
-  ctx.font = '900 10px "PingFang SC","Microsoft YaHei",sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'alphabetic';
-  ctx.fillText('鱼竿 Lv.' + state.raft.rodLv, rodX + 4, filterY - 72);
-
-  let bob = null;
-  if (raftCast){
-    const bx = cx + raftW * 0.30;
-    const byBase = horizon + (h - horizon) * 0.34;
-    const by = byBase + Math.sin(at * 0.004) * 3;
-    const tipX = rodX + 20, tipY = rodBaseY - 52;
-    ctx.strokeStyle = 'rgba(255,255,255,.75)';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(tipX, tipY);
-    ctx.quadraticCurveTo(bx + 26, (tipY + by) / 2 + 20, bx, by);
-    ctx.stroke();
-    ell(bx, by, 7, 4, '#e2604a');
-    px(bx - 1, by - 6, 2, 6, '#fff6df');
-    ctx.strokeStyle = 'rgba(220,245,255,.5)';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.ellipse(bx, by + 4, 16, 5, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    if (raftCast.phase === 'bite'){
-      ctx.fillStyle = '#ffe08a';
-      ctx.font = '900 20px sans-serif';
-      ctx.fillText('!', bx, by - 16);
-    }
-    if (raftCast.phase === 'result' && raftCast.item){
-      const def = RAFT_ITEM_BY_ID[raftCast.item];
-      ctx.fillStyle = 'rgba(43,26,15,.82)';
-      ctx.fillRect(bx - 34, by - 56, 68, 20);
-      ctx.fillStyle = '#ffe9a8';
-      ctx.font = '900 11px "PingFang SC","Microsoft YaHei",sans-serif';
-      ctx.fillText(def.name, bx, by - 42);
-    }
-    bob = {x:bx, y:by};
-  }
-
-  raftFloatHits = [];
-  raftFloaters.forEach(f => {
-    const fy = f.baseY + Math.sin(at * 0.0025 + f.bob) * 4;
-    ctx.globalAlpha = 0.3;
-    ell(f.x, fy + 12, 15, 4, '#0a3550');
-    ctx.globalAlpha = 1;
-    drawRaftFloater(f.id, f.x, fy, at);
-    raftFloatHits.push({f, x:f.x, y:fy, r:22});
-  });
-
-  // 木板上走动的小人（不能走出筏面）
-  if (!raftPlayer.inited){
-    raftPlayer.x = cx;
-    raftPlayer.y = raftBottom - 12;
-    raftPlayer.inited = true;
-  }
-  raftPlayer.x = clamp(raftPlayer.x, cx - raftW / 2 + 10, cx + raftW / 2 - 10);
-  raftPlayer.y = clamp(raftPlayer.y, raftTop + 14, raftBottom - 6);
-  ctx.save();
-  ctx.translate(raftPlayer.x - state.player.x, raftPlayer.y - state.player.y);
-  drawPlayer(at, raftPlayer.moving);
-  ctx.restore();
-
-  raftTexts.forEach(tx => {
-    const a = clamp(tx.life / tx.max, 0, 1);
-    ctx.globalAlpha = a;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = '900 ' + (tx.size || 13) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(24,40,52,.55)';
-    ctx.strokeText(tx.text, tx.x, tx.y);
-    ctx.fillStyle = tx.color || '#fff6df';
-    ctx.fillText(tx.text, tx.x, tx.y);
-    ctx.globalAlpha = 1;
-  });
-  raftFx.forEach(p => {
-    ctx.globalAlpha = clamp(p.life / p.max, 0, 1);
-    px(p.x, p.y, p.size, p.size, p.color);
-    ctx.globalAlpha = 1;
-  });
-
-  if (storm){
-    ctx.strokeStyle = 'rgba(210,235,245,.35)';
-    ctx.lineWidth = 1.2;
-    for (let i = 0; i < 46; i++){
-      const rx = (i * 53 + at * 0.5) % (w + 40) - 20;
-      const ry = (i * 97 + at * 0.9) % (h + 40) - 20;
-      ctx.beginPath();
-      ctx.moveTo(rx, ry);
-      ctx.lineTo(rx - 5, ry + 12);
-      ctx.stroke();
-    }
-    ctx.fillStyle = 'rgba(30,55,70,.18)';
-    ctx.fillRect(0, 0, w, h);
-  }
-  if (moon){
-    ctx.fillStyle = 'rgba(20,35,80,.22)';
-    ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = 'rgba(255,248,210,.8)';
-    for (let i = 0; i < 18; i++){
-      const sx2 = (i * 79 + 37) % w;
-      const sy2 = (i * 53 + 19) % (horizon - 20) + 8;
-      const tw = 0.5 + 0.5 * Math.sin(at * 0.003 + i);
-      ctx.globalAlpha = 0.4 + tw * 0.5;
-      ctx.fillRect(sx2, sy2, 2, 2);
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  raftLayout = {
-    w, h, horizon, cx, raftW, raftH, raftY, raftTop, raftBottom, slotY, slots, bob,
-    player:{x:raftPlayer.x, y:raftPlayer.y},
-    filter:{x:filterX, y:filterY - 55, r:34},
-    rod:{x:rodX + 8, y:rodBaseY - 16, r:36}
-  };
 }
 
 /* ================= 主循环 ================= */
@@ -13618,11 +11971,11 @@ function update(dt){
     nextSeasonTickAt = nowMs + 1000;
     soilTick(nowMs);
     seasonWeatherTick(nowMs);
+    weatherTick(nowMs);
+    fieldPestTick(nowMs);
     settleExpeditions(false);
     updateSeasonChip();
   }
-
-  if (state.scene === 'raft'){ updateRaft(dt); return; }
 
   if (!modalOpen() && !fishing.active){
     let dx = 0, dy = 0;
@@ -13883,6 +12236,7 @@ function bindInput(){
   $('#seedClose').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); setSeedDrawer(false); });
   $('#btnFertilizer').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); useItem('fertilizer'); });
   $('#btnPesticide').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); useItem('pesticide'); });
+  $('#btnCan').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); useItem('can'); });
   $('#btnAuto').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); toggleAutoMachine(); });
   $('#btnShop').addEventListener('click', () => openShop('seeds'));
   $('#btnBag').addEventListener('click', () => openBag('seeds'));
@@ -13985,46 +12339,11 @@ function bindInput(){
   $('#wishBtn').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); makeWish(); });
   $('#skyBtn').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); recordConstellation(); });
 
-  // 海上漂流筏 UI
-  document.querySelectorAll('#sceneSwitch button').forEach(btn => {
-    btn.addEventListener('click', e => {
-      e.stopPropagation();
-      ensureAudio();
-      switchScene(btn.dataset.scene);
-    });
-  });
-  $('#raftManageBtn').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); openRaft('stock'); });
-  $('#raftSupplyBtn').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); openRaft('supply'); });
-  $('#raftCastBtn').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); raftCastLine(); });
-  $('#raftEventBanner').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); openRaftEvent(); });
-  $('#raftFarmBtn').addEventListener('click', e => { e.stopPropagation(); exitRaftToFarm(); });
-  $('#raftTabs').addEventListener('click', e => {
-    const b = e.target.closest('.raft-tab');
-    if (!b) return;
-    setRaftTab(b.dataset.raftTab);
-  });
-  $('#raftBody').addEventListener('click', e => {
-    const b = e.target.closest('[data-ract]');
-    if (!b || b.disabled) return;
-    ensureAudio();
-    handleRaftAction(b.dataset.ract, b.dataset.arg);
-  });
-  $('#raftEventBody').addEventListener('click', e => {
-    const b = e.target.closest('[data-eract]');
-    if (!b || b.disabled) return;
-    ensureAudio();
-    raftEventAction(b.dataset.eract);
-  });
-
   // 点击地图摆放装扮
   let tapStart = null;
   cv.addEventListener('pointerdown', e => {
     if (seedDrawerOpen){
       setSeedDrawer(false);
-      return;
-    }
-    if (state.scene === 'raft'){
-      tapStart = {x: e.clientX, y: e.clientY, t: Date.now()};
       return;
     }
     tapStart = {x: e.clientX, y: e.clientY, t: Date.now()};
@@ -14045,11 +12364,6 @@ function bindInput(){
     if (!tapStart) return;
     const dist = Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y);
     tapStart = null;
-    if (state.scene === 'raft'){
-      if (dist > 16) return;
-      handleRaftClick(e.clientX, e.clientY);
-      return;
-    }
     if (!placeMode || dist > 14) return;
     const wx = camX + e.clientX / zoom;
     const wy = camY + e.clientY / zoom;
@@ -14122,7 +12436,6 @@ function init(){
   }else if (loadHadAnyRaw){
     setTimeout(() => toast('存档损坏且备份不可用，已开始新游戏', 'warn'), 700);
   }
-  state.scene = 'farm'; // 木筏已移除：老存档可能停在海面上，启动时强制回农场
   nowMs = Date.now();
   coinSeen = state.coins;
   seedDrawerOpen = !!state.seedDrawerOpen;
@@ -14141,12 +12454,10 @@ function init(){
   camY = (state.player.y - 16) - VH / 2;
   clampCamera();
   updateCamera(1);
-  applySceneUI();
   checkSeasonRollover();
   checkRealDateFest(nowMs);
   updateSeasonChip();
   settleExpeditions(true);
-  if (state.scene === 'raft') raftCatchUp();
 
   updateCoins();
   rebuildSeedbar();
@@ -14203,20 +12514,6 @@ function init(){
       BARN, PASTURE, SLAUGHTER, BARN_COST, SLAUGHTER_COST, MAX_ANIMALS, FEED_PRICE,
       ARENA, ARENA_LEVEL_REQ, ARENA_COST, ARENA_STAGES, ARENA_STAGE_COUNT,
       BATTLE_PETS, BATTLE_PET_BY_ID, PET_GEAR, ARENA_SKINS, ARENA_DECORS, BONDS,
-      switchScene, openRaft, renderRaftPanel, raftCastLine, raftReel, startRaftEvent,
-      raftFilterTick, raftCatchUp, raftAdd, raftTake, raftOpenChest, raftExpand,
-      raftMatCap, raftCollectFloater, raftSpawnFloater,
-      raftUpgradeFilter, raftUpgradeRod, raftUpgradeSail, raftUpgradeCabin,
-      raftUpgradeGreenhouse, raftBuildAt, raftPlantAt, raftHarvestPlot,
-      raftAqTick, raftAqClaim, raftAqUpgrade, raftAqToggle,
-      raftAutoFishTick, raftAutoFishUpgrade, raftAutoFishToggle,
-      get raftPlayer(){ return raftPlayer; },
-      get raftFloaters(){ return raftFloaters; },
-      get raftCast(){ return raftCast; },
-      get raftLayout(){ return raftLayout; },
-      RAFT_ITEMS, RAFT_ITEM_BY_ID, RAFT_BUILDINGS, RAFT_BUILDING_BY_ID, RAFT_KELP_CROPS,
-      RAFT_FILTER_LEVELS, RAFT_ROD_LEVELS, RAFT_EXPANSIONS, RAFT_SALVAGE_POOL, RAFT_FISH_TABLE,
-      RAFT_AQ_UPGRADES, RAFT_AUTO_FISH_COST, RAFT_AUTO_FISH_INTERVALS,
       SEASONS, SEASON_MS, SOIL_TYPES, currentSeason, inSeason, checkSeasonRollover,
       soilTick, upgradeSoil, sendAnimalExpedition, settleExpeditions, claimExpedition,
       openFarm, renderFarm, rebuildSeedbar, updateSeasonChip, renderShop,
