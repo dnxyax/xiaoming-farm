@@ -60,7 +60,9 @@
     overflow:hidden;
     user-select:none;
     -webkit-user-select:none;
-    touch-action:none;
+    /* 不能写 none：部分手机浏览器会连弹窗里的列表一起锁死，商店/背包就划不动了。
+       地图画布和摇杆各自单独设为 none，页面本身 overflow:hidden 也不会被拖动。 */
+    touch-action:manipulation;
     overscroll-behavior:none;
   }
   #app{position:fixed;inset:0;overflow:hidden;background:#243a1e;}
@@ -598,7 +600,7 @@
     position:relative;top:2px;
   }
   .tab.on{background:var(--cream);color:var(--ink);box-shadow:0 -3px 0 #fffdf5 inset;top:0;}
-  .modal-body{padding:12px;overflow-y:auto;flex:1;background:var(--cream);min-height:180px;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+  .modal-body{padding:12px;overflow-y:auto;flex:1;background:var(--cream);min-height:180px;touch-action:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
 
   /* ---------- 我的小屋 ---------- */
   .house-tabs{display:flex;gap:6px;padding:10px 12px 0;background:var(--cream);}
@@ -1000,7 +1002,7 @@
   .battle-energy .pips{display:flex;gap:3px;align-items:center;}
   .battle-energy .pip{width:17px;height:10px;border:2px solid var(--ink);border-radius:3px;background:#e6d6b8;display:inline-block;}
   .battle-energy .pip.on{background:linear-gradient(#ffe27a,#f2b12b);}
-  .battle-log{height:84px;overflow-y:auto;background:#fffdf5;padding:7px 10px;font-size:11.5px;font-weight:700;line-height:1.55;color:#5a3a22;touch-action:pan-y;}
+  .battle-log{height:84px;overflow-y:auto;background:#fffdf5;padding:7px 10px;font-size:11.5px;font-weight:700;line-height:1.55;color:#5a3a22;touch-action:auto;}
   .battle-log .ln{margin-bottom:1px;}
   .battle-log .good{color:#4f7a2b;}
   .battle-log .bad{color:#b0432c;}
@@ -1202,6 +1204,27 @@ body.force-landscape-rev #app{
 }
 body.force-landscape .rotate-tip,
 body.force-landscape-rev .rotate-tip{display:none !important;}
+/* 手动横屏时 vh 仍等于竖屏高度，所有按视口高度算尺寸的弹窗都要换算成 100vw（=画面高度） */
+body.force-landscape #app .modal,
+body.force-landscape-rev #app .modal{
+  width:min(760px,94%);
+  max-height:calc(100vw - 28px);
+}
+body.force-landscape #app .battle-modal,
+body.force-landscape-rev #app .battle-modal{max-height:calc(100vw - 20px);}
+body.force-landscape #app .modal-body,
+body.force-landscape-rev #app .modal-body{min-height:0;}
+/* touch-action 是按屏幕方向判定的：横屏后 pan-y 会挡住手势，统一交回浏览器 */
+body.force-landscape #app .modal-body,
+body.force-landscape-rev #app .modal-body,
+body.force-landscape #app .battle-log,
+body.force-landscape-rev #app .battle-log,
+body.force-landscape #app .tabs,
+body.force-landscape-rev #app .tabs{touch-action:auto;}
+body.force-landscape #app .seed-drawer,
+body.force-landscape-rev #app .seed-drawer{width:min(56vh,420px);max-height:46vw;}
+body.force-landscape #app .toast,
+body.force-landscape-rev #app .toast{max-width:80vh;}
 
 </style>
 </head>
