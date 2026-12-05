@@ -486,8 +486,10 @@
   }
   .fish-panel.show{display:block;animation:fishIn .2s ease both;}
   @keyframes fishIn{from{opacity:0;transform:translate(-50%,-6px) scale(.98)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+  .fish-meta{font-size:10.5px;font-weight:700;color:#8fd6f0;opacity:.95;margin-bottom:4px;letter-spacing:.2px;}
   .fish-meter{display:none;position:relative;height:18px;margin-top:9px;background:#20465a;border:2px solid #0f2c3a;border-radius:4px;overflow:hidden;}
   .fish-zone{position:absolute;top:0;bottom:0;background:#8fdc70;opacity:.85;}
+  .fish-perfect{position:absolute;top:0;bottom:0;background:#ffe9a0;opacity:.9;box-shadow:inset 0 0 0 1px #fffbe8;}
   .fish-cursor{position:absolute;top:-2px;bottom:-2px;width:4px;background:#fff6df;box-shadow:0 0 0 2px #3b2414;}
 
   /* ---------- 背包 ---------- */
@@ -593,7 +595,7 @@
     box-shadow:0 2px 0 #b88a63;white-space:nowrap;
   }
   .home-btn:active{transform:translateY(2px);box-shadow:none;}
-  .tabs{display:flex;gap:6px;padding:10px 12px 0;background:var(--cream);touch-action:none;overflow-x:auto;scrollbar-width:none;}
+  .tabs{display:flex;gap:6px;padding:10px 12px 0;background:var(--cream);touch-action:none;overflow-x:auto;scrollbar-width:none;flex:0 0 auto;}
   .tab{
     flex:1;padding:9px 6px 8px;border:3px solid var(--ink);border-bottom:none;border-radius:5px 5px 0 0;
     background:#ead4ab;font-weight:800;font-size:14px;cursor:pointer;color:#7a5a34;font-family:inherit;
@@ -603,7 +605,7 @@
   .modal-body{padding:12px;overflow-y:auto;flex:1;background:var(--cream);min-height:180px;touch-action:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
 
   /* ---------- 我的小屋 ---------- */
-  .house-tabs{display:flex;gap:6px;padding:10px 12px 0;background:var(--cream);}
+  .house-tabs{display:flex;gap:6px;padding:10px 12px 0;background:var(--cream);flex:0 0 auto;}
   .house-tab{
     flex:1;padding:9px 4px 8px;border:3px solid var(--ink);border-bottom:none;border-radius:5px 5px 0 0;
     background:#ead4ab;font-weight:800;font-size:13px;cursor:pointer;color:#7a5a34;font-family:inherit;
@@ -1189,6 +1191,22 @@
   .tab{font-size:12px;padding:8px 3px 7px;}
 }
 
+/* ================= v1.5 钓具页（鱼竿 / 鱼饵 / 鱼王榜） ================= */
+.bait-list{display:flex;flex-direction:column;gap:7px;}
+.bait-card{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;
+  border:3px solid #b99a6c;border-radius:6px;background:#fffdf5;box-shadow:2px 2px 0 rgba(59,36,20,.10);cursor:pointer;}
+.bait-card.on{border-color:#3f7fa8;background:#eaf6ff;box-shadow:0 0 0 2px #bfe4f7 inset;}
+.bait-card.off{opacity:.55;}
+.bait-card .bc-nm{font-size:12.5px;font-weight:900;color:#4a2d15;display:flex;align-items:center;gap:6px;}
+.bait-card .bc-on{background:#3f7fa8;color:#fff;border-radius:3px;padding:0 5px;font-size:10px;font-weight:700;}
+.bait-card .bc-desc{font-size:11px;color:#7a5a34;margin-top:2px;line-height:1.5;}
+.bait-card .bc-buy{flex:0 0 auto;font-size:10.5px;line-height:1.25;padding:5px 8px;display:flex;flex-direction:column;align-items:center;gap:1px;}
+.bait-card .bc-buy svg{width:12px;height:12px;vertical-align:-1px;}
+.fish-rec{display:flex;flex-direction:column;gap:3px;}
+.fr-row{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;padding:2px 4px;border-bottom:1px dashed #e3d3b6;}
+.fr-row .fr-nm{font-weight:900;}
+.fr-row .fr-v{color:#7a5a34;font-weight:700;}
+
 /* ================= v1.4 手动横屏（手机锁定竖屏/内置浏览器不转时用） ================= */
 body.force-landscape #app{
   top:0;left:0;right:auto;bottom:auto;
@@ -1419,9 +1437,11 @@ body.force-landscape-rev #app .toast{max-width:80vh;}
     <div class="season-chip" id="seasonChip"><span class="g" id="seasonGlyph">芽</span><span id="seasonLabel">春天</span><span class="t" id="seasonClock">20:00</span></div>
     <div class="season-chip weather-chip" id="weatherChip"><span class="g" id="weatherGlyph">晴</span><span id="weatherLabel">晴天</span><span class="t" id="weatherClock">1:30</span></div>
     <div class="fish-panel" id="fishPanel">
+      <div class="fish-meta" id="fishMeta"></div>
       <div class="fish-text" id="fishText">浮标入水…</div>
       <div class="fish-meter" id="fishMeter">
         <div class="fish-zone" id="fishZone"></div>
+        <div class="fish-perfect" id="fishPerfect"></div>
         <div class="fish-cursor" id="fishCursor"></div>
       </div>
     </div>
@@ -1562,6 +1582,7 @@ body.force-landscape-rev #app .toast{max-width:80vh;}
       <div class="tabs">
         <button class="tab on" data-tab="seeds">种子</button>
         <button class="tab" data-tab="items">道具</button>
+        <button class="tab" data-tab="gear">钓具</button>
         <button class="tab" data-tab="land">农田</button>
         <button class="tab" data-tab="decor">装扮</button>
         <button class="tab" data-tab="market">行情</button>
@@ -2134,19 +2155,25 @@ const HOE_LEVELS = [
   {level:4, name:'钻石锄头', mult:1.40, cost:3600, desc:'作物生长效率 +40%'}
 ];
 
-/* ---------- 鱼种 ---------- */
+/* ---------- 鱼种 ----------
+   water: pond 池塘 / stream 小溪 / both 都有
+   night: 夜里权重倍率（没有这一项表示不受昼夜影响） */
 const FISH = [
-  {id:'crucian',  name:'小鲫鱼', value:25,   rarity:0, weight:26},
-  {id:'loach',    name:'泥鳅',   value:35,   rarity:0, weight:20},
-  {id:'carp',     name:'鲤鱼',   value:60,   rarity:0, weight:16},
-  {id:'bass',     name:'鲈鱼',   value:100,  rarity:1, weight:12},
-  {id:'trout',    name:'鳟鱼',   value:150,  rarity:1, weight:9},
-  {id:'koi',      name:'锦鲤',   value:260,  rarity:1, weight:6},
-  {id:'eel',      name:'鳗鱼',   value:380,  rarity:2, weight:4},
-  {id:'puffer',   name:'河豚',   value:560,  rarity:2, weight:2.5},
-  {id:'arowana',  name:'金龙鱼', value:900,  rarity:3, weight:1},
-  {id:'moonfish', name:'月光鱼', value:1500, rarity:3, weight:0.4},
-  {id:'starfish', name:'星辉鱼', value:2400, rarity:3, weight:0.1}
+  {id:'crucian',  name:'小鲫鱼', value:25,   rarity:0, weight:26, water:'pond'},
+  {id:'loach',    name:'泥鳅',   value:35,   rarity:0, weight:20, water:'both'},
+  {id:'streamer', name:'溪哥',   value:45,   rarity:0, weight:22, water:'stream'},
+  {id:'carp',     name:'鲤鱼',   value:60,   rarity:0, weight:16, water:'pond'},
+  {id:'goby',     name:'石斑鱼', value:90,   rarity:1, weight:13, water:'stream'},
+  {id:'bass',     name:'鲈鱼',   value:100,  rarity:1, weight:12, water:'pond'},
+  {id:'trout',    name:'鳟鱼',   value:150,  rarity:1, weight:9,  water:'both'},
+  {id:'koi',      name:'锦鲤',   value:260,  rarity:1, weight:6,  water:'pond'},
+  {id:'eel',      name:'鳗鱼',   value:380,  rarity:2, weight:4,  water:'both'},
+  {id:'puffer',   name:'河豚',   value:560,  rarity:2, weight:2.5,water:'pond'},
+  {id:'salamander',name:'娃娃鱼',value:700,  rarity:2, weight:1.6,water:'stream', night:1.9},
+  {id:'arowana',  name:'金龙鱼', value:900,  rarity:3, weight:1,  water:'pond'},
+  {id:'dragonet', name:'溪龙',   value:1200, rarity:3, weight:0.7,water:'stream'},
+  {id:'moonfish', name:'月光鱼', value:1500, rarity:3, weight:0.4,water:'pond', night:4.2},
+  {id:'starfish', name:'星辉鱼', value:2400, rarity:3, weight:0.1,water:'both', night:2.6}
 ];
 const FISH_BY_ID = {};
 FISH.forEach(f => FISH_BY_ID[f.id] = f);
@@ -2154,8 +2181,42 @@ const FISH_WEIGHT_TOTAL = FISH.reduce((s, f) => s + f.weight, 0);
 const FISH_COLORS = {
   crucian:'#9fb7c9', loach:'#8a6a3a', carp:'#d9a24a', bass:'#7f9a63', trout:'#c97a6a',
   koi:'#f08a4a', eel:'#5a6a4a', puffer:'#d9c26a', arowana:'#e8c25a', moonfish:'#a8c8f0',
-  starfish:'#f0a8c8'
+  starfish:'#f0a8c8', streamer:'#8fb0c8', goby:'#7d6a52', salamander:'#6a5a4a', dragonet:'#6fc0b0'
 };
+
+/* ---------- 鱼竿（4 级） ---------- */
+const RODS = [
+  {lv:1, name:'竹竿',     cost:0,     zone:0.20, rare:0.00, wait:1.00, big:0.00, desc:'最朴素的竹竿，钓钓池塘里的小鱼够用'},
+  {lv:2, name:'玻璃钢竿', cost:1200,  zone:0.25, rare:0.15, wait:0.90, big:0.01, desc:'绿区变宽、咬钩更快，稀有鱼更容易上钩'},
+  {lv:3, name:'碳素竿',   cost:4200,  zone:0.30, rare:0.35, wait:0.80, big:0.02, desc:'收线稳、手感轻，珍稀鱼出现率明显提升'},
+  {lv:4, name:'龙纹竿',   cost:12000, zone:0.34, rare:0.60, wait:0.70, big:0.04, desc:'传说钓竿：传说鱼与大物概率大幅提升'}
+];
+function rodLv(){ return clamp(Math.floor(+((state && state.rodLv) || 1)), 1, RODS.length); }
+function rodDef(){ return RODS[rodLv() - 1]; }
+function rodNext(){ const lv = rodLv(); return lv >= RODS.length ? null : RODS[lv]; }
+
+/* ---------- 鱼饵（4 种） ---------- */
+const BAITS = [
+  {id:'none',   name:'空钩',   cost:0,   wait:1.00, rare:1.0, big:0.00, desc:'什么都不挂，慢一点但免费'},
+  {id:'worm',   name:'蚯蚓',   cost:20,  wait:0.60, rare:1.15,big:0.00, desc:'咬钩等待 -40%，新手首选'},
+  {id:'shrimp', name:'虾饵',   cost:120, wait:0.95, rare:2.30,big:0.02, desc:'稀有鱼权重 ×2.3'},
+  {id:'secret', name:'秘制饵', cost:420, wait:0.88, rare:3.80,big:0.07, desc:'稀有 ×3.8，更容易碰上巨物'}
+];
+const BAIT_BY_ID = {};
+BAITS.forEach(b => BAIT_BY_ID[b.id] = b);
+function baitStock(id){
+  if (!state.bait || !state.bait.stock) return 0;
+  return Math.max(0, Math.floor(state.bait.stock[id] || 0));
+}
+function baitSelId(){
+  const id = (state.bait && state.bait.sel) || 'none';
+  return BAIT_BY_ID[id] ? id : 'none';
+}
+function baitSel(){
+  const id = baitSelId();
+  if (id !== 'none' && baitStock(id) <= 0) return BAIT_BY_ID.none;
+  return BAIT_BY_ID[id];
+}
 const FISH_RARITY = [
   {name:'普通', color:'#7f9a63'},
   {name:'稀有', color:'#5a9fd0'},
@@ -2456,6 +2517,10 @@ function freshState(){
     hoeLevel: 1,
     fish: {},
     fishCaught: 0,
+    rodLv: 1,
+    bait: {sel: 'none', stock: {worm: 0, shrimp: 0, secret: 0}},
+    fishRec: {},
+    fishStats: {perfect: 0, streak: 0, bestStreak: 0, big: 0, chests: 0, junk: 0},
     pet: null,
     pets: [],
     achievements: {},
@@ -2744,6 +2809,26 @@ function applySaveRaw(raw){
       else state.fish[id] = Math.max(0, Math.floor(+state.fish[id] || 0));
     });
     state.fishCaught = Math.max(0, Math.floor(+state.fishCaught || 0));
+    /* ---- v1.5 钓鱼系统存档兼容（鱼竿 / 鱼饵 / 鱼王记录）---- */
+    state.rodLv = clamp(Math.floor(+state.rodLv || 1), 1, RODS.length);
+    state.bait = (state.bait && typeof state.bait === 'object') ? state.bait : {sel: 'none', stock: {}};
+    state.bait.stock = (state.bait.stock && typeof state.bait.stock === 'object') ? state.bait.stock : {};
+    state.bait.sel = BAIT_BY_ID[state.bait.sel] ? state.bait.sel : 'none';
+    Object.keys(state.bait.stock).forEach(id => {
+      if (!BAIT_BY_ID[id] || id === 'none') delete state.bait.stock[id];
+      else state.bait.stock[id] = Math.max(0, Math.floor(+state.bait.stock[id] || 0));
+    });
+    state.fishRec = (state.fishRec && typeof state.fishRec === 'object') ? state.fishRec : {};
+    Object.keys(state.fishRec).forEach(id => {
+      const r = state.fishRec[id];
+      if (!FISH_BY_ID[id] || !r || typeof r !== 'object') { delete state.fishRec[id]; return; }
+      state.fishRec[id] = {n: Math.max(0, Math.floor(+r.n || 0)), cm: Math.max(0, Math.round(+r.cm || 0))};
+    });
+    state.fishStats = Object.assign({perfect: 0, streak: 0, bestStreak: 0, big: 0, chests: 0, junk: 0},
+      (state.fishStats && typeof state.fishStats === 'object') ? state.fishStats : {});
+    ['perfect', 'streak', 'bestStreak', 'big', 'chests', 'junk'].forEach(k => {
+      state.fishStats[k] = Math.max(0, Math.floor(+state.fishStats[k] || 0));
+    });
     state.pets = Array.isArray(state.pets)
       ? Array.from(new Set(state.pets.filter(id => PET_BY_ID[id]))) : [];
     if (!PET_BY_ID[state.pet] || state.pets.indexOf(state.pet) < 0) state.pet = null;
@@ -3233,6 +3318,9 @@ const ACHIEVEMENTS = [
   {id:'harvest30', name:'丰收满仓',   desc:'累计收获 30 次',       goal:30,  val:() => state.stats.harvested || 0},
   {id:'fish1',     name:'钓鱼新手',   desc:'累计钓上 1 条鱼',      goal:1,   val:() => state.fishCaught || 0},
   {id:'fish40',    name:'钓鱼达人',   desc:'累计钓上 40 条鱼',     goal:40,  val:() => state.fishCaught || 0},
+  {id:'fishPerfect',name:'稳稳的手',  desc:'完美收线 10 次',       goal:10,  val:() => (state.fishStats && state.fishStats.perfect) || 0},
+  {id:'fishBig',   name:'巨物猎人',   desc:'钓上 1 条巨物',        goal:1,   val:() => (state.fishStats && state.fishStats.big) || 0},
+  {id:'fishAll',   name:'鱼类全图鉴', desc:'收齐全部鱼种',         goal:FISH.length, val:() => FISH.filter(f => state.codex && state.codex.fish && state.codex.fish[f.id]).length},
   {id:'adopt1',    name:'牧场初体验', desc:'领养第一只动物',       goal:1,   val:() => state.stats.adopted || 0},
   {id:'adopt6',    name:'六畜兴旺',   desc:'累计领养 6 只动物',    goal:6,   val:() => state.stats.adopted || 0},
   {id:'produce30', name:'农产大户',   desc:'牧场累计产出 30 份',   goal:30,  val:() => state.stats.productsMade || 0},
@@ -6385,26 +6473,32 @@ function renderBag(){
   } else if (bagTab === 'fish'){
     const kinds = FISH.filter(f => (state.fish[f.id] || 0) > 0).length;
     const totalGain = FISH.reduce((s, f) => s + (state.fish[f.id] || 0) * Math.round(f.value * petFishMult()), 0);
+    const fs = state.fishStats || {};
     const sum = document.createElement('div');
     sum.className = 'bag-summary';
-    sum.innerHTML = `<span class="bag-sum">累计钓鱼 <b>${state.fishCaught}</b> 条</span><span class="bag-sum">鱼种 <b>${kinds}</b> / ${FISH.length}</span><span class="bag-sum">鱼获总价值 <b>${totalGain}</b> 金币</span>`;
+    sum.innerHTML = `<span class="bag-sum">累计钓鱼 <b>${state.fishCaught}</b> 条</span><span class="bag-sum">鱼种 <b>${kinds}</b> / ${FISH.length}</span><span class="bag-sum">鱼获总价值 <b>${totalGain}</b> 金币</span>` +
+      `<span class="bag-sum">完美 <b>${fs.perfect || 0}</b> 次</span><span class="bag-sum">巨物 <b>${fs.big || 0}</b> 条</span>`;
     body.appendChild(sum);
     const grid = document.createElement('div');
     grid.className = 'bag-grid';
     FISH.slice().sort((a, b) => b.rarity - a.rarity || b.value - a.value).forEach(f => {
       const n = state.fish[f.id] || 0;
       const rar = fishRarity(f);
+      const rec = (state.fishRec && state.fishRec[f.id]) || null;
+      const where = f.water === 'stream' ? '小溪' : (f.water === 'both' ? '都行' : '池塘');
       grid.appendChild(bagCard(
         c => renderFishIcon(c, f),
         `${f.name} <span class="bag-rarity" style="background:${rar.color}">${rar.name}</span>`,
-        `单价 ${Math.round(f.value * petFishMult())} 金币`,
+        `单价 ${Math.round(f.value * petFishMult())} 金币 · ${where}${rec && rec.cm ? '<br>最大 ' + rec.cm + 'cm' : ''}`,
         '×' + n, n <= 0
       ));
     });
     body.appendChild(grid);
     const tips = document.createElement('div');
     tips.className = 'tips';
-    tips.innerHTML = '走到池塘边按动作键钓鱼；咬钩时按「收竿」，再在指针进入绿区时按「停」。鱼按稀有度自动卖成金币，鱼获记录会一直保留。';
+    tips.innerHTML = '走到池塘、小溪或小木桥上按动作键抛竿：<b>池塘</b>出常见鱼，<b>小溪</b>有自己的溪流鱼（溪哥、石斑、娃娃鱼、溪龙），<b>木桥</b>下咬钩更快、稀有鱼更多。<br>' +
+      '咬钩后按「收竿」开始收线，指针进绿区时按「停」；停在正中间金色带就是<b>完美收线</b>，收益 ×1.8，连击最多叠到 ×2.2。<br>' +
+      '鱼竿、鱼饵在商店「钓具」页：好竿子绿区更宽、稀有更多；虾饵和秘制饵能明显提高稀有与巨物概率。偶尔还会钓上沉木箱（直接给金币）或一团水草（空手）。';
     body.appendChild(tips);
   } else if (bagTab === 'produce'){
     const total = productsValue();
@@ -6496,24 +6590,40 @@ function renderBag(){
 }
 
 /* ================= 钓鱼 ================= */
-let fishing = {active:false, phase:'idle', biteAt:0, biteUntil:0, pos:0, dir:1, zone:0.4, zoneW:0.24, startedAt:0,
-  fish:null, fishVisible:false, nearShown:false, bobber:null};
-function pickFish(){
-  let r = Math.random() * FISH_WEIGHT_TOTAL;
-  for (let i = 0; i < FISH.length; i++){
-    r -= FISH[i].weight;
-    if (r <= 0) return FISH[i];
+let fishing = {active:false, phase:'idle', biteAt:0, biteUntil:0, pos:0, dir:1, zone:0.4, zoneW:0.22, startedAt:0,
+  fish:null, fishVisible:false, nearShown:false, bobber:null,
+  spot:null, bait:null, size:1, big:false};
+
+/* ---- 钓点：池塘 / 小溪 / 小木桥 ---- */
+function fishingSpot(){
+  const pt = tileAt(state.player.x, state.player.y);
+  const onBridge = isBridge(pt.x, pt.y);
+  let pondScore = 0, streamScore = 0;
+  for (let dy = -4; dy <= 4; dy++){
+    for (let dx = -4; dx <= 4; dx++){
+      const d = Math.abs(dx) + Math.abs(dy);
+      if (d > 5) continue;
+      const tx = pt.x + dx, ty = pt.y + dy;
+      if (isPond(tx, ty)) pondScore += (6 - d);
+      else if (isStream(tx, ty)) streamScore += (6 - d);
+    }
   }
-  return FISH[0];
+  const kind = streamScore > pondScore ? 'stream' : 'pond';
+  return {
+    kind,
+    bridge: onBridge,
+    name: onBridge ? '小木桥' : (kind === 'stream' ? '小溪' : '池塘'),
+    rareMult: onBridge ? 1.35 : 1
+  };
 }
-function nearestPondPoint(){
+function nearestWaterPoint(){
   const pt = tileAt(state.player.x, state.player.y);
   let best = null, bestD = Infinity;
   let farthest = null, farD = 0;
   for (let dy = -5; dy <= 5; dy++){
     for (let dx = -5; dx <= 5; dx++){
       const tx = pt.x + dx, ty = pt.y + dy;
-      if (!isPond(tx, ty)) continue;
+      if (!isWaterTile(tx, ty)) continue;
       const cx = (tx + 0.5) * TILE, cy = (ty + 0.5) * TILE;
       const d = Math.hypot(cx - state.player.x, cy - state.player.y);
       if (d > farD){ farD = d; farthest = {x: cx, y: cy}; }
@@ -6522,10 +6632,65 @@ function nearestPondPoint(){
   }
   return best || farthest;
 }
+/* ---- 按钓点 / 鱼竿 / 鱼饵 / 昼夜 / 季节算权重 ---- */
+function fishWeight(f, spot){
+  if (!f) return 0;
+  const rod = rodDef();
+  const bait = fishing.bait || baitSel();
+  const night = lightLevel < 0.42;
+  const allow = spot.bridge
+    ? (f.water === 'stream' || f.water === 'both')
+    : (f.water === 'both' || f.water === spot.kind);
+  if (!allow) return 0;
+  let w = f.weight;
+  if (f.rarity >= 1) w *= (1 + rod.rare * 1.8) * (bait.rare || 1);
+  if (!spot.bridge && f.water === 'both') w *= 0.8;
+  if (f.night) w *= night ? f.night : 0.3;
+  const sid = currentSeason().id;
+  if (sid === 'winter' && f.water === 'stream') w *= 0.55;
+  else if (sid === 'spring' && f.water === 'stream') w *= 1.15;
+  if (spot.rareMult > 1 && f.rarity >= 1) w *= spot.rareMult;
+  return w;
+}
+function pickFish(spot){
+  spot = spot || fishingSpot();
+  const pool = FISH.map(f => ({f, w: fishWeight(f, spot)})).filter(x => x.w > 0);
+  if (!pool.length) return FISH[0];
+  const total = pool.reduce((s, x) => s + x.w, 0);
+  let r = Math.random() * total;
+  for (const x of pool){ r -= x.w; if (r <= 0) return x.f; }
+  return pool[pool.length - 1].f;
+}
+function fishLenCm(f, size){
+  return Math.max(6, Math.round((10 + f.rarity * 7 + f.value / 60) * size));
+}
+function rollFishSize(f, bait){
+  const rod = rodDef();
+  const big = Math.random() < (0.02 + (bait.big || 0) + (rod.big || 0) + (f.rarity >= 2 ? 0.01 : 0));
+  const size = big ? 1.65 + Math.random() * 0.65 : 0.72 + Math.random() * 0.44;
+  return {size: Math.round(size * 100) / 100, big};
+}
+function fishMetaText(){
+  if (!fishing.active) return '';
+  const spot = fishing.spot;
+  const bait = fishing.bait || BAIT_BY_ID.none;
+  const st = state.fishStats || {};
+  const parts = [];
+  if (spot) parts.push(spot.name);
+  parts.push(rodDef().name);
+  parts.push(bait.name + (bait.id !== 'none' ? ' ×' + baitStock(bait.id) : ''));
+  if ((st.streak || 0) >= 2) parts.push('连击 ' + st.streak);
+  if (weatherId() === 'rain') parts.push('雨天鱼口好');
+  if (isNightNow()) parts.push('夜里');
+  return parts.join(' · ');
+}
+function isNightNow(){ return lightLevel < 0.42; }
 function showFishPanel(text){
   const panel = $('#fishPanel');
   if (!panel) return;
   $('#fishText').textContent = text;
+  const meta = $('#fishMeta');
+  if (meta) meta.textContent = fishMetaText();
   panel.classList.add('show');
   refreshFishMeter();
 }
@@ -6541,6 +6706,12 @@ function refreshFishMeter(){
   if (!reel) return;
   $('#fishZone').style.left = (fishing.zone * 100).toFixed(1) + '%';
   $('#fishZone').style.width = (fishing.zoneW * 100).toFixed(1) + '%';
+  const pw = fishing.zoneW * 0.36;
+  const pf = $('#fishPerfect');
+  if (pf){
+    pf.style.left = ((fishing.zone + fishing.zoneW / 2 - pw / 2) * 100).toFixed(1) + '%';
+    pf.style.width = (pw * 100).toFixed(1) + '%';
+  }
   $('#fishCursor').style.left = (fishing.pos * 100).toFixed(1) + '%';
 }
 function fishingActionInfo(){
@@ -6553,16 +6724,27 @@ function fishingActionInfo(){
 function startFishing(){
   if (fishing.active) return;
   const now = Date.now();
-  const bob = nearestPondPoint() || {x: state.player.x + (state.player.dir === 'left' ? -40 : 40), y: state.player.y - 4};
-  fishing = {active:true, phase:'wait', biteAt: now + rand(1500, 3800), biteUntil:0,
-    pos:0, dir:1, zone: rand(0.16, 0.58), zoneW:0.24, startedAt:0,
-    fish: pickFish(), fishVisible:false, nearShown:false,
-    bobber: {x: bob.x + rand(-8, 8), y: bob.y + rand(-4, 4)}};
+  const spot = fishingSpot();
+  const point = nearestWaterPoint() || {x: state.player.x + (state.player.dir === 'left' ? -40 : 40), y: state.player.y - 4};
+  const rod = rodDef();
+  const bait = baitSel();
+  if (bait.id !== 'none' && baitStock(bait.id) > 0){
+    state.bait.stock[bait.id] = baitStock(bait.id) - 1;
+  }
+  const fish = pickFish(spot);
+  const sizeRoll = rollFishSize(fish, bait);
+  const wid = weatherId();
+  const waitMult = rod.wait * (bait.wait || 1) * (wid === 'rain' ? 0.7 : (wid === 'storm' ? 1.2 : 1)) * (spot.bridge ? 0.85 : 1);
+  fishing = {active:true, phase:'wait', biteAt: now + Math.round(rand(1600, 4200) * waitMult), biteUntil:0,
+    pos:0, dir:1, zone: rand(0.12, 0.54), zoneW: rod.zone, startedAt:0,
+    fish, fishVisible:false, nearShown:false, spot, bait,
+    size: sizeRoll.size, big: sizeRoll.big,
+    bobber: {x: point.x + rand(-8, 8), y: point.y + rand(-4, 4)}};
   showFishPanel('浮标入水，耐心等鱼咬钩…');
   spawnParticles(fishing.bobber.x, fishing.bobber.y, 'water', 8);
   setPlayerExpr('focus', 1300);
   sfx('water');
-  toast('抛竿！浮标有动静时按「收竿」');
+  toast(`在${spot.name}抛竿！${bait.id !== 'none' ? '挂了' + bait.name + '，' : ''}浮标有动静时按「收竿」`);
 }
 function fishingAction(){
   const now = Date.now();
@@ -6579,40 +6761,96 @@ function fishingAction(){
   }
   if (fishing.phase === 'reel'){
     const center = fishing.zone + fishing.zoneW / 2;
-    if (Math.abs(fishing.pos - center) <= fishing.zoneW / 2) catchFish();
+    const dist = Math.abs(fishing.pos - center);
+    if (dist <= fishing.zoneW / 2) catchFish(dist <= fishing.zoneW * 0.18);
     else endFishing('差一点，鱼挣脱跑掉了');
   }
-}
-function catchFish(){
-  const f = (fishing && fishing.fish) || pickFish();
-  const rar = fishRarity(f);
-  const gain = Math.round(f.value * petFishMult());
-  state.coins += gain;
-  state.fish[f.id] = (state.fish[f.id] || 0) + 1;
-  state.fishCaught++;
-  codexMark('fish', f.id);
-  state.stats.earned += gain;
-  updateCoins(true);
-  spawnParticles(state.player.x, state.player.y - 10, 'coin', 12);
-  spawnFloat(state.player.x, state.player.y - 32, `+${gain} 金币`, '#a8e2ff');
-  spawnFloat(state.player.x, state.player.y - 50, `${rar.name}「${f.name}」`, rar.color);
-  setPlayerExpr('joy', 1800);
-  sfx('levelup');
-  PF.vibrate('medium');
-  toast(`钓到${rar.name}「${f.name}」！卖了 ${gain} 金币`, f.rarity >= 2 ? 'gold' : '');
-  endFishing('', true);
-  saveGame(true);
 }
 function endFishing(msg, quiet){
   fishing.active = false;
   fishing.phase = 'idle';
   fishing.fishVisible = false;
   fishing.bobber = null;
+  fishing.spot = null;
+  fishing.bait = null;
   hideFishPanel();
   if (!quiet && msg){
+    if (state.fishStats) state.fishStats.streak = 0;   // 跑了就断连击
     setPlayerExpr('annoyed', 1500);
     toast(msg);
   }
+}
+function fishChest(){
+  const gain = Math.round(rand(220, 820) * (1 + rodDef().rare * 0.3));
+  state.coins += gain;
+  state.stats.earned += gain;
+  if (!state.fishStats) state.fishStats = {perfect:0, streak:0, bestStreak:0, big:0, chests:0, junk:0};
+  state.fishStats.chests++;
+  updateCoins(true);
+  spawnParticles(state.player.x, state.player.y - 10, 'coin', 14);
+  spawnFloat(state.player.x, state.player.y - 32, `+${gain} 金币`, '#ffe08a');
+  spawnFloat(state.player.x, state.player.y - 50, '沉木箱', '#e8c25a');
+  setPlayerExpr('joy', 1600);
+  sfx('levelup');
+  PF.vibrate('medium');
+  toast(`钓上一只沉木箱，敲开里面有 ${gain} 金币！`, 'gold');
+  endFishing('', true);
+  saveGame(true);
+}
+function catchFish(perfect){
+  const f = (fishing && fishing.fish) || pickFish();
+  const rar = fishRarity(f);
+  const st = state.fishStats || (state.fishStats = {perfect:0, streak:0, bestStreak:0, big:0, chests:0, junk:0});
+  // 稀有事件：沉木箱 / 水草
+  const roll = Math.random();
+  if (roll < 0.045){ fishChest(); return; }
+  if (roll < 0.075){
+    st.junk++;
+    st.streak = 0;
+    spawnParticles(state.player.x, state.player.y - 10, 'leaf', 6);
+    toast('钓上来一团水草……空的，再来一竿');
+    endFishing('', true);
+    saveGame(true);
+    return;
+  }
+  if (perfect){
+    st.perfect++;
+    st.streak++;
+    if (st.streak > st.bestStreak) st.bestStreak = st.streak;
+  }else{
+    st.streak = 0;
+  }
+  const perfectMult = perfect ? (1.8 + Math.min(Math.max(st.streak - 1, 0), 5) * 0.08) : 1;
+  const size = fishing && fishing.size ? fishing.size : 1;
+  const big = !!(fishing && fishing.big);
+  const cm = fishLenCm(f, size);
+  const gain = Math.round(f.value * size * perfectMult * petFishMult());
+  state.coins += gain;
+  state.fish[f.id] = (state.fish[f.id] || 0) + 1;
+  state.fishCaught++;
+  if (big) st.big++;
+  if (!state.fishRec) state.fishRec = {};
+  const rec = state.fishRec[f.id] || {n: 0, cm: 0};
+  const newRec = cm > rec.cm;
+  state.fishRec[f.id] = {n: (rec.n || 0) + 1, cm: Math.max(rec.cm || 0, cm)};
+  codexMark('fish', f.id);
+  state.stats.earned += gain;
+  updateCoins(true);
+  spawnParticles(state.player.x, state.player.y - 10, 'coin', 12);
+  spawnFloat(state.player.x, state.player.y - 32, `+${gain} 金币`, '#a8e2ff');
+  spawnFloat(state.player.x, state.player.y - 50, `${rar.name}「${f.name}」${cm}cm`, rar.color);
+  if (perfect) spawnFloat(state.player.x, state.player.y - 66, `完美收线 ×${perfectMult.toFixed(1)}`, '#ffe08a');
+  setPlayerExpr('joy', 1800);
+  sfx('levelup');
+  PF.vibrate('medium');
+  const tags = [];
+  if (big) tags.push('巨物');
+  if (perfect) tags.push('完美');
+  if (newRec && rec.cm > 0) tags.push('新纪录');
+  toast(`钓到${rar.name}「${f.name}」${cm}cm${tags.length ? ' · ' + tags.join(' · ') : ''}！卖了 ${gain} 金币`,
+    (f.rarity >= 2 || big) ? 'gold' : '');
+  endFishing('', true);
+  saveGame(true);
 }
 
 /* ================= 锄头 ================= */
@@ -7555,6 +7793,115 @@ function renderInvest(body){
     grid.appendChild(cell);
   });
 }
+/* ================= 钓具（钓竿 / 鱼饵 / 鱼王榜） ================= */
+function upgradeRod(){
+  const next = rodNext();
+  if (!next){ toast('鱼竿已经满级啦'); return; }
+  if (state.coins < next.cost){
+    toast('金币不够，先攒一攒吧', 'warn');
+    sfx('error');
+    return;
+  }
+  state.coins -= next.cost;
+  state.rodLv = next.lv;
+  spawnParticles(state.player.x, state.player.y - 16, 'sparkle', 16);
+  spawnFloat(state.player.x, state.player.y - 34, next.name, '#8fd6f0');
+  sfx('levelup');
+  toast(`换上了${next.name}：${next.desc}`, 'gold');
+  updateCoins(true);
+  saveGame(true);
+  renderShop();
+}
+function buyBait(id, n){
+  const def = BAIT_BY_ID[id];
+  if (!def || id === 'none') return;
+  n = Math.max(1, Math.floor(n || 1));
+  const cost = def.cost * n;
+  if (state.coins < cost){
+    toast('金币不够，先攒一攒吧', 'warn');
+    sfx('error');
+    return;
+  }
+  state.coins -= cost;
+  state.bait.stock[id] = baitStock(id) + n;
+  sfx('buy');
+  toast(`买了 ${n} 个${def.name}，共 ${cost} 金币`);
+  updateCoins(true);
+  saveGame(true);
+  renderShop();
+}
+function setBait(id){
+  if (!BAIT_BY_ID[id]) return;
+  if (id !== 'none' && baitStock(id) <= 0){
+    toast('这个鱼饵用完了，先买几个吧', 'warn');
+    sfx('error');
+    return;
+  }
+  state.bait.sel = id;
+  sfx('click');
+  toast(id === 'none' ? '改回空钩，慢慢等' : `之后抛竿会用${BAIT_BY_ID[id].name}`);
+  saveGame(true);
+  renderShop();
+}
+function renderGear(body){
+  const lv = rodLv(), rod = rodDef(), next = rodNext();
+  const st = state.fishStats || {};
+  const wrap = document.createElement('div');
+  wrap.className = 'invest-wrap';
+  wrap.innerHTML =
+    `<div class="invest-card">
+      <div class="iv-head"><b>钓竿 · ${rod.name} Lv.${lv}/${RODS.length}</b><span class="iv-tag">${next ? '可升级' : '满级'}</span></div>
+      <p class="iv-desc">绿区宽度 <b>${Math.round(rod.zone * 100)}%</b> · 稀有加成 <b>+${Math.round(rod.rare * 100)}%</b> · 咬钩速度 <b>×${rod.wait}</b> · 巨物 +${Math.round(rod.big * 100)}%<br>
+      ${next ? `下一级 ${next.name}：绿区 ${Math.round(next.zone * 100)}%、稀有 +${Math.round(next.rare * 100)}%、咬钩 ×${next.wait}` : '已经是传说钓竿，剩下的看手感了'}</p>
+      <div class="iv-foot">
+        <span class="iv-price">${next ? `<svg><use href="#i-coin"/></svg>${next.cost}` : '满级'}</span>
+        <button class="pixel-btn primary" id="btnRod" ${(!next || state.coins < next.cost) ? 'disabled' : ''}>${next ? '升级钓竿' : '已满级'}</button>
+      </div>
+    </div>
+    <div class="soil-box">
+      <h4 class="soil-title">鱼饵<span class="hint" style="font-weight:700;font-size:11px;color:#9a7a52;margin-left:6px">抛竿自动消耗 1 个</span></h4>
+      <p class="soil-note">蚯蚓让鱼咬得快、虾饵招稀有大鱼、秘制饵专等巨物。点卡片切换，右边按钮买 1 个。</p>
+      <div class="bait-list" id="baitList"></div>
+    </div>
+    <div class="soil-box">
+      <h4 class="soil-title">鱼王榜 / 战绩</h4>
+      <p class="soil-note">完美收线：指针停在绿区正中的金色带里，收益 ×1.8，连击越高越赚（最高 ×2.2）。<br>
+      累计完美 <b>${st.perfect || 0}</b> 次 · 最佳连击 <b>${st.bestStreak || 0}</b> · 巨物 <b>${st.big || 0}</b> 条 · 沉木箱 <b>${st.chests || 0}</b> 只 · 水草 <b>${st.junk || 0}</b> 团</p>
+      <div class="fish-rec" id="fishRec"></div>
+    </div>`;
+  body.appendChild(wrap);
+  const rb = wrap.querySelector('#btnRod');
+  if (rb) rb.addEventListener('click', upgradeRod);
+  const list = wrap.querySelector('#baitList');
+  BAITS.forEach(b => {
+    const stock = b.id === 'none' ? 0 : baitStock(b.id);
+    const sel = baitSelId() === b.id && (b.id === 'none' || stock > 0);
+    const card = document.createElement('div');
+    card.className = 'bait-card' + (sel ? ' on' : '') + (b.id !== 'none' && stock <= 0 ? ' off' : '');
+    card.innerHTML =
+      `<div class="bc-main">
+        <div class="bc-nm">${b.name}${sel ? '<span class="bc-on">使用中</span>' : ''}</div>
+        <div class="bc-desc">${b.desc}${b.id === 'none' ? '' : ` · 剩 ${stock} 个`}</div>
+      </div>
+      ${b.id === 'none' ? '' : `<button class="pixel-btn bc-buy" data-bait-buy="${b.id}">买1个<br><svg><use href="#i-coin"/></svg>${b.cost}</button>`}`;
+    card.addEventListener('click', e => {
+      if (e.target.closest('[data-bait-buy]')) return;
+      setBait(b.id);
+    });
+    const buy = card.querySelector('[data-bait-buy]');
+    if (buy) buy.addEventListener('click', ev => { ev.stopPropagation(); buyBait(b.id, 1); });
+    list.appendChild(card);
+  });
+  const rec = wrap.querySelector('#fishRec');
+  const rows = FISH.slice().sort((a, b) => b.rarity - a.rarity || b.value - a.value)
+    .map(f => {
+      const r = (state.fishRec && state.fishRec[f.id]) || null;
+      const n = state.fish[f.id] || 0;
+      if (!n && !r) return '';
+      return `<div class="fr-row"><span class="fr-nm" style="color:${fishRarity(f).color}">${f.name}</span><span class="fr-v">${n} 条${r && r.cm ? ' · 最大 ' + r.cm + 'cm' : ''}</span></div>`;
+    }).filter(Boolean).join('');
+  rec.innerHTML = rows || '<div class="tips" style="margin:0">还没有记录，去水边钓两竿吧</div>';
+}
 function doAction(){
   if (Date.now() < actionCooldown) return;
   actionCooldown = Date.now() + 260;
@@ -8255,6 +8602,7 @@ function renderShop(){
   body.innerHTML = '';
   if (shopTab === 'market'){ renderMarket(body); return; }
   if (shopTab === 'invest'){ renderInvest(body); return; }
+  if (shopTab === 'gear'){ renderGear(body); return; }
   if (shopTab === 'seeds'){
     const grid = document.createElement('div');
     grid.className = 'shop-grid';
@@ -10363,7 +10711,8 @@ function renderGuide(){
       <b>浇水：</b>播种后浇一次水，生长速度翻倍。干着的作物也会慢慢长，但会慢一半。<br>
       <b>道具：</b>商店「道具」页能买肥料和农药。肥料让作物立刻多长 35%；农药清除虫害，并在 60 秒内不再招虫。<br>
       <b>虫害：</b>作物会随机生虫并停止生长，虫子还会向上下左右的邻田扩散。田里冒出红色感叹号时，走过去按动作键喷药，或用右下角农药按钮。<br>
-      <b>钓鱼：</b>走到池塘边按动作键抛竿；浮标咬钩时按「收竿」，再在指针进入绿色区域时按「停」，就能钓上鱼并自动换成金币。鱼种共 11 种，越稀有越值钱。<br>
+      <b>钓鱼：</b>走到池塘、小溪或小木桥上按动作键抛竿。三个钓点鱼种不同：池塘多是鲫鱼、鲤鱼、锦鲤、金龙鱼；小溪是溪哥、石斑鱼、娃娃鱼、溪龙；木桥下咬钩更快、稀有鱼更爱来。咬钩时按「收竿」，再在指针进入绿区时按「停」；停在正中金色带是<b>完美收线</b>，收益 ×1.8，连击最高叠到 ×2.2。<br>
+      <b>钓具：</b>商店「钓具」页有 4 级鱼竿（竹竿 → 玻璃钢 → 碳素 → 龙纹，绿区更宽、稀有与巨物更多）和 4 种鱼饵（空钩免费，蚯蚓咬得快，虾饵招稀有，秘制饵专等巨物，抛竿自动消耗 1 个）。每条鱼都有随机尺寸，刷新纪录会提示，鱼王榜也在这一页。偶尔会钩上沉木箱（直接给金币）或一团水草（空手）。<br>
       <b>锄头：</b>青铜 → 铁 → 黄金 → 钻石，可在商店道具页升级，等级越高所有作物长得越快。<br>
       <b>宠物：</b>走进小屋打开「宠物」页领养，宠物会跟着你，并各带一点小加成。<br>
       <b>畜牧：</b>走到畜舍门口按动作键：先花 ${BARN_COST} 金币建畜舍与围栏，再领养鸡、兔、羊、猪、牛。动物必须喂饲料（商店道具页或牧场里购买）才会按时间产出蛋、兔毛、羊毛、牛奶、松露；饿了会停止产出。长大的动物可送进屠宰场，获得鲜肉和金币；农产在背包「农产」页一键卖出。<br>
@@ -13796,6 +14145,10 @@ function init(){
       // v1.3 庄园投资
       buyPrestige, hireHand, handTick, handLeftMs, renderInvest, prestigeLv, prestigeCost,
       prestigeSellMult, prestigeGrowthMult, HAND_PRICE, HAND_MS, PRESTIGE_MAX,
+      // v1.5 钓鱼玩法
+      startFishing, fishingAction, catchFish, endFishing, fishingSpot, pickFish, nearestWaterPoint,
+      rodDef, rodNext, rodLv, upgradeRod, renderGear, buyBait, setBait, baitStock, baitSel, fishLenCm,
+      RODS, BAITS, BAIT_BY_ID, FISH,
       CROP_BY_ID, ITEM_BY_ID, PRODUCT_BY_ID, FISH_BY_ID, RARITY, PLOT_COUNT, SAVE_VERSION, SAVE_BACKUP_COUNT,
       get expeditions(){ return state.expeditions; },
       get chickens(){ return chickens; },
