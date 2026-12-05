@@ -595,13 +595,14 @@
     box-shadow:0 2px 0 #b88a63;white-space:nowrap;
   }
   .home-btn:active{transform:translateY(2px);box-shadow:none;}
-  .tabs{display:flex;gap:6px;padding:10px 12px 0;background:var(--cream);touch-action:none;overflow-x:auto;scrollbar-width:none;flex:0 0 auto;}
+  .tabs{display:flex;gap:6px;padding:10px 12px 0;background:var(--cream);touch-action:none;overflow-x:auto;scrollbar-width:none;flex:0 0 auto;position:relative;z-index:5;}
   .tab{
     flex:1;padding:9px 6px 8px;border:3px solid var(--ink);border-bottom:none;border-radius:5px 5px 0 0;
     background:#ead4ab;font-weight:800;font-size:14px;cursor:pointer;color:#7a5a34;font-family:inherit;
     position:relative;top:2px;
   }
   .tab.on{background:var(--cream);color:var(--ink);box-shadow:0 -3px 0 #fffdf5 inset;top:0;}
+  .tabs .tab{min-width:0;}
   .modal-body{padding:12px;overflow-y:auto;flex:1;background:var(--cream);min-height:180px;touch-action:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
 
   /* ---------- 我的小屋 ---------- */
@@ -1187,8 +1188,8 @@
   .invest-card .iv-desc{font-size:11px;margin-bottom:6px;}
 }
 @media (max-width:420px){
-  .tabs{gap:4px;padding:8px 8px 0;}
-  .tab{font-size:12px;padding:8px 3px 7px;}
+  .tabs{gap:3px;padding:8px 6px 0;}
+  .tab{font-size:11.5px;padding:8px 2px 7px;}
 }
 
 /* ================= v1.5 钓具页（鱼竿 / 鱼饵 / 鱼王榜） ================= */
@@ -1236,6 +1237,48 @@
 }
 body.force-landscape .pond-grid,body.force-landscape-rev .pond-grid,
 body.force-landscape .fry-list,body.force-landscape-rev .fry-list{grid-template-columns:repeat(3,1fr);}
+
+/* ================= v1.7 玩乐页：摇奖机 / 烟花 / 地标 ================= */
+.lot-box{background:#3b2414;border:3px solid #6b4a2a;border-radius:8px;padding:9px 8px;margin:6px 0 8px;}
+.lot-reels{display:flex;gap:7px;justify-content:center;}
+.lot-cell{width:58px;height:52px;background:#fff8e6;border:3px solid #b99a6c;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -4px 0 rgba(107,74,42,.18);}
+.lot-cell.hit{border-color:#ffd45e;box-shadow:0 0 0 3px rgba(255,212,94,.55), inset 0 -4px 0 rgba(107,74,42,.18);
+  animation:lotPop .42s ease;}
+@keyframes lotPop{0%{transform:scale(.86)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.lot-face{width:34px;height:34px;border-radius:7px;background:var(--fc,#e0a83a);color:#fff8e6;
+  font-size:18px;font-weight:900;display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);}
+.lot-result{min-height:34px;margin-top:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;}
+.lot-hint{font-size:11px;color:#c9a97a;font-weight:700;text-align:center;line-height:1.4;}
+.lot-win{font-size:14px;font-weight:900;color:var(--wc,#ffd45e);text-align:center;
+  text-shadow:0 2px 0 rgba(0,0,0,.35);animation:lotPop .4s ease;}
+.lot-ten{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;}
+.lot-chip{font-size:10.5px;font-weight:900;color:#3b2414;background:var(--wc,#e0a83a);
+  border-radius:4px;padding:2px 4px;line-height:1.4;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lot-btns{display:flex;gap:8px;}
+.lot-btns .pixel-btn{flex:1 1 0;font-size:12px;line-height:1.3;padding:7px 4px;position:relative;}
+.lot-btns svg{width:13px;height:13px;vertical-align:-2px;}
+.lot-save{position:absolute;top:-8px;right:-4px;background:#e2604a;color:#fff;font-size:9px;
+  border-radius:4px;padding:0 4px;font-weight:900;}
+.fire-row{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.fire-count{font-size:11.5px;color:#7a5a34;font-weight:900;}
+.fire-row .pixel-btn{font-size:11.5px;line-height:1.3;padding:6px 10px;text-align:center;}
+.fire-row svg{width:12px;height:12px;vertical-align:-2px;}
+.lm-list{display:flex;flex-direction:column;gap:7px;}
+.lm-row{padding:7px 9px;border:3px solid #b99a6c;border-radius:6px;background:#fffdf5;
+  box-shadow:2px 2px 0 rgba(59,36,20,.10);}
+.lm-row.built{border-color:#5f9e6d;background:#f3fbf1;}
+.lm-row.locked{opacity:.62;}
+.lm-nm{font-size:12.5px;font-weight:900;color:#4a2d15;display:flex;align-items:center;gap:6px;}
+.lm-ok{background:#5f9e6d;color:#fff;border-radius:3px;padding:0 5px;font-size:10px;}
+.lm-lock{background:#c9b28b;color:#fff;border-radius:3px;padding:0 5px;font-size:10px;}
+.lm-next{background:#e0a83a;color:#fff;border-radius:3px;padding:0 5px;font-size:10px;}
+.lm-desc{font-size:11px;color:#7a5a34;line-height:1.5;margin-top:3px;}
+.lm-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px;}
+.lm-price{font-size:11.5px;font-weight:900;color:#a8781e;display:flex;align-items:center;gap:2px;}
+.lm-price svg{width:12px;height:12px;}
+.lm-foot .pixel-btn{font-size:11px;padding:5px 12px;}
 
 .fr-row{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;padding:2px 4px;border-bottom:1px dashed #e3d3b6;}
 .fr-row .fr-nm{font-weight:900;}
@@ -1617,6 +1660,7 @@ body.force-landscape-rev #app .toast{max-width:80vh;}
         <button class="tab on" data-tab="seeds">种子</button>
         <button class="tab" data-tab="items">道具</button>
         <button class="tab" data-tab="gear">钓具</button>
+        <button class="tab" data-tab="fun">玩乐</button>
         <button class="tab" data-tab="land">农田</button>
         <button class="tab" data-tab="decor">装扮</button>
         <button class="tab" data-tab="market">行情</button>
@@ -2334,7 +2378,7 @@ function pondHarvest(i){
   const bonus = 1 + Math.min(s.fed || 0, 3) * 0.05;
   const size = Math.round((1.05 + Math.random() * 0.40) * bonus * 100) / 100;
   const cm = fishLenCm(f, size);
-  const gain = Math.round(f.value * size * (fry.mult || 1.2) * petFishMult());
+  const gain = Math.round(f.value * size * (fry.mult || 1.2) * petFishMult() * landmarkFishMult());
   state.coins += gain;
   state.fish[f.id] = (state.fish[f.id] || 0) + 1;
   state.fishCaught++;
@@ -2368,6 +2412,197 @@ function buyLamp(){
   spawnParticles(state.player.x, state.player.y - 16, 'sparkle', 14);
   sfx('levelup');
   toast('夜钓灯点亮：夜里稀有鱼更多、咬钩更快', 'gold');
+  updateCoins(true);
+  saveGame(true);
+  renderShop();
+}
+
+/* ================= 玩乐：幸运摇奖机 / 庄园地标 / 烟花秀 ================= */
+const LOT_SINGLE = 1500;
+const LOT_TEN = 12000;
+const LOT_POOL = [
+  {id:'c500',  w:18, kind:'coin',  amt:500,   name:'500 金币',  color:'#b07b34'},
+  {id:'c1200', w:14, kind:'coin',  amt:1200,  name:'1200 金币', color:'#c9843a'},
+  {id:'c3000', w:9,  kind:'coin',  amt:3000,  name:'3000 金币', color:'#d99a3f'},
+  {id:'c8000', w:4,  kind:'coin',  amt:8000,  name:'8000 金币', color:'#e0a83a'},
+  {id:'jack',  w:1,  kind:'coin',  amt:18888, name:'头奖 18888 金币', color:'#f0b64a'},
+  {id:'fert',  w:8,  kind:'item',  item:'fertilizer', n:5, name:'肥料 ×5'},
+  {id:'feed',  w:8,  kind:'item',  item:'feed',       n:8, name:'饲料 ×8'},
+  {id:'pest',  w:6,  kind:'item',  item:'pesticide',  n:3, name:'农药 ×3'},
+  {id:'can',   w:5,  kind:'item',  item:'can',        n:1, name:'洒水壶 ×1'},
+  {id:'seed',  w:8,  kind:'seed',  n:4, name:'稀有种子 ×4'},
+  {id:'snack', w:9,  kind:'snack', n:3, name:'宠物零食 ×3'},
+  {id:'fish',  w:6,  kind:'fish',  name:'稀有鱼一尾'},
+  {id:'mut',   w:4,  kind:'mutant', n:2, name:'变异种子 ×2'}
+];
+const LOT_W_TOTAL = LOT_POOL.reduce((s, x) => s + x.w, 0);
+const LANDMARKS = [
+  {id:'fountain', name:'喷泉广场',   cost:8000,  sell:0.03, grow:0,    fish:0,    desc:'广场喷泉，作物与鱼获售价 +3%'},
+  {id:'mill',     name:'大观景风车', cost:18000, sell:0,    grow:0.05, fish:0,    desc:'风车带动水车，作物生长 +5%'},
+  {id:'clock',    name:'农场钟楼',   cost:38000, sell:0.04, grow:0,    fish:0.06, desc:'整点报时，售价 +4%、钓鱼收益 +6%'},
+  {id:'balloon',  name:'热气球码头', cost:88000, sell:0.05, grow:0.06, fish:0.04, desc:'俯瞰全农场：生长 +6%、售价 +5%、钓鱼 +4%'},
+  {id:'sky',      name:'天空花园',   cost:168000, sell:0.06, grow:0.06, fish:0.06, desc:'压轴巨作：售价 +6%、生长 +6%、钓鱼 +6%'}
+];
+const FIREWORK_COST = 2000;
+const FIREWORK_BOOST = 1.25;
+const FIREWORK_CHARGES = 3;
+function funState(){
+  if (!state.fun || typeof state.fun !== 'object') state.fun = {};
+  const f = state.fun;
+  f.draws = Math.max(0, Math.floor(+f.draws || 0));
+  f.jackpots = Math.max(0, Math.floor(+f.jackpots || 0));
+  f.landmarks = clamp(Math.floor(+f.landmarks || 0), 0, LANDMARKS.length);
+  f.fireworkBoost = Math.max(0, Math.floor(+f.fireworkBoost || 0));
+  f.fireworks = Math.max(0, Math.floor(+f.fireworks || 0));
+  return f;
+}
+function landmarkCount(){ return funState().landmarks; }
+function landmarkBonus(key){
+  let sum = 0;
+  for (let i = 0; i < landmarkCount(); i++) sum += (LANDMARKS[i][key] || 0);
+  return sum;
+}
+function landmarkSellMult(){ return 1 + landmarkBonus('sell'); }
+function landmarkGrowMult(){ return 1 + landmarkBonus('grow'); }
+function landmarkFishMult(){ return 1 + landmarkBonus('fish'); }
+function fireworkSellPending(){ return funState().fireworkBoost; }
+function lotterySeeds(){
+  const pool = CROPS.filter(c => c.rarity >= 2);
+  const list = pool.length ? pool : CROPS;
+  return list[Math.floor(Math.random() * list.length)];
+}
+function lotteryFish(){
+  const list = ['puffer', 'arowana', 'moonfish', 'starfish'];
+  const f = FISH_BY_ID[list[Math.floor(Math.random() * list.length)]] || FISH[0];
+  return f;
+}
+function pickLottery(){
+  let r = Math.random() * LOT_W_TOTAL;
+  for (const it of LOT_POOL){
+    r -= it.w;
+    if (r <= 0) return it;
+  }
+  return LOT_POOL[0];
+}
+function grantLottery(it){
+  const out = {name: it.name, color: it.color || '#7a5a34', id: it.id, kind: it.kind, amount: it.amt || 0};
+  if (it.kind === 'coin'){
+    state.coins += it.amt;
+    state.stats.earned += it.amt;
+    out.icon = 'coin';
+    out.amount = it.amt;
+  }else if (it.kind === 'item'){
+    if (!state.items) state.items = {};
+    state.items[it.item] = countItem(it.item) + it.n;
+    out.icon = 'item';
+    out.name = `${ITEM_BY_ID[it.item] ? ITEM_BY_ID[it.item].name : '道具'} ×${it.n}`;
+  }else if (it.kind === 'snack'){
+    state.petSnacks = Math.max(0, Math.floor(+state.petSnacks || 0)) + it.n;
+    out.icon = 'snack';
+  }else if (it.kind === 'seed'){
+    const def = lotterySeeds();
+    addSeeds(def.id, it.n);
+    out.icon = 'seed';
+    out.name = `${def.name}种子 ×${it.n}`;
+    out.color = def.rarity >= 2 ? '#b07ad0' : '#5a9fd0';
+  }else if (it.kind === 'mutant'){
+    const def = lotterySeeds();
+    for (let i = 0; i < it.n; i++) harvestMutantSeed(def.id);
+    out.icon = 'mutant';
+    out.name = `${def.name}变异种子 ×${it.n}`;
+    out.color = '#b07ad0';
+  }else if (it.kind === 'fish'){
+    const f = lotteryFish();
+    state.fish[f.id] = (state.fish[f.id] || 0) + 1;
+    state.fishCaught++;
+    const cm = fishLenCm(f, Math.round((1.1 + Math.random() * 0.5) * 100) / 100);
+    if (!state.fishRec) state.fishRec = {};
+    const rec = state.fishRec[f.id] || {n: 0, cm: 0};
+    state.fishRec[f.id] = {n: (rec.n || 0) + 1, cm: Math.max(rec.cm || 0, cm)};
+    codexMark('fish', f.id);
+    out.icon = 'fish';
+    out.name = `${f.name} ${cm}cm`;
+    out.color = fishRarity(f).color;
+  }
+  if (it.id === 'jack'){
+    const st = funState();
+    st.jackpots++;
+  }
+  return out;
+}
+function drawLottery(times){
+  const f = funState();
+  const cost = times >= 10 ? LOT_TEN : LOT_SINGLE * times;
+  if (state.coins < cost){
+    toast('金币不够，摇奖机要吃币的', 'warn');
+    sfx('error');
+    return null;
+  }
+  state.coins -= cost;
+  const results = [];
+  for (let i = 0; i < times; i++) results.push(grantLottery(pickLottery()));
+  if (times >= 10){
+    // 十连保底：全是 500/1200 时，把最后一抽补到 3000
+    const bad = results.length && results.every(r => r.id === 'c500' || r.id === 'c1200');
+    if (bad){
+      const last = results[results.length - 1];
+      state.coins += Math.max(0, 3000 - (last.amount || 0));
+      results[results.length - 1] = {name:'3000 金币（保底）', color:'#d99a3f', id:'c3000', kind:'coin', icon:'coin', amount:3000};
+    }
+  }
+  f.draws += times;
+  updateCoins(true);
+  saveGame(true);
+  return results;
+}
+function rollLottery(){
+  if (lotBusy) return;
+  const out = drawLottery(1);
+  if (out) lotteryAnimate(out[0]);
+}
+function rollLotteryTen(){
+  if (lotBusy) return;
+  const out = drawLottery(10);
+  if (out) lotteryTenShow(out);
+}
+function buildLandmark(i){
+  const f = funState();
+  const def = LANDMARKS[i];
+  if (!def) return;
+  if (i < f.landmarks){ toast('这座地标已经建好了'); return; }
+  if (i > f.landmarks){ toast('先建好前一座地标吧'); sfx('error'); return; }
+  if (state.coins < def.cost){
+    toast('金币不够，再攒一攒', 'warn');
+    sfx('error');
+    return;
+  }
+  state.coins -= def.cost;
+  f.landmarks = i + 1;
+  spawnParticles(state.player.x, state.player.y - 20, 'sparkle', 26);
+  spawnFloat(state.player.x, state.player.y - 40, `建成「${def.name}」`, '#ffe08a');
+  sfx('levelup');
+  toast(`${def.name}建成！${def.desc}`, 'gold');
+  updateCoins(true);
+  saveGame(true);
+  renderShop();
+}
+function launchFireworks(){
+  const f = funState();
+  if (state.coins < FIREWORK_COST){
+    toast('金币不够放烟花', 'warn');
+    sfx('error');
+    return;
+  }
+  state.coins -= FIREWORK_COST;
+  f.fireworks++;
+  f.fireworkBoost = Math.min(12, f.fireworkBoost + FIREWORK_CHARGES);
+  const px = state.player.x, py = state.player.y;
+  for (let k = 0; k < 5; k++){
+    spawnParticles(px + (Math.random() - 0.5) * 120, py - 40 - Math.random() * 60, 'sparkle', 16);
+  }
+  spawnFloat(px, py - 60, `烟花 ×${FIREWORK_CHARGES}`, '#ffd6e2');
+  sfx('levelup');
+  toast(`放了一场烟花！接下来 ${FIREWORK_CHARGES} 次收获售价 +25%`, 'gold');
   updateCoins(true);
   saveGame(true);
   renderShop();
@@ -2677,6 +2912,7 @@ function freshState(){
     fishRec: {},
     fishStats: {perfect: 0, streak: 0, bestStreak: 0, big: 0, chests: 0, junk: 0},
     pond: {slots: [], lamp: false, fry: 'crucian', total: 0},
+    fun: {draws: 0, jackpots: 0, landmarks: 0, fireworkBoost: 0, fireworks: 0},
     pet: null,
     pets: [],
     achievements: {},
@@ -3001,6 +3237,13 @@ function applySaveRaw(raw){
       pondClean.push({id: s.id, startAt, readyAt, fed: clamp(Math.floor(+s.fed || 0), 0, 3)});
     }
     state.pond.slots = pondClean;
+    /* ---- v1.7 玩乐（摇奖机 / 地标 / 烟花）存档兼容 ---- */
+    if (!state.fun || typeof state.fun !== 'object') state.fun = {};
+    state.fun.draws = Math.max(0, Math.floor(+state.fun.draws || 0));
+    state.fun.jackpots = Math.max(0, Math.floor(+state.fun.jackpots || 0));
+    state.fun.landmarks = clamp(Math.floor(+state.fun.landmarks || 0), 0, LANDMARKS.length);
+    state.fun.fireworkBoost = clamp(Math.floor(+state.fun.fireworkBoost || 0), 0, 12);
+    state.fun.fireworks = Math.max(0, Math.floor(+state.fun.fireworks || 0));
     state.pets = Array.isArray(state.pets)
       ? Array.from(new Set(state.pets.filter(id => PET_BY_ID[id]))) : [];
     if (!PET_BY_ID[state.pet] || state.pets.indexOf(state.pet) < 0) state.pet = null;
@@ -3426,7 +3669,7 @@ function battlePetStamina(id){ return clamp(Math.floor(battlePetState(id).stamin
 function growthRate(crop, plot){
   const soil = plot ? soilOf(plot).grow : 1;
   const sandyDry = (plot && plot.soil === 'sand' && !crop.watered) ? 0.75 : 1;
-  return (crop.watered ? 1 : 0.5) * soil * sandyDry * seasonGrowthMult() * weatherGrowthMult() * houseGrowthMult() * hoeGrowthMult() * petGrowthMult() * prestigeGrowthMult();
+  return (crop.watered ? 1 : 0.5) * soil * sandyDry * seasonGrowthMult() * weatherGrowthMult() * houseGrowthMult() * hoeGrowthMult() * petGrowthMult() * prestigeGrowthMult() * landmarkGrowMult();
 }
 function cropGrowMs(c){
   const def = CROP_BY_ID[c.id];
@@ -7017,7 +7260,7 @@ function catchFish(perfect){
   const size = fishing && fishing.size ? fishing.size : 1;
   const big = !!(fishing && fishing.big);
   const cm = fishLenCm(f, size);
-  const gain = Math.round(f.value * size * perfectMult * petFishMult());
+  const gain = Math.round(f.value * size * perfectMult * petFishMult() * landmarkFishMult());
   state.coins += gain;
   state.fish[f.id] = (state.fish[f.id] || 0) + 1;
   state.fishCaught++;
@@ -7773,13 +8016,19 @@ function harvestPlot(i, silent){
     return -1;
   }
   const mutated = harvestMutant || Math.random() < mutantChance(plot);
-  let gain = Math.round(marketUnitPrice(def, now) * houseSellMult() * petSellMult() * prestigeSellMult() * prestigeSellMult() * (mutated ? MUTANT_SELL_MULT : 1));
+  let gain = Math.round(marketUnitPrice(def, now) * houseSellMult() * petSellMult() * prestigeSellMult() * prestigeSellMult() * landmarkSellMult() * (mutated ? MUTANT_SELL_MULT : 1));
   let double = false;
   let springBonus = false;
   const boosted = state.buffs.sellUntil > now;
   if (boosted) gain *= 2;
   if ((state.buffs.moodUntil || 0) > now) gain = Math.round(gain * 1.1); // 艺人小曲的心情加成
   if (state.charms > 0) gain = Math.round(gain * (1 + 0.02 * Math.min(5, state.charms))); // 星尘护符永久加成
+  let fireworkBonus = false;
+  if (state.fun && (state.fun.fireworkBoost || 0) > 0){
+    gain = Math.round(gain * FIREWORK_BOOST);
+    state.fun.fireworkBoost--;
+    fireworkBonus = true;
+  }
   if (Math.random() < 0.10){
     gain *= 2;
     double = true;
@@ -7804,6 +8053,7 @@ function harvestPlot(i, silent){
   spawnParticles(c.x, c.y, 'coin', 14);
   spawnParticles(c.x, c.y - 4, 'sparkle', mutated ? 16 : 8);
   spawnFloat(c.x, c.y - 22, (mutated ? '✦+' : '+') + gain, mutated ? '#ffd45e' : (double ? '#ffe27a' : '#fff2b0'));
+  if (fireworkBonus && !silent) spawnFloat(c.x, c.y - 40, '烟花加成 +25%', '#ffd6e2');
   if (!silent){
     setPlayerExpr('joy', 1500);
     sfx('harvest');
@@ -8171,9 +8421,6 @@ function renderGear(body){
   if (pondTimer) clearInterval(pondTimer);
   tickPond();
   pondTimer = setInterval(tickPond, 500);
-  if (pondTimer) clearInterval(pondTimer);
-  tickPond();
-  pondTimer = setInterval(tickPond, 500);
   const rec = wrap.querySelector('#fishRec');
   const rows = FISH.slice().sort((a, b) => b.rarity - a.rarity || b.value - a.value)
     .map(f => {
@@ -8183,6 +8430,142 @@ function renderGear(body){
       return `<div class="fr-row"><span class="fr-nm" style="color:${fishRarity(f).color}">${f.name}</span><span class="fr-v">${n} 条${r && r.cm ? ' · 最大 ' + r.cm + 'cm' : ''}</span></div>`;
     }).filter(Boolean).join('');
   rec.innerHTML = rows || '<div class="tips" style="margin:0">还没有记录，去水边钓两竿吧</div>';
+}
+
+/* ================= 玩乐页：摇奖机 / 地标 / 烟花 ================= */
+const LOT_FACE = {
+  coin:  {t:'币', c:'#e0a83a'},
+  item:  {t:'饵', c:'#7fb46a'},
+  seed:  {t:'种', c:'#63a94b'},
+  snack: {t:'零', c:'#e08fae'},
+  fish:  {t:'鱼', c:'#5a9fd0'},
+  mutant:{t:'变', c:'#b07ad0'}
+};
+let lotDom = null;
+let lotBusy = false;
+function lotRefreshChrome(){
+  if (!lotDom) return;
+  if (lotDom.tag) lotDom.tag.textContent = `已摇 ${funState().draws} 次`;
+  if (lotDom.one) lotDom.one.disabled = state.coins < LOT_SINGLE;
+  if (lotDom.ten) lotDom.ten.disabled = state.coins < LOT_TEN;
+}
+function lotFaceHTML(kind){
+  const fa = LOT_FACE[kind] || LOT_FACE.coin;
+  return `<span class="lot-face" style="--fc:${fa.c}">${fa.t}</span>`;
+}
+function lotteryAnimate(result){
+  if (!lotDom || lotBusy) return;
+  lotBusy = true;
+  const cells = lotDom.cells, box = lotDom.result;
+  lotDom.cells.forEach(c => c.classList.remove('hit'));
+  if (lotDom.reels) lotDom.reels.style.display = 'flex';
+  box.innerHTML = '<div class="lot-hint">摇奖中……</div>';
+  const keys = Object.keys(LOT_FACE);
+  const spin = setInterval(() => {
+    lotDom.cells.forEach(c => { if (c) c.innerHTML = lotFaceHTML(keys[Math.floor(Math.random() * keys.length)]); });
+  }, 70);
+  setTimeout(() => {
+    clearInterval(spin);
+    if (!document.body.contains(box)){ lotBusy = false; return; }
+    const others = keys.filter(k => k !== result.kind);
+    const pick = () => others[Math.floor(Math.random() * others.length)];
+    cells[0].innerHTML = lotFaceHTML(pick());
+    cells[1].innerHTML = lotFaceHTML(result.kind);
+    cells[2].innerHTML = lotFaceHTML(pick());
+    cells[1].classList.add('hit');
+    box.innerHTML = `<div class="lot-win" style="--wc:${result.color}">${result.name}</div>`;
+    if (result.id === 'jack'){
+      for (let k = 0; k < 4; k++) spawnParticles(state.player.x + (Math.random() - 0.5) * 100, state.player.y - 30 - Math.random() * 50, 'coin', 12);
+      toast('头奖！18888 金币到手', 'gold');
+      sfx('levelup');
+    }else{
+      sfx(result.kind === 'coin' && result.amount >= 8000 ? 'levelup' : 'buy');
+    }
+    lotRefreshChrome();
+    lotBusy = false;
+  }, 1050);
+}
+function lotteryTenShow(list){
+  if (!lotDom) return;
+  const coinTotal = list.reduce((s, r) => s + (r.kind === 'coin' ? r.amount : 0), 0);
+  if (lotDom.reels) lotDom.reels.style.display = 'none';
+  lotDom.result.innerHTML =
+    `<div class="lot-ten">${list.map(r => `<span class="lot-chip" style="--wc:${r.color}">${r.name}</span>`).join('')}</div>` +
+    `<div class="lot-hint">十连返 ${coinTotal} 金币，其它奖励已自动入账</div>`;
+  lotRefreshChrome();
+  sfx('levelup');
+}
+function renderFun(body){
+  const f = funState();
+  const lv = f.landmarks;
+  const next = LANDMARKS[lv] || null;
+  const wrap = document.createElement('div');
+  wrap.className = 'invest-wrap';
+  wrap.innerHTML =
+    `<div class="invest-card">
+      <div class="iv-head"><b>幸运摇奖机</b><span class="iv-tag">已摇 ${f.draws} 次</span></div>
+      <p class="iv-desc">投币摇一次，奖池从 500 金币到 <b>18888 头奖</b>，还有稀有种子、变异种子、宠物零食和稀有鱼。十连有保底，不会全是小奖。</p>
+      <div class="lot-box">
+        <div class="lot-reels">
+          <div class="lot-cell">${lotFaceHTML('coin')}</div>
+          <div class="lot-cell">${lotFaceHTML('fish')}</div>
+          <div class="lot-cell">${lotFaceHTML('seed')}</div>
+        </div>
+        <div class="lot-result" id="lotResult"><div class="lot-hint">头奖已开出 ${f.jackpots} 次</div></div>
+      </div>
+      <div class="lot-btns">
+        <button class="pixel-btn primary" id="lotOne" ${state.coins < LOT_SINGLE ? 'disabled' : ''}>摇一次<br><svg><use href="#i-coin"/></svg>${LOT_SINGLE}</button>
+        <button class="pixel-btn" id="lotTen" ${state.coins < LOT_TEN ? 'disabled' : ''}>十连<br><svg><use href="#i-coin"/></svg>${LOT_TEN}<span class="lot-save">省 ${LOT_SINGLE * 10 - LOT_TEN}</span></button>
+      </div>
+    </div>
+    <div class="soil-box">
+      <h4 class="soil-title">烟花秀<span class="hint" style="font-weight:700;font-size:11px;color:#9a7a52;margin-left:6px">剩余加成 ${f.fireworkBoost} 次</span></h4>
+      <p class="soil-note">花 ${FIREWORK_COST} 金币在农场放一场烟花：接下来 ${FIREWORK_CHARGES} 次收获的作物卖价 +25%，多放可以叠加上限 ${12} 次。纯烧钱图个热闹，也顺手回点本。</p>
+      <div class="fire-row">
+        <span class="fire-count">已放 ${f.fireworks} 场</span>
+        <button class="pixel-btn primary" id="btnFire" ${state.coins < FIREWORK_COST ? 'disabled' : ''}>放一场烟花<br><svg><use href="#i-coin"/></svg>${FIREWORK_COST}</button>
+      </div>
+    </div>
+    <div class="soil-box">
+      <h4 class="soil-title">庄园地标<span class="hint" style="font-weight:700;font-size:11px;color:#9a7a52;margin-left:6px">${lv}/${LANDMARKS.length} 座 · 永久加成</span></h4>
+      <p class="soil-note">按顺序建五座地标，越往后越气派也越贵：售价 +${Math.round(landmarkBonus('sell') * 100)}%、生长 +${Math.round(landmarkBonus('grow') * 100)}%、钓鱼 +${Math.round(landmarkBonus('fish') * 100)}%。建成永久生效。</p>
+      <div class="lm-list" id="lmList"></div>
+    </div>`;
+  body.appendChild(wrap);
+
+  lotDom = {
+    cells: [...wrap.querySelectorAll('.lot-cell')],
+    result: wrap.querySelector('#lotResult'),
+    reels: wrap.querySelector('.lot-reels'),
+    tag: wrap.querySelector('.invest-card .iv-tag'),
+    one: wrap.querySelector('#lotOne'),
+    ten: wrap.querySelector('#lotTen')
+  };
+  lotBusy = false;
+  const one = wrap.querySelector('#lotOne');
+  if (one) one.addEventListener('click', rollLottery);
+  const ten = wrap.querySelector('#lotTen');
+  if (ten) ten.addEventListener('click', rollLotteryTen);
+  const fire = wrap.querySelector('#btnFire');
+  if (fire) fire.addEventListener('click', launchFireworks);
+
+  const list = wrap.querySelector('#lmList');
+  LANDMARKS.forEach((def, i) => {
+    const built = i < lv;
+    const locked = i > lv;
+    const row = document.createElement('div');
+    row.className = 'lm-row' + (built ? ' built' : '') + (locked ? ' locked' : '');
+    row.innerHTML =
+      `<div class="lm-nm">${def.name}${built ? '<span class="lm-ok">已建成</span>' : (locked ? '<span class="lm-lock">待解锁</span>' : '<span class="lm-next">可建造</span>')}</div>
+      <div class="lm-desc">${def.desc}</div>
+      <div class="lm-foot">
+        <span class="lm-price">${built ? '已生效' : `<svg><use href="#i-coin"/></svg>${def.cost}`}</span>
+        ${built ? '' : `<button class="pixel-btn primary" data-lm="${i}" ${(locked || state.coins < def.cost) ? 'disabled' : ''}>${locked ? '先建上一座' : '建造'}</button>`}
+      </div>`;
+    const b = row.querySelector('[data-lm]');
+    if (b) b.addEventListener('click', () => buildLandmark(i));
+    list.appendChild(row);
+  });
 }
 function doAction(){
   if (Date.now() < actionCooldown) return;
@@ -8885,6 +9268,7 @@ function renderShop(){
   if (shopTab === 'market'){ renderMarket(body); return; }
   if (shopTab === 'invest'){ renderInvest(body); return; }
   if (shopTab === 'gear'){ renderGear(body); return; }
+  if (shopTab === 'fun'){ renderFun(body); return; }
   if (shopTab === 'seeds'){
     const grid = document.createElement('div');
     grid.className = 'shop-grid';
@@ -11004,6 +11388,7 @@ function renderGuide(){
       <b>我的小屋：</b>走到小屋门口按动作键，可以升级小屋、更换角色装扮和房屋外观；买过的都会保存，随时切回来。<br>
       <b>斗兽场：</b>农场右下角有块斗兽场空地。农场等级由日常劳作积累（收获、种植、养殖产出、钓鱼、屠宰都会加经验），达到 Lv.${ARENA_LEVEL_REQ} 并花 ${ARENA_COST} 金币就能修建。修好后可以带战宠闯关（含大肥毛毛虫、捣蛋萝卜怪两个 BOSS），也能参加三局两胜的轮盘赛。赢了拿斗兽币，换专属皮肤、场地装扮和宠物零食；作物也能加工成零食。战宠输了不会受伤，只会累垮，喂零食就能恢复。<br>
       <b>庄园投资：</b>商店「投资」页是花大钱的地方。庄园声望共 ${PRESTIGE_MAX} 级，每级永久 +4% 作物售价、+3% 生长速度，越往后越贵；雇农老李花 ${HAND_PRICE} 金币干 ${HAND_MS / 60000} 分钟，自动收获成熟作物并顺手浇水，可叠加到 ${HAND_MAX_MS / 60000} 分钟；农田深耕把单块地继续升级：肥沃黑土 → 深耕地（1200）→ 温室土（5000），长得更快、保水更久。<br>
+      <b>玩乐：</b>商店「玩乐」页金币多的时候去。幸运摇奖机 ${LOT_SINGLE} 金币一摇、${LOT_TEN} 十连（保底不亏太狠），奖池有 500～18888 金币、稀有种子、变异种子、宠物零食和稀有鱼；烟花秀 ${FIREWORK_COST} 金币放一场，接下来 3 次收获售价 +25%；庄园地标按顺序建五座（8000 / 18000 / 38000 / 88000 / 168000），永久提升售价、生长和钓鱼收益。<br>
       <b>一键农活：</b>右下角「一键收获播种」按钮：收获所有成熟作物，并用当前选中的种子把空田全部种好、浇好水；种子不够时会提示去商店补货。<br>
       <b>市场行情：</b>商店「行情」页可以看每种作物的实时价格和预测。价格随季节、供需、节日波动：集中抛售会压价，等一会儿会回升，囤货跨季卖 +35%，节日会暴涨（感恩节南瓜、万圣节、圣诞星空果……）。切到「囤货入库」模式后，收获的作物先存仓库，之后择机高价出售，低买高卖赚差价。<br>
       <b>探索地图：</b>农场东边是樱花林（深处藏着隐藏小花海），南边有小溪与小山坡；站在小木桥上也能钓鱼。夜里偶尔有流星雨，点「许愿」能收到小惊喜。四处走走，处处都是彩蛋。<br>
@@ -14436,6 +14821,10 @@ function init(){
       // v1.6 夜钓灯 / 鱼塘养殖
       buyLamp, hasLamp, pondStock, pondFeed, pondHarvest, pondFrySelect, pondState, pondSlot,
       pondSlotReady, POND_FRY, FRY_BY_ID, POND_SLOTS, LAMP_COST, LAMP_RARE_MULT, LAMP_WAIT_MULT,
+      // v1.7 玩乐
+      renderFun, drawLottery, rollLottery, pickLottery, buildLandmark, launchFireworks, funState,
+      landmarkCount, landmarkSellMult, landmarkGrowMult, landmarkFishMult,
+      LOT_SINGLE, LOT_TEN, LOT_POOL, LANDMARKS, FIREWORK_COST, FIREWORK_BOOST,
       CROP_BY_ID, ITEM_BY_ID, PRODUCT_BY_ID, FISH_BY_ID, RARITY, PLOT_COUNT, SAVE_VERSION, SAVE_BACKUP_COUNT,
       get expeditions(){ return state.expeditions; },
       get chickens(){ return chickens; },
