@@ -1203,6 +1203,40 @@
 .bait-card .bc-buy{flex:0 0 auto;font-size:10.5px;line-height:1.25;padding:5px 8px;display:flex;flex-direction:column;align-items:center;gap:1px;}
 .bait-card .bc-buy svg{width:12px;height:12px;vertical-align:-1px;}
 .fish-rec{display:flex;flex-direction:column;gap:3px;}
+/* ================= v1.6 鱼塘养殖 ================= */
+.fry-list{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px;}
+.fry-card{position:relative;min-width:0;padding:6px 7px 6px;border:3px solid #b99a6c;border-radius:6px;background:#fffdf5;
+  box-shadow:2px 2px 0 rgba(59,36,20,.10);cursor:pointer;transition:transform .1s;}
+.fry-card:active{transform:translateY(1px);}
+.fry-card.on{border-color:#3f7fa8;background:#eaf6ff;}
+.fry-card .fc-nm{font-size:12px;font-weight:900;color:#4a2d15;display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+.fry-card .fc-desc{font-size:10.5px;color:#7a5a34;line-height:1.45;margin-top:3px;padding-right:34px;}
+.fry-card .fc-cost{position:absolute;right:6px;bottom:6px;font-size:10.5px;font-weight:900;color:#a8781e;
+  display:flex;align-items:center;gap:1px;}
+.fry-card .fc-cost svg{width:11px;height:11px;}
+.fry-card.on .fc-cost{color:#2f6a92;}
+.pond-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.pond-slot{padding:6px 7px;border:3px solid #b99a6c;border-radius:6px;background:#fffdf5;
+  box-shadow:2px 2px 0 rgba(59,36,20,.10);display:flex;flex-direction:column;gap:4px;}
+.pond-slot.growing{border-color:#5f9e6d;background:#f3fbf1;}
+.pond-slot.ready{border-color:#e0a83a;background:#fff8e2;}
+.pss-head{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:#7a5a34;font-weight:900;}
+.pss-tag{background:#dfd0b4;color:#5a3c1e;border-radius:3px;padding:0 4px;font-size:9.5px;font-weight:700;}
+.pond-slot.growing .pss-tag{background:#5f9e6d;color:#fff;}
+.pond-slot.ready .pss-tag{background:#e0a83a;color:#fff;}
+.pss-nm{font-size:11px;color:#4a2d15;font-weight:700;min-height:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pss-bar{height:6px;border:2px solid #b99a6c;border-radius:3px;background:#efe3c8;overflow:hidden;}
+.pond-slot.growing .pss-bar{border-color:#5f9e6d;}
+.pond-slot.ready .pss-bar{border-color:#e0a83a;}
+.pss-bar i{display:block;height:100%;background:#8fbf6a;transition:width .4s linear;}
+.pond-slot.ready .pss-bar i{background:#f0b64a;}
+.pss-btn{font-size:10.5px;padding:4px 6px;width:100%;}
+@media (orientation:landscape){
+  .pond-grid,.fry-list{grid-template-columns:repeat(3,1fr);}
+}
+body.force-landscape .pond-grid,body.force-landscape-rev .pond-grid,
+body.force-landscape .fry-list,body.force-landscape-rev .fry-list{grid-template-columns:repeat(3,1fr);}
+
 .fr-row{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;padding:2px 4px;border-bottom:1px dashed #e3d3b6;}
 .fr-row .fr-nm{font-weight:900;}
 .fr-row .fr-v{color:#7a5a34;font-weight:700;}
@@ -2217,6 +2251,127 @@ function baitSel(){
   if (id !== 'none' && baitStock(id) <= 0) return BAIT_BY_ID.none;
   return BAIT_BY_ID[id];
 }
+
+/* ---------- 夜钓灯 & 鱼塘养殖 ---------- */
+const LAMP_COST = 2600;
+const LAMP_RARE_MULT = 1.6;      // 夜里稀有鱼权重
+const LAMP_WAIT_MULT = 0.78;     // 夜里咬钩更快
+const POND_SLOTS = 6;
+const POND_FRY = [
+  {id:'crucian', name:'鲫鱼苗', cost:25,   growMs:2.5 * 60000, mult:1.25, desc:'长得最快，练手稳赚'},
+  {id:'carp',    name:'鲤鱼苗', cost:70,   growMs:4 * 60000,   mult:1.30, desc:'个头大，卖价更高'},
+  {id:'koi',     name:'锦鲤苗', cost:300,  growMs:6.5 * 60000, mult:1.45, desc:'慢一些，价钱成倍翻'},
+  {id:'arowana', name:'金龙鱼苗', cost:1500, growMs:12 * 60000, mult:1.80, desc:'贵苗慢养，一条顶十竿'}
+];
+const FRY_BY_ID = {};
+POND_FRY.forEach(f => FRY_BY_ID[f.id] = f);
+function pondState(){
+  if (!state.pond || typeof state.pond !== 'object') state.pond = {slots: [], lamp: false, fry: 'crucian', total: 0};
+  if (!Array.isArray(state.pond.slots)) state.pond.slots = [];
+  while (state.pond.slots.length < POND_SLOTS) state.pond.slots.push(null);
+  if (state.pond.slots.length > POND_SLOTS) state.pond.slots.length = POND_SLOTS;
+  if (!FRY_BY_ID[state.pond.fry]) state.pond.fry = 'crucian';
+  return state.pond;
+}
+function hasLamp(){ const p = (state && state.pond) || null; return !!(p && p.lamp); }
+function pondSlot(i){
+  const p = pondState();
+  return p.slots[i] || null;
+}
+function pondSlotReady(s){ return !!s && Date.now() >= s.readyAt; }
+function pondFrySelect(id){
+  if (!FRY_BY_ID[id]) return;
+  const p = pondState();
+  p.fry = id;
+  sfx('click');
+  renderShop();
+}
+function pondStock(i){
+  const p = pondState();
+  if (p.slots[i]) return;
+  const fry = FRY_BY_ID[p.fry] || POND_FRY[0];
+  if (state.coins < fry.cost){
+    toast('金币不够买鱼苗，先攒一攒吧', 'warn');
+    sfx('error');
+    return;
+  }
+  state.coins -= fry.cost;
+  const now = Date.now();
+  p.slots[i] = {id: fry.id, startAt: now, readyAt: now + fry.growMs, fed: 0};
+  spawnFloat(state.player.x, state.player.y - 30, `投放${fry.name}`, '#8fd6f0');
+  sfx('buy');
+  toast(`往 ${i + 1} 号塘位放了${fry.name}，${fmtTime(Math.ceil(fry.growMs / 1000))}后能收`);
+  updateCoins(true);
+  saveGame(true);
+  renderShop();
+}
+function pondFeed(i){
+  const p = pondState();
+  const s = p.slots[i];
+  if (!s) return;
+  if (countItem('feed') <= 0){
+    toast('没有饲料了，商店「道具」页可以买', 'warn');
+    sfx('error');
+    return;
+  }
+  state.items.feed = countItem('feed') - 1;
+  const now = Date.now();
+  const left = Math.max(0, s.readyAt - now);
+  s.readyAt = now + Math.round(left * 0.65);
+  s.fed = (s.fed || 0) + 1;
+  spawnParticles(state.player.x, state.player.y - 12, 'leaf', 6);
+  sfx('water');
+  toast('撒了一把饲料，长得快了些');
+  saveGame(true);
+  renderShop();
+}
+function pondHarvest(i){
+  const p = pondState();
+  const s = p.slots[i];
+  if (!s || !pondSlotReady(s)) return;
+  const f = FISH_BY_ID[s.id] || FISH[0];
+  const fry = FRY_BY_ID[s.id] || POND_FRY[0];
+  const bonus = 1 + Math.min(s.fed || 0, 3) * 0.05;
+  const size = Math.round((1.05 + Math.random() * 0.40) * bonus * 100) / 100;
+  const cm = fishLenCm(f, size);
+  const gain = Math.round(f.value * size * (fry.mult || 1.2) * petFishMult());
+  state.coins += gain;
+  state.fish[f.id] = (state.fish[f.id] || 0) + 1;
+  state.fishCaught++;
+  state.stats.earned += gain;
+  if (!state.fishRec) state.fishRec = {};
+  const rec = state.fishRec[f.id] || {n: 0, cm: 0};
+  const newRec = cm > rec.cm;
+  state.fishRec[f.id] = {n: (rec.n || 0) + 1, cm: Math.max(rec.cm || 0, cm)};
+  codexMark('fish', f.id);
+  p.slots[i] = null;
+  p.total = (p.total || 0) + 1;
+  updateCoins(true);
+  spawnParticles(state.player.x, state.player.y - 10, 'coin', 10);
+  spawnFloat(state.player.x, state.player.y - 32, `+${gain} 金币`, '#a8e2ff');
+  spawnFloat(state.player.x, state.player.y - 50, `养成「${f.name}」${cm}cm`, fishRarity(f).color);
+  sfx('levelup');
+  toast(`收成一尾${f.name} ${cm}cm${newRec && rec.cm > 0 ? '（新纪录）' : ''}，卖了 ${gain} 金币`, 'gold');
+  saveGame(true);
+  renderShop();
+}
+function buyLamp(){
+  const p = pondState();
+  if (p.lamp){ toast('夜钓灯已经装好了'); return; }
+  if (state.coins < LAMP_COST){
+    toast('金币不够，先攒一攒吧', 'warn');
+    sfx('error');
+    return;
+  }
+  state.coins -= LAMP_COST;
+  p.lamp = true;
+  spawnParticles(state.player.x, state.player.y - 16, 'sparkle', 14);
+  sfx('levelup');
+  toast('夜钓灯点亮：夜里稀有鱼更多、咬钩更快', 'gold');
+  updateCoins(true);
+  saveGame(true);
+  renderShop();
+}
 const FISH_RARITY = [
   {name:'普通', color:'#7f9a63'},
   {name:'稀有', color:'#5a9fd0'},
@@ -2521,6 +2676,7 @@ function freshState(){
     bait: {sel: 'none', stock: {worm: 0, shrimp: 0, secret: 0}},
     fishRec: {},
     fishStats: {perfect: 0, streak: 0, bestStreak: 0, big: 0, chests: 0, junk: 0},
+    pond: {slots: [], lamp: false, fry: 'crucian', total: 0},
     pet: null,
     pets: [],
     achievements: {},
@@ -2829,6 +2985,22 @@ function applySaveRaw(raw){
     ['perfect', 'streak', 'bestStreak', 'big', 'chests', 'junk'].forEach(k => {
       state.fishStats[k] = Math.max(0, Math.floor(+state.fishStats[k] || 0));
     });
+    /* ---- v1.6 夜钓灯 / 鱼塘养殖存档兼容 ---- */
+    state.pond = (state.pond && typeof state.pond === 'object') ? state.pond : {slots: [], lamp: false, fry: 'crucian', total: 0};
+    state.pond.lamp = !!state.pond.lamp;
+    state.pond.fry = FRY_BY_ID[state.pond.fry] ? state.pond.fry : 'crucian';
+    state.pond.total = Math.max(0, Math.floor(+state.pond.total || 0));
+    const pondSlots = Array.isArray(state.pond.slots) ? state.pond.slots : [];
+    const pondClean = [];
+    for (let i = 0; i < POND_SLOTS; i++){
+      const s = pondSlots[i];
+      if (!s || !FISH_BY_ID[s.id]){ pondClean.push(null); continue; }
+      const fry = FRY_BY_ID[s.id] || POND_FRY[0];
+      const startAt = Math.max(0, +s.startAt || Date.now());
+      const readyAt = Math.max(startAt, +s.readyAt || (startAt + fry.growMs));
+      pondClean.push({id: s.id, startAt, readyAt, fed: clamp(Math.floor(+s.fed || 0), 0, 3)});
+    }
+    state.pond.slots = pondClean;
     state.pets = Array.isArray(state.pets)
       ? Array.from(new Set(state.pets.filter(id => PET_BY_ID[id]))) : [];
     if (!PET_BY_ID[state.pet] || state.pets.indexOf(state.pet) < 0) state.pet = null;
@@ -3986,6 +4158,22 @@ function drawFishingRig(t){
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
+  if (hasLamp() && isNightNow()){
+    // 夜钓灯：浮标上方一盏小灯，水里映出一圈暖光
+    try{
+      const g = ctx.createRadialGradient(bx, by - 2, 2, bx, by - 2, 48);
+      g.addColorStop(0, 'rgba(255,236,170,0.40)');
+      g.addColorStop(0.5, 'rgba(255,222,140,0.15)');
+      g.addColorStop(1, 'rgba(255,222,140,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(bx, by - 2, 48, 0, Math.PI * 2);
+      ctx.fill();
+      px(bx - 2, by - 24, 3, 9, '#7a4a22');
+      px(bx - 5, by - 31, 9, 8, '#ffe9a0');
+      px(bx - 4, by - 30, 7, 3, '#fffbe8');
+    }catch(e){}
+  }
   px(bx - 3, by - 4, 6, 4, '#fff6df');
   px(bx - 3, by - 8, 6, 4, '#e2604a');
   px(bx - 1, by - 10, 2, 2, '#3b2414');
@@ -6644,6 +6832,7 @@ function fishWeight(f, spot){
   if (!allow) return 0;
   let w = f.weight;
   if (f.rarity >= 1) w *= (1 + rod.rare * 1.8) * (bait.rare || 1);
+  if (f.rarity >= 1 && night && hasLamp()) w *= LAMP_RARE_MULT;   // 夜钓灯
   if (!spot.bridge && f.water === 'both') w *= 0.8;
   if (f.night) w *= night ? f.night : 0.3;
   const sid = currentSeason().id;
@@ -6681,7 +6870,10 @@ function fishMetaText(){
   parts.push(bait.name + (bait.id !== 'none' ? ' ×' + baitStock(bait.id) : ''));
   if ((st.streak || 0) >= 2) parts.push('连击 ' + st.streak);
   if (weatherId() === 'rain') parts.push('雨天鱼口好');
-  if (isNightNow()) parts.push('夜里');
+  if (isNightNow()){
+    parts.push('夜里');
+    if (hasLamp()) parts.push('夜钓灯');
+  }
   return parts.join(' · ');
 }
 function isNightNow(){ return lightLevel < 0.42; }
@@ -6734,7 +6926,8 @@ function startFishing(){
   const fish = pickFish(spot);
   const sizeRoll = rollFishSize(fish, bait);
   const wid = weatherId();
-  const waitMult = rod.wait * (bait.wait || 1) * (wid === 'rain' ? 0.7 : (wid === 'storm' ? 1.2 : 1)) * (spot.bridge ? 0.85 : 1);
+  const waitMult = rod.wait * (bait.wait || 1) * (wid === 'rain' ? 0.7 : (wid === 'storm' ? 1.2 : 1)) * (spot.bridge ? 0.85 : 1)
+    * (isNightNow() && hasLamp() ? LAMP_WAIT_MULT : 1);
   fishing = {active:true, phase:'wait', biteAt: now + Math.round(rand(1600, 4200) * waitMult), biteUntil:0,
     pos:0, dir:1, zone: rand(0.12, 0.54), zoneW: rod.zone, startedAt:0,
     fish, fishVisible:false, nearShown:false, spot, bait,
@@ -7843,9 +8036,11 @@ function setBait(id){
   saveGame(true);
   renderShop();
 }
+let pondTimer = 0;
 function renderGear(body){
   const lv = rodLv(), rod = rodDef(), next = rodNext();
   const st = state.fishStats || {};
+  const lamp = hasLamp();
   const wrap = document.createElement('div');
   wrap.className = 'invest-wrap';
   wrap.innerHTML =
@@ -7858,10 +8053,24 @@ function renderGear(body){
         <button class="pixel-btn primary" id="btnRod" ${(!next || state.coins < next.cost) ? 'disabled' : ''}>${next ? '升级钓竿' : '已满级'}</button>
       </div>
     </div>
+    <div class="invest-card">
+      <div class="iv-head"><b>夜钓灯</b><span class="iv-tag">${lamp ? '已装备' : '夜间神器'}</span></div>
+      <p class="iv-desc">钓点上方挂一盏灯：<b>天黑后</b>稀有鱼权重 ×${LAMP_RARE_MULT}、咬钩快 ${Math.round((1 - LAMP_WAIT_MULT) * 100)}%。白天没效果，灯一直挂着，入夜自动亮。</p>
+      <div class="iv-foot">
+        <span class="iv-price">${lamp ? '已拥有' : `<svg><use href="#i-coin"/></svg>${LAMP_COST}`}</span>
+        <button class="pixel-btn primary" id="btnLamp" ${(lamp || state.coins < LAMP_COST) ? 'disabled' : ''}>${lamp ? '已装好' : '买夜钓灯'}</button>
+      </div>
+    </div>
     <div class="soil-box">
       <h4 class="soil-title">鱼饵<span class="hint" style="font-weight:700;font-size:11px;color:#9a7a52;margin-left:6px">抛竿自动消耗 1 个</span></h4>
       <p class="soil-note">蚯蚓让鱼咬得快、虾饵招稀有大鱼、秘制饵专等巨物。点卡片切换，右边按钮买 1 个。</p>
       <div class="bait-list" id="baitList"></div>
+    </div>
+    <div class="soil-box">
+      <h4 class="soil-title">鱼塘养殖<span class="hint" style="font-weight:700;font-size:11px;color:#9a7a52;margin-left:6px">${POND_SLOTS} 个塘位 · 已收 ${state.pond ? (state.pond.total || 0) : 0} 尾</span></h4>
+      <p class="soil-note">选一种鱼苗，点空塘位就能投放；成长期间可喂饲料加速（每次少 35% 剩余时间，最多算 3 次加成）。塘里养大的鱼更肥，卖价有加成，也更容易出大个体。</p>
+      <div class="fry-list" id="fryList"></div>
+      <div class="pond-grid" id="pondGrid"></div>
     </div>
     <div class="soil-box">
       <h4 class="soil-title">鱼王榜 / 战绩</h4>
@@ -7872,6 +8081,8 @@ function renderGear(body){
   body.appendChild(wrap);
   const rb = wrap.querySelector('#btnRod');
   if (rb) rb.addEventListener('click', upgradeRod);
+  const lb = wrap.querySelector('#btnLamp');
+  if (lb) lb.addEventListener('click', buyLamp);
   const list = wrap.querySelector('#baitList');
   BAITS.forEach(b => {
     const stock = b.id === 'none' ? 0 : baitStock(b.id);
@@ -7892,6 +8103,77 @@ function renderGear(body){
     if (buy) buy.addEventListener('click', ev => { ev.stopPropagation(); buyBait(b.id, 1); });
     list.appendChild(card);
   });
+  /* ---- 鱼塘养殖：鱼苗选择 + 塘位 ---- */
+  const fryList = wrap.querySelector('#fryList');
+  POND_FRY.forEach(f => {
+    const sel = pondState().fry === f.id;
+    const card = document.createElement('div');
+    card.className = 'fry-card' + (sel ? ' on' : '');
+    card.innerHTML = `<div class="fc-nm">${f.name}${sel ? '<span class="bc-on">投这种</span>' : ''}</div>
+      <div class="fc-desc">${f.desc}<br>${fmtTime(Math.ceil(f.growMs / 1000))} · 卖价 ×${f.mult}</div>
+      <div class="fc-cost"><svg><use href="#i-coin"/></svg>${f.cost}</div>`;
+    card.addEventListener('click', () => pondFrySelect(f.id));
+    fryList.appendChild(card);
+  });
+  const grid = wrap.querySelector('#pondGrid');
+  const slotEls = [];
+  for (let i = 0; i < POND_SLOTS; i++){
+    const el = document.createElement('div');
+    el.className = 'pond-slot';
+    el.innerHTML = `<div class="pss-head"><b>${i + 1}号塘</b><span class="pss-tag">空</span></div>
+      <div class="pss-nm">—</div>
+      <div class="pss-bar"><i style="width:0%"></i></div>
+      <button class="pixel-btn pss-btn">投苗</button>`;
+    el.querySelector('.pss-btn').addEventListener('click', () => {
+      const s = pondSlot(i);
+      if (!s) pondStock(i);
+      else if (pondSlotReady(s)) pondHarvest(i);
+      else pondFeed(i);
+    });
+    grid.appendChild(el);
+    slotEls.push({el, tag: el.querySelector('.pss-tag'), nm: el.querySelector('.pss-nm'),
+      bar: el.querySelector('.pss-bar i'), btn: el.querySelector('.pss-btn')});
+  }
+  const tickPond = () => {
+    if (!document.body.contains(grid)){ clearInterval(pondTimer); pondTimer = 0; return; }
+    const now = Date.now();
+    const fry = FRY_BY_ID[pondState().fry] || POND_FRY[0];
+    const feed = countItem('feed');
+    for (let i = 0; i < POND_SLOTS; i++){
+      const s = pondSlot(i), r = slotEls[i];
+      if (!s){
+        r.el.className = 'pond-slot';
+        r.tag.textContent = '空';
+        r.nm.textContent = `${fry.name} · ${fry.cost} 金`;
+        r.bar.style.width = '0%';
+        r.btn.textContent = '投苗';
+        r.btn.disabled = state.coins < fry.cost;
+        continue;
+      }
+      const f = FISH_BY_ID[s.id] || FISH[0];
+      const total = Math.max(1, s.readyAt - s.startAt);
+      const prog = clamp((now - s.startAt) / total, 0, 1);
+      r.bar.style.width = Math.round(prog * 100) + '%';
+      r.nm.textContent = f.name + (s.fed ? ` · 喂${s.fed}次` : '');
+      if (now >= s.readyAt){
+        r.el.className = 'pond-slot ready';
+        r.tag.textContent = '可收成';
+        r.btn.textContent = '收成';
+        r.btn.disabled = false;
+      }else{
+        r.el.className = 'pond-slot growing';
+        r.tag.textContent = '成长中';
+        r.btn.textContent = `喂饲料 ×${feed}`;
+        r.btn.disabled = feed <= 0;
+      }
+    }
+  };
+  if (pondTimer) clearInterval(pondTimer);
+  tickPond();
+  pondTimer = setInterval(tickPond, 500);
+  if (pondTimer) clearInterval(pondTimer);
+  tickPond();
+  pondTimer = setInterval(tickPond, 500);
   const rec = wrap.querySelector('#fishRec');
   const rows = FISH.slice().sort((a, b) => b.rarity - a.rarity || b.value - a.value)
     .map(f => {
@@ -10713,6 +10995,8 @@ function renderGuide(){
       <b>虫害：</b>作物会随机生虫并停止生长，虫子还会向上下左右的邻田扩散。田里冒出红色感叹号时，走过去按动作键喷药，或用右下角农药按钮。<br>
       <b>钓鱼：</b>走到池塘、小溪或小木桥上按动作键抛竿。三个钓点鱼种不同：池塘多是鲫鱼、鲤鱼、锦鲤、金龙鱼；小溪是溪哥、石斑鱼、娃娃鱼、溪龙；木桥下咬钩更快、稀有鱼更爱来。咬钩时按「收竿」，再在指针进入绿区时按「停」；停在正中金色带是<b>完美收线</b>，收益 ×1.8，连击最高叠到 ×2.2。<br>
       <b>钓具：</b>商店「钓具」页有 4 级鱼竿（竹竿 → 玻璃钢 → 碳素 → 龙纹，绿区更宽、稀有与巨物更多）和 4 种鱼饵（空钩免费，蚯蚓咬得快，虾饵招稀有，秘制饵专等巨物，抛竿自动消耗 1 个）。每条鱼都有随机尺寸，刷新纪录会提示，鱼王榜也在这一页。偶尔会钩上沉木箱（直接给金币）或一团水草（空手）。<br>
+      <b>夜钓灯：</b>「钓具」页花 ${LAMP_COST} 金币装一盏夜钓灯，天黑后浮标上方亮起暖光，稀有鱼权重 ×${LAMP_RARE_MULT}、咬钩快 ${Math.round((1 - LAMP_WAIT_MULT) * 100)}%，夜里的星辉鱼、月光鱼更容易上钩。<br>
+      <b>鱼塘养殖：</b>同一页往下是 6 个塘位。鲫鱼苗（25）、鲤鱼苗（70）、锦鲤苗（300）、金龙鱼苗（1500）任选投放，越贵的苗长得越慢、卖价加成越高；成长中可用饲料加速（每次少 35% 剩余时间，最多 3 次加成），成熟后点「收成」直接按尺寸卖钱并入鱼获图鉴。塘里养大的鱼比野生的更肥，更容易出大个体。<br>
       <b>锄头：</b>青铜 → 铁 → 黄金 → 钻石，可在商店道具页升级，等级越高所有作物长得越快。<br>
       <b>宠物：</b>走进小屋打开「宠物」页领养，宠物会跟着你，并各带一点小加成。<br>
       <b>畜牧：</b>走到畜舍门口按动作键：先花 ${BARN_COST} 金币建畜舍与围栏，再领养鸡、兔、羊、猪、牛。动物必须喂饲料（商店道具页或牧场里购买）才会按时间产出蛋、兔毛、羊毛、牛奶、松露；饿了会停止产出。长大的动物可送进屠宰场，获得鲜肉和金币；农产在背包「农产」页一键卖出。<br>
@@ -14149,6 +14433,9 @@ function init(){
       startFishing, fishingAction, catchFish, endFishing, fishingSpot, pickFish, nearestWaterPoint,
       rodDef, rodNext, rodLv, upgradeRod, renderGear, buyBait, setBait, baitStock, baitSel, fishLenCm,
       RODS, BAITS, BAIT_BY_ID, FISH,
+      // v1.6 夜钓灯 / 鱼塘养殖
+      buyLamp, hasLamp, pondStock, pondFeed, pondHarvest, pondFrySelect, pondState, pondSlot,
+      pondSlotReady, POND_FRY, FRY_BY_ID, POND_SLOTS, LAMP_COST, LAMP_RARE_MULT, LAMP_WAIT_MULT,
       CROP_BY_ID, ITEM_BY_ID, PRODUCT_BY_ID, FISH_BY_ID, RARITY, PLOT_COUNT, SAVE_VERSION, SAVE_BACKUP_COUNT,
       get expeditions(){ return state.expeditions; },
       get chickens(){ return chickens; },
