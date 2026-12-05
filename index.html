@@ -193,7 +193,7 @@
   #app.seed-open .intro-note{display:none !important;}
   .seedbar{
     display:flex;gap:6px;padding:6px;overflow-x:auto;overflow-y:hidden;
-    scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:none;
     background:rgba(255,246,223,.92);border:3px solid var(--ink);border-radius:6px;
     box-shadow:0 4px 0 rgba(59,36,20,.3),inset 0 0 0 2px #fffdf5;
   }
@@ -593,14 +593,14 @@
     box-shadow:0 2px 0 #b88a63;white-space:nowrap;
   }
   .home-btn:active{transform:translateY(2px);box-shadow:none;}
-  .tabs{display:flex;gap:6px;padding:10px 12px 0;background:var(--cream);}
+  .tabs{display:flex;gap:6px;padding:10px 12px 0;background:var(--cream);touch-action:none;overflow-x:auto;scrollbar-width:none;}
   .tab{
     flex:1;padding:9px 6px 8px;border:3px solid var(--ink);border-bottom:none;border-radius:5px 5px 0 0;
     background:#ead4ab;font-weight:800;font-size:14px;cursor:pointer;color:#7a5a34;font-family:inherit;
     position:relative;top:2px;
   }
   .tab.on{background:var(--cream);color:var(--ink);box-shadow:0 -3px 0 #fffdf5 inset;top:0;}
-  .modal-body{padding:12px;overflow-y:auto;flex:1;background:var(--cream);min-height:180px;touch-action:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+  .modal-body{padding:12px;overflow-y:auto;flex:1;background:var(--cream);min-height:180px;touch-action:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
 
   /* ---------- 我的小屋 ---------- */
   .house-tabs{display:flex;gap:6px;padding:10px 12px 0;background:var(--cream);}
@@ -1002,7 +1002,7 @@
   .battle-energy .pips{display:flex;gap:3px;align-items:center;}
   .battle-energy .pip{width:17px;height:10px;border:2px solid var(--ink);border-radius:3px;background:#e6d6b8;display:inline-block;}
   .battle-energy .pip.on{background:linear-gradient(#ffe27a,#f2b12b);}
-  .battle-log{height:84px;overflow-y:auto;background:#fffdf5;padding:7px 10px;font-size:11.5px;font-weight:700;line-height:1.55;color:#5a3a22;touch-action:auto;}
+  .battle-log{height:84px;overflow-y:auto;background:#fffdf5;padding:7px 10px;font-size:11.5px;font-weight:700;line-height:1.55;color:#5a3a22;touch-action:none;}
   .battle-log .ln{margin-bottom:1px;}
   .battle-log .good{color:#4f7a2b;}
   .battle-log .bad{color:#b0432c;}
@@ -1214,13 +1214,12 @@ body.force-landscape #app .battle-modal,
 body.force-landscape-rev #app .battle-modal{max-height:calc(100vw - 20px);}
 body.force-landscape #app .modal-body,
 body.force-landscape-rev #app .modal-body{min-height:0;}
-/* touch-action 是按屏幕方向判定的：横屏后 pan-y 会挡住手势，统一交回浏览器 */
 body.force-landscape #app .modal-body,
 body.force-landscape-rev #app .modal-body,
 body.force-landscape #app .battle-log,
 body.force-landscape-rev #app .battle-log,
 body.force-landscape #app .tabs,
-body.force-landscape-rev #app .tabs{touch-action:auto;}
+body.force-landscape-rev #app .tabs{touch-action:none;}
 body.force-landscape #app .seed-drawer,
 body.force-landscape-rev #app .seed-drawer{width:min(56vh,420px);max-height:46vw;}
 body.force-landscape #app .toast,
@@ -13521,6 +13520,131 @@ function bindInput(){
   document.addEventListener('freeze', () => saveGame(true));
 }
 
+/* ================= 弹窗列表手势滚动 =================
+   不使用浏览器原生滚动：部分手机浏览器（内置 WebView / 锁竖屏 + 画面旋转）
+   会把 position:fixed 弹窗里的原生滚动吃掉，表现为「所有界面都划不动」。
+   这里用 pointer 事件自己算偏移，任何内核都能滑；手指抬起还有一点惯性。 */
+const DRAG_SCROLL_SEL = '.modal-body, .battle-log, .tabs, .seedbar, .bag-list, .codex-list';
+let dragScroll = null;
+let suppressClickUntil = 0;
+function scrollableTarget(node){
+  let n = node;
+  while (n && n.nodeType === 1){
+    if (n.matches && n.matches(DRAG_SCROLL_SEL)) return n;
+    n = n.parentElement;
+  }
+  return null;
+}
+function bindDragScroll(){
+  const glide = (el, vx, vy, stamp) => {
+    let last = performance.now();
+    const step = now => {
+      if (el.dataset.dragStop !== stamp) return; // 又开始了新的拖动
+      const dt = Math.min(34, now - last);
+      last = now;
+      const canY = el.scrollHeight - el.clientHeight > 2;
+      const canX = el.scrollWidth - el.clientWidth > 2;
+      if (Math.abs(vy) < 0.015 && Math.abs(vx) < 0.015) return;
+      if (canY) el.scrollTop -= vy * dt;
+      if (canX) el.scrollLeft -= vx * dt;
+      vy *= 0.955; vx *= 0.955;
+      if ((!canY || Math.abs(vy) < 0.015) && (!canX || Math.abs(vx) < 0.015)) return;
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  window.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const el = scrollableTarget(e.target);
+    if (!el) return;
+    const canY = el.scrollHeight - el.clientHeight > 2;
+    const canX = el.scrollWidth - el.clientWidth > 2;
+    if (!canY && !canX) return;
+    el.dataset.dragStop = String(Date.now());
+    dragScroll = {
+      el, id: e.pointerId, x: e.clientX, y: e.clientY,
+      top: el.scrollTop, left: el.scrollLeft,
+      moved: false, canY, canX, lastT: Date.now(), lastGX: 0, lastGY: 0, vx: 0, vy: 0
+    };
+  }, true);
+  window.addEventListener('pointermove', e => {
+    const d = dragScroll;
+    if (!d || e.pointerId !== d.id) return;
+    const dxs = e.clientX - d.x, dys = e.clientY - d.y;
+    if (!d.moved && Math.hypot(dxs, dys) < 7) return;
+    if (!d.moved){
+      d.moved = true;
+      try{ d.el.setPointerCapture(e.pointerId); }catch(err){}
+    }
+    // 画面被手动横屏旋转时，手指的屏幕位移要换算到画面内的方向
+    const loc = screenDeltaToGame(dxs, dys);
+    if (d.canY) d.el.scrollTop = d.top - loc.y;
+    if (d.canX) d.el.scrollLeft = d.left - loc.x;
+    const now = Date.now();
+    const dt = Math.max(8, now - d.lastT);
+    d.vy = (loc.y - d.lastGY) / dt;
+    d.vx = (loc.x - d.lastGX) / dt;
+    d.lastT = now; d.lastGX = loc.x; d.lastGY = loc.y;
+    if (e.cancelable) e.preventDefault();
+  }, { capture: true, passive: false });
+  const endDrag = e => {
+    const d = dragScroll;
+    if (!d) return;
+    if (e && e.pointerId !== undefined && e.pointerId !== d.id) return;
+    dragScroll = null;
+    if (!d.moved) return;
+    suppressClickUntil = Date.now() + 260;
+    glide(d.el, d.vx, d.vy, d.el.dataset.dragStop);
+  };
+  window.addEventListener('pointerup', endDrag, true);
+  window.addEventListener('pointercancel', endDrag, true);
+  document.addEventListener('click', e => {
+    if (Date.now() < suppressClickUntil){
+      suppressClickUntil = 0;
+      if (e.cancelable) e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+  document.addEventListener('dragstart', e => e.preventDefault());
+  // 兜底：极老的 WebView 没有 pointer 事件，用 touch 事件走同一套逻辑
+  if (!window.PointerEvent){
+    let t = null;
+    window.addEventListener('touchstart', e => {
+      const el = scrollableTarget(e.target);
+      if (!el) return;
+      const canY = el.scrollHeight - el.clientHeight > 2;
+      const canX = el.scrollWidth - el.clientWidth > 2;
+      if (!canY && !canX) return;
+      const p = e.touches[0];
+      el.dataset.dragStop = String(Date.now());
+      t = { el, x: p.clientX, y: p.clientY, top: el.scrollTop, left: el.scrollLeft, moved: false, canY, canX, lastT: Date.now(), lastGX: 0, lastGY: 0, vx: 0, vy: 0 };
+    }, { capture: true, passive: true });
+    window.addEventListener('touchmove', e => {
+      if (!t) return;
+      const p = e.touches[0];
+      const dxs = p.clientX - t.x, dys = p.clientY - t.y;
+      if (!t.moved && Math.hypot(dxs, dys) < 7) return;
+      t.moved = true;
+      const loc = screenDeltaToGame(dxs, dys);
+      if (t.canY) t.el.scrollTop = t.top - loc.y;
+      if (t.canX) t.el.scrollLeft = t.left - loc.x;
+      const now = Date.now(), dt = Math.max(8, now - t.lastT);
+      t.vy = (loc.y - t.lastGY) / dt; t.vx = (loc.x - t.lastGX) / dt;
+      t.lastT = now; t.lastGX = loc.x; t.lastGY = loc.y;
+      if (e.cancelable) e.preventDefault();
+    }, { capture: true, passive: false });
+    const tEnd = () => {
+      if (!t) return;
+      const d = t; t = null;
+      if (!d.moved) return;
+      suppressClickUntil = Date.now() + 260;
+      glide(d.el, d.vx, d.vy, d.el.dataset.dragStop);
+    };
+    window.addEventListener('touchend', tEnd, true);
+    window.addEventListener('touchcancel', tEnd, true);
+  }
+}
+
 /* ================= 纯休闲模式 =================
    开启后隐藏金币数、行情/任务提示条、道具栏与经营快捷键，
    不生虫、不弹收益数字，只保留风景与互动。随时可切回。 */
@@ -13611,6 +13735,7 @@ function init(){
   updateSoundBtn();
   applyCasualMode();
   bindInput();
+  bindDragScroll();
   refreshHUD(true);
   if (state.tutorialDone) introNote.classList.add('hide');
   else setTimeout(hideIntro, 14000);
