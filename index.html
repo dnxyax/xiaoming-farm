@@ -111,6 +111,9 @@
   .top-actions{display:flex;gap:7px;position:relative;flex:0 0 auto;}
   .opt-group{display:flex;gap:7px;flex:0 0 auto;}
   #btnMore{display:none;flex:0 0 auto;}
+  #btnRotate{display:none;flex:0 0 auto;}
+  body.touch-ui #btnRotate{display:flex;}
+  .icon-btn.on{background:#ffe9a8;box-shadow:0 4px 0 #b88a63,0 5px 0 var(--ink),inset 0 0 0 2px #fff6d6,0 0 0 3px #e0a63a;}
   .icon-btn{
     width:48px;height:48px;padding:0;display:flex;align-items:center;justify-content:center;
     background:var(--cream);border:3px solid var(--ink);border-radius:5px;cursor:pointer;
@@ -1184,6 +1187,22 @@
   .tab{font-size:12px;padding:8px 3px 7px;}
 }
 
+/* ================= v1.4 手动横屏（手机锁定竖屏/内置浏览器不转时用） ================= */
+body.force-landscape #app{
+  top:0;left:0;right:auto;bottom:auto;
+  width:100vh;height:100vw;
+  transform-origin:0 0;
+  transform:rotate(90deg) translateY(-100%);
+}
+body.force-landscape-rev #app{
+  top:0;left:0;right:auto;bottom:auto;
+  width:100vh;height:100vw;
+  transform-origin:0 0;
+  transform:rotate(-90deg) translateX(-100%);
+}
+body.force-landscape .rotate-tip,
+body.force-landscape-rev .rotate-tip{display:none !important;}
+
 </style>
 </head>
 <body>
@@ -1313,6 +1332,11 @@
     <circle cx="12" cy="12" r="2.4" fill="#3b2414"/>
     <circle cx="19" cy="12" r="2.4" fill="#3b2414"/>
   </symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24">
+    <rect x="7" y="3" width="10" height="18" rx="2" fill="none" stroke="#3b2414" stroke-width="2.2"/>
+    <path d="M4 8.2h2.2V5.6" fill="none" stroke="#3b2414" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M4.2 8.6a7.2 7.2 0 0 0 6.9 5.3" fill="none" stroke="#3b2414" stroke-width="2.2" stroke-linecap="round"/>
+  </symbol>
 </svg>
 
 <div id="app">
@@ -1350,6 +1374,9 @@
         </button>
         <button id="btnSound" class="icon-btn tap" aria-label="声音" title="声音">
           <svg><use href="#i-sound-on"/></svg>
+        </button>
+        <button id="btnRotate" class="icon-btn tap" aria-label="手动横屏" title="手动横屏（锁竖屏也能横着玩）">
+          <svg><use href="#i-rotate"/></svg>
         </button>
         </div>
         <button id="btnMore" class="icon-btn tap" aria-label="更多" title="更多">
@@ -1660,6 +1687,7 @@
     <div class="rotate-title">把手机横过来玩</div>
     <div class="rotate-desc">横屏视野更宽，摇杆、农田和动作键不会挤在一起。<br>点下面的按钮可以自动转成横屏全屏。</div>
     <button class="rotate-btn" id="rotateStart">横屏全屏开始</button>
+    <button class="rotate-btn ghost" id="rotateForce">手机转不过来？直接横屏玩</button>
     <button class="rotate-btn ghost" id="rotateSkip">先竖着玩</button>
   </div>
 </div>
@@ -3278,10 +3306,16 @@ let lightLevel = 1;
 
 let perfDpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
 let perfEma = 16, perfFrames = 0, perfLastAdjust = 0;
+function viewSize(){
+  return forceLandscape()
+    ? {w: Math.max(320, window.innerHeight), h: Math.max(320, window.innerWidth)}
+    : {w: Math.max(320, window.innerWidth), h: Math.max(320, window.innerHeight)};
+}
 function resizeCanvas(){
-  const w = Math.max(320, window.innerWidth);
+  const vs = viewSize();
+  const w = vs.w;
   const reserve = (typeof seedDrawerReserve === 'function') ? seedDrawerReserve() : 0;
-  const h = Math.max(320, window.innerHeight - reserve);
+  const h = Math.max(320, vs.h - reserve);
   dpr = perfDpr;
   zoom = clamp(Math.min(w / 400, h / 320) * 1.45, 1.5, 2.6);
   // 横屏（矮而宽）：视野再放宽一点，多看到几垄田
@@ -3296,9 +3330,86 @@ function resizeCanvas(){
   if (typeof refreshDecorCanvases === 'function') refreshDecorCanvases();
 }
 window.addEventListener('resize', () => {
+  // 如果设备真的转成了横屏，就自动退出“手动横屏”，免得画面转两次
+  if (forceLandscape() && window.innerWidth > window.innerHeight + 40){
+    setForceLandscape(false, true);
+    return;
+  }
   resizeCanvas();
   clampCamera();
+  if (typeof updateRotateTip === 'function') updateRotateTip();
 });
+
+/* ---------- 手动横屏（系统锁定竖屏 / 内置浏览器不跟随旋转时的兜底） ---------- */
+const FORCE_LS_KEY = 'xiaosen_force_landscape';
+function landscapeMode(){
+  if (document.body.classList.contains('force-landscape-rev')) return 'ccw';
+  if (document.body.classList.contains('force-landscape')) return 'cw';
+  return 'off';
+}
+function forceLandscape(){ return landscapeMode() !== 'off'; }
+function syncRotateBtn(m){
+  const btn = document.getElementById('btnRotate');
+  const group = document.getElementById('optGroup');
+  const acts = document.querySelector('.top-actions');
+  if (!btn) return;
+  btn.classList.toggle('on', m !== 'off');
+  if (!group || !acts) return;
+  // 横屏的时候把这个按钮挪到顶栏上，随时能看到、能一键退出
+  if (m !== 'off'){
+    if (btn.parentNode !== acts) acts.insertBefore(btn, group);
+  } else if (btn.parentNode !== group){
+    group.appendChild(btn);
+  }
+}
+function applyLandscapeMode(mode, silent){
+  const m = (mode === 'cw' || mode === 'ccw') ? mode : 'off';
+  document.body.classList.toggle('force-landscape', m !== 'off');
+  document.body.classList.toggle('force-landscape-rev', m === 'ccw');
+  try{ localStorage.setItem(FORCE_LS_KEY, m === 'off' ? '0' : (m === 'ccw' ? '2' : '1')); }catch(e){}
+  syncRotateBtn(m);
+  try{ resizeCanvas(); clampCamera(); }catch(e){}
+  if (typeof updateRotateTip === 'function') updateRotateTip();
+  if (!silent){
+    try{
+      toast(m === 'off' ? '已恢复自动旋转'
+        : (m === 'cw' ? '手动横屏已开：手机横着拿就行，再点一次可翻转方向' : '方向已翻转'), 'gold');
+    }catch(e){}
+  }
+}
+function setForceLandscape(on, silent){
+  applyLandscapeMode(on ? (landscapeMode() === 'off' ? 'cw' : landscapeMode()) : 'off', silent);
+}
+function cycleLandscapeMode(){
+  const m = landscapeMode();
+  applyLandscapeMode(m === 'off' ? 'cw' : (m === 'cw' ? 'ccw' : 'off'));
+}
+/* 屏幕坐标 → 游戏坐标（手动横屏时画面整体转了 90°） */
+function screenToGame(sx, sy){
+  const m = landscapeMode();
+  if (m === 'off') return { x: sx, y: sy };
+  if (m === 'ccw') return { x: window.innerHeight - sy, y: sx };
+  return { x: sy, y: window.innerWidth - sx };
+}
+/* 屏幕位移 → 游戏位移 */
+function screenDeltaToGame(dx, dy){
+  const m = landscapeMode();
+  if (m === 'off') return { x: dx, y: dy };
+  if (m === 'ccw') return { x: -dy, y: dx };
+  return { x: dy, y: -dx };
+}
+(function restoreForceLandscape(){
+  let raw = '0';
+  try{ raw = localStorage.getItem(FORCE_LS_KEY) || '0'; }catch(e){}
+  let m = raw === '2' ? 'ccw' : (raw === '1' ? 'cw' : 'off');
+  if (m !== 'off' && window.innerWidth > window.innerHeight + 40) m = 'off';
+  if (m !== 'off'){
+    document.body.classList.add('force-landscape');
+    if (m === 'ccw') document.body.classList.add('force-landscape-rev');
+    try{ syncRotateBtn(m); }catch(e){}
+  }
+  try{ if (isTouchLike()) document.body.classList.add('touch-ui'); }catch(e){}
+})();
 
 /* ---------- 横屏引导 ---------- */
 const ROTATE_SKIP_KEY = 'xiaosen_rotate_skip';
@@ -3317,7 +3428,7 @@ function updateRotateTip(){
   if (!el) return;
   const portrait = window.innerHeight > window.innerWidth;
   const smallScreen = Math.min(window.innerWidth, window.innerHeight) <= 900;
-  el.classList.toggle('show', portrait && smallScreen && isTouchLike() && !rotateSkipped());
+  el.classList.toggle('show', portrait && smallScreen && isTouchLike() && !rotateSkipped() && !forceLandscape());
 }
 function skipRotateTip(){
   try{ sessionStorage.setItem(ROTATE_SKIP_KEY, '1'); }catch(e){}
@@ -3340,15 +3451,25 @@ async function enterLandscapeMode(){
   setTimeout(() => {
     try{ resizeCanvas(); clampCamera(); }catch(e){}
     if (window.innerHeight > window.innerWidth){
-      try{ toast('设备没自动转过来，手动把手机横过来就好', 'warn'); }catch(e){}
+      // 设备不跟随旋转（系统竖屏锁定 / 内置浏览器）→ 直接手动横屏，保证能玩
+      try{
+        setForceLandscape(true, true);
+        toast('手机没自动转？已切成手动横屏，横着拿就行', 'warn');
+      }catch(e){}
     }
   }, 700);
 }
 (function bindRotateTip(){
   const start = document.getElementById('rotateStart');
   const skip = document.getElementById('rotateSkip');
+  const force = document.getElementById('rotateForce');
   if (start) start.addEventListener('click', e => { e.stopPropagation(); enterLandscapeMode(); });
   if (skip) skip.addEventListener('click', e => { e.stopPropagation(); skipRotateTip(); });
+  if (force) force.addEventListener('click', e => {
+    e.stopPropagation();
+    skipRotateTip();
+    applyLandscapeMode('cw');
+  });
   window.addEventListener('resize', updateRotateTip);
   window.addEventListener('orientationchange', () => setTimeout(updateRotateTip, 320));
   document.addEventListener('fullscreenchange', updateRotateTip);
@@ -10231,6 +10352,7 @@ function renderGuide(){
       <b>一键农活：</b>右下角「一键收获播种」按钮：收获所有成熟作物，并用当前选中的种子把空田全部种好、浇好水；种子不够时会提示去商店补货。<br>
       <b>市场行情：</b>商店「行情」页可以看每种作物的实时价格和预测。价格随季节、供需、节日波动：集中抛售会压价，等一会儿会回升，囤货跨季卖 +35%，节日会暴涨（感恩节南瓜、万圣节、圣诞星空果……）。切到「囤货入库」模式后，收获的作物先存仓库，之后择机高价出售，低买高卖赚差价。<br>
       <b>探索地图：</b>农场东边是樱花林（深处藏着隐藏小花海），南边有小溪与小山坡；站在小木桥上也能钓鱼。夜里偶尔有流星雨，点「许愿」能收到小惊喜。四处走走，处处都是彩蛋。<br>
+      <b>手机横屏：</b>横着拿手机视野更宽。如果手机锁了竖屏、转了没反应，点顶栏「更多 ⋯」里的横屏按钮（或竖屏引导里的「直接横屏玩」）就能强制横屏；再点一次翻转方向，第三次恢复自动旋转。<br>
       <b>纯休闲模式：</b>顶栏的叶子按钮一键切换：收起金币、提示条和所有经营按钮，作物不生虫、屏幕不跳收益数字，只保留风景与互动。想赚钱随时切回来，进度一直都在。<br>
       <b>拍照：</b>顶栏相机按钮进入拍照模式。风景模式是第一人称视角（隐藏人物、放大取景），走动构图后按快门；翻转可切自拍模式，角色会站到镜头前。内置暖阳/清冷/复古/黑白滤镜，照片自动存入相册（最多 ${PHOTO_MAX} 张），可随时下载保存。樱花林、流星雨夜里拍照最出片。<br>
       <b>小惊喜：</b>散步时偶尔会遇到迷路的小猫、掉坚果的松鼠、弹小曲的流浪艺人和树荫下的野蘑菇——全部只有惊喜没有失败，碰到就是赚到。<br>
@@ -11606,12 +11728,20 @@ function renderMineGrid(){
     if (cell.type === 'stone'){ g.fillStyle = '#b6c0b8'; g.fillRect(cx + 20, cy + 16, 5, 5); }
   });
 }
-function mineCanvasTap(clientX, clientY){
+function mineCanvasTap(clientX, clientY, localX, localY){
   if (!mineRun) return;
   const c = document.getElementById('mineCanvas');
-  const r = c.getBoundingClientRect();
-  const x = (clientX - r.left) * (c.width / r.width);
-  const y = (clientY - r.top) * (c.height / r.height);
+  let x, y;
+  if (typeof localX === 'number' && typeof localY === 'number' && isFinite(localX) && isFinite(localY)){
+    // offsetX/offsetY 已按元素自身坐标系换算，画面旋转时也准确
+    const k = c.width / (c.clientWidth || c.width);
+    x = localX * k; y = localY * k;
+  } else {
+    const p = screenToGame(clientX, clientY);
+    const r = c.getBoundingClientRect();
+    x = (p.x - r.left) * (c.width / r.width);
+    y = (p.y - r.top) * (c.height / r.height);
+  }
   const col = Math.floor((x - MINE_PAD) / MINE_CELL);
   const row = Math.floor((y - MINE_PAD) / MINE_CELL);
   if (col < 0 || col >= MINE_COLS || row < 0 || row >= MINE_ROWS) return;
@@ -13111,7 +13241,9 @@ function updateJoy(e){
   const r = joy.getBoundingClientRect();
   const cx = r.left + r.width / 2;
   const cy = r.top + r.height / 2;
-  let dx = e.clientX - cx, dy = e.clientY - cy;
+  // 屏幕位移 → 游戏位移（手动横屏时画面转了 90°，方向要跟着换算）
+  const d = screenDeltaToGame(e.clientX - cx, e.clientY - cy);
+  let dx = d.x, dy = d.y;
   const max = r.width * 0.30;
   const dist = Math.hypot(dx, dy);
   if (dist > max){ dx = dx / dist * max; dy = dy / dist * max; }
@@ -13202,7 +13334,7 @@ function bindInput(){
   const restClose = document.querySelector('#restMask .close-btn');
   if (restClose) restClose.addEventListener('click', cancelRest);
   const mineCv = document.getElementById('mineCanvas');
-  if (mineCv) mineCv.addEventListener('pointerdown', e => { e.stopPropagation(); ensureAudio(); mineCanvasTap(e.clientX, e.clientY); });
+  if (mineCv) mineCv.addEventListener('pointerdown', e => { e.stopPropagation(); ensureAudio(); mineCanvasTap(e.clientX, e.clientY, e.offsetX, e.offsetY); });
   const shareBtn = $('#btnShare');
   if (shareBtn) shareBtn.addEventListener('click', () => {
     ensureAudio();
@@ -13223,7 +13355,17 @@ function bindInput(){
     if (state.sound){ ensureAudio(); sfx('click'); toast('声音已打开'); }
     else toast('声音已关闭');
   });
-  // ---- 窄屏「更多」收纳：休闲/拍照/分享/声音 ----
+  const rotBtn = $('#btnRotate');
+  if (rotBtn){
+    rotBtn.classList.toggle('on', forceLandscape());
+    rotBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      ensureAudio(); sfx('click');
+      cycleLandscapeMode();
+      $('#optGroup').classList.remove('open');
+    });
+  }
+  // ---- 窄屏「更多」收纳：休闲/拍照/分享/声音/横屏 ----
   (function bindMoreMenu(){
     const moreBtn = $('#btnMore');
     const group = $('#optGroup');
@@ -13318,15 +13460,17 @@ function bindInput(){
     }
     tapStart = {x: e.clientX, y: e.clientY, t: Date.now()};
     if (placeMode){
-      const wx = camX + e.clientX / zoom;
-      const wy = camY + e.clientY / zoom;
+      const p = screenToGame(e.clientX, e.clientY);
+      const wx = camX + p.x / zoom;
+      const wy = camY + p.y / zoom;
       hoverTile = tileAt(wx, wy);
     }
   });
   cv.addEventListener('pointermove', e => {
     if (!placeMode) return;
-    const wx = camX + e.clientX / zoom;
-    const wy = camY + e.clientY / zoom;
+    const p = screenToGame(e.clientX, e.clientY);
+    const wx = camX + p.x / zoom;
+    const wy = camY + p.y / zoom;
     hoverTile = tileAt(wx, wy);
   });
   cv.addEventListener('pointerleave', () => { hoverTile = null; });
@@ -13335,8 +13479,9 @@ function bindInput(){
     const dist = Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y);
     tapStart = null;
     if (!placeMode || dist > 14) return;
-    const wx = camX + e.clientX / zoom;
-    const wy = camY + e.clientY / zoom;
+    const p = screenToGame(e.clientX, e.clientY);
+    const wx = camX + p.x / zoom;
+    const wy = camY + p.y / zoom;
     const tl = tileAt(wx, wy);
     placeDecorAt(tl.x, tl.y);
   });
