@@ -108,7 +108,9 @@
   .coin .num{font-variant-numeric:tabular-nums;text-shadow:0 2px 0 rgba(255,255,255,.65);}
   .coin .num.bump{animation:bump .25s ease;}
   @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
-  .top-actions{display:flex;gap:7px;}
+  .top-actions{display:flex;gap:7px;position:relative;flex:0 0 auto;}
+  .opt-group{display:flex;gap:7px;flex:0 0 auto;}
+  #btnMore{display:none;flex:0 0 auto;}
   .icon-btn{
     width:48px;height:48px;padding:0;display:flex;align-items:center;justify-content:center;
     background:var(--cream);border:3px solid var(--ink);border-radius:5px;cursor:pointer;
@@ -461,6 +463,10 @@
   .soil-cell.normal .sq{background:#8a5b38;}
   .soil-cell.fertile .sq{background:#4a3320;}
   .soil-cell.sand .sq{background:#d9c08a;}
+  .soil-cell.tilled .sq{background:#37261a;box-shadow:inset 0 0 0 2px #6d4b2c;}
+  .soil-cell.greenhouse .sq{background:#3f2a1c;box-shadow:inset 0 0 0 2px #9ec46a;}
+  .soil-cell.tilled{border-color:#37261a;background:#eee0cb;}
+  .soil-cell.greenhouse{border-color:#6f8f3e;background:#eef6e0;}
   .soil-cell .sn{flex:1;min-width:0;}
   .soil-cell .sp{font-size:9px;color:#a07a44;white-space:nowrap;}
   .soil-cell.fertile{border-color:#4a3320;background:#efe4d2;}
@@ -1074,7 +1080,7 @@
     .auto-toggle{transform:scale(.86);transform-origin:right top;}
 
     /* ---- 弹窗：横屏铺宽、省高度 ---- */
-    .modal{width:min(94vw,760px);max-height:calc(100vh - 14px);}
+    .modal{width:min(94vw,760px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);}
     .modal-body{padding:9px 10px;min-height:0;}
     .modal-head{padding:8px 10px 7px;}
     .modal-title{font-size:16px;}
@@ -1133,6 +1139,50 @@
 .codex-item.on{border:2px solid #7ea34a;background:#eef6e0;color:#4f6b2c;font-weight:700}
 .codex-item .ci-ico{display:block;font-size:15px;line-height:1.15}
 .goods-line{display:flex;justify-content:space-between;font-size:12px;color:#5a3a22;padding:2px 0}
+
+/* ================= v1.2.1 顶栏防挤：窄屏/横屏收起次级按钮 ================= */
+.coin{flex:0 0 auto;}
+.coin .num{white-space:nowrap;}
+@media (max-width:640px){
+  #btnMore{display:flex;}
+  .opt-group{
+    display:none;position:absolute;right:0;top:calc(100% + 8px);
+    padding:7px;gap:6px;background:#fff6df;border:3px solid #3b2414;border-radius:6px;
+    box-shadow:0 5px 0 rgba(59,36,20,.22);z-index:9;
+  }
+  .opt-group.open{display:flex;}
+}
+/* 横屏小屏：顶部再留一点，避开手机状态栏/刘海 */
+@media (orientation: landscape) and (max-height: 620px){
+  .topbar{top:calc(10px + var(--safe-t));left:calc(12px + var(--safe-l));right:calc(12px + var(--safe-r));}
+}
+/* 超窄屏（<=360）：金币更紧凑，给按钮腾地方 */
+@media (max-width:360px){
+  .topbar{gap:6px;}
+  .coin{font-size:15px;padding:5px 9px 6px 6px;gap:5px;}
+  .coin svg{width:20px;height:20px;}
+}
+
+/* ================= v1.3 庄园投资（大额金币玩法） ================= */
+.invest-wrap{display:flex;flex-direction:column;gap:10px;}
+.invest-card{border:3px solid #3b2414;border-radius:6px;background:#fffaf0;padding:9px 10px;box-shadow:3px 3px 0 rgba(59,36,20,.16);}
+.invest-card .iv-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:900;color:#4a2d15;margin-bottom:5px;}
+.invest-card .iv-tag{background:#ffe9b0;border:2px solid #d8b46a;border-radius:4px;padding:0 6px;font-size:11px;color:#7a5320;font-weight:700;white-space:nowrap;}
+.invest-card .iv-desc{margin:0 0 8px;font-size:11.5px;line-height:1.65;color:#6b4a2a;}
+.invest-card .iv-desc b{color:#a8631a;}
+.invest-card .iv-bar{height:9px;border:2px solid #3b2414;border-radius:4px;background:#f0e2c6;overflow:hidden;margin-bottom:8px;}
+.invest-card .iv-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd45e,#f2a92b);transition:width .25s;}
+.invest-card .iv-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.invest-card .iv-price{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:900;color:#8a5b1b;}
+.invest-card .iv-price svg{width:18px;height:18px;}
+@media (max-height:620px){
+  .invest-card{padding:7px 9px;}
+  .invest-card .iv-desc{font-size:11px;margin-bottom:6px;}
+}
+@media (max-width:420px){
+  .tabs{gap:4px;padding:8px 8px 0;}
+  .tab{font-size:12px;padding:8px 3px 7px;}
+}
 
 </style>
 </head>
@@ -1258,9 +1308,12 @@
     <path d="M8 8h8M8 12h8M8 16h5" stroke="#8a5b38" stroke-width="1.8" stroke-linecap="round"/>
     <circle cx="18.5" cy="18" r="4.2" fill="#e2604a" stroke="#3b2414" stroke-width="2"/>
   </symbol>
+  <symbol id="i-more" viewBox="0 0 24 24">
+    <circle cx="5" cy="12" r="2.4" fill="#3b2414"/>
+    <circle cx="12" cy="12" r="2.4" fill="#3b2414"/>
+    <circle cx="19" cy="12" r="2.4" fill="#3b2414"/>
+  </symbol>
 </svg>
-
-<div id="app"></svg>
 
 <div id="app">
   <canvas id="cv"></canvas>
@@ -1285,6 +1338,7 @@
           <svg><use href="#i-scroll"/></svg>
           <span class="ui-badge" id="orderBadge">0</span>
         </button>
+        <div class="opt-group" id="optGroup">
         <button id="btnCasual" class="icon-btn tap" aria-label="纯休闲模式开关" title="纯休闲模式">
           <svg><use href="#i-leaf"/></svg>
         </button>
@@ -1296,6 +1350,10 @@
         </button>
         <button id="btnSound" class="icon-btn tap" aria-label="声音" title="声音">
           <svg><use href="#i-sound-on"/></svg>
+        </button>
+        </div>
+        <button id="btnMore" class="icon-btn tap" aria-label="更多" title="更多">
+          <svg><use href="#i-more"/></svg>
         </button>
       </div>
     </div>
@@ -1458,6 +1516,7 @@
         <button class="tab" data-tab="land">农田</button>
         <button class="tab" data-tab="decor">装扮</button>
         <button class="tab" data-tab="market">行情</button>
+        <button class="tab" data-tab="invest">投资</button>
       </div>
       <div class="modal-body" id="shopBody"></div>
     </div>
@@ -1937,7 +1996,9 @@ function weatherLabelText(){
 const SOIL_TYPES = {
   normal: {id:'normal', name:'普通土', short:'普', color:'#8a5b38', accent:'#9c6a43', dark:'#6f4527', grow:1,    waterMs:40000},
   fertile:{id:'fertile',name:'肥沃黑土', short:'沃', color:'#4a3320', accent:'#5f4530', dark:'#332216', grow:1.25, waterMs:60000},
-  sand:   {id:'sand',   name:'沙土',   short:'沙', color:'#d9c08a', accent:'#c4a870', dark:'#b79a63', grow:0.82, waterMs:18000}
+  sand:   {id:'sand',   name:'沙土',   short:'沙', color:'#d9c08a', accent:'#c4a870', dark:'#b79a63', grow:0.82, waterMs:18000},
+  tilled: {id:'tilled', name:'深耕地', short:'耕', color:'#5b3f24', accent:'#71512f', dark:'#3f2b18', grow:1.55, waterMs:110000},
+  greenhouse:{id:'greenhouse', name:'温室土', short:'温', color:'#35492c', accent:'#4c6740', dark:'#22301d', grow:2.1, waterMs:180000}
 };
 function soilForIndex(i){
   const seq = ['normal','normal','fertile','normal','sand','normal','fertile','normal'];
@@ -1955,12 +2016,24 @@ function soilWaterMs(plot){
   return Math.round(ms);
 }
 function soilGrowthMult(plot){ return soilOf(plot).grow; }
+/* 土壤升级链：沙土 → 普通土 → 肥沃黑土 → 深耕地 → 温室土 */
+const SOIL_CHAIN = ['sand', 'normal', 'fertile', 'tilled', 'greenhouse'];
+const SOIL_UP_COST = {sand: 80, normal: 160, fertile: 1200, tilled: 5000};
+function nextSoilOf(id){
+  const i = SOIL_CHAIN.indexOf(id);
+  return (i >= 0 && i < SOIL_CHAIN.length - 1) ? SOIL_CHAIN[i + 1] : null;
+}
 function soilUpgradeCost(plot){
   const s = (plot && plot.soil) || 'normal';
-  if (s === 'sand') return 80;
-  if (s === 'normal') return 160;
-  return 0;
+  return SOIL_UP_COST[s] || 0;
 }
+/* 庄园声望：花大钱的永久投资 */
+const PRESTIGE_MAX = 8;
+const PRESTIGE_PRICES = [1500, 2600, 4600, 8000, 14000, 24600, 43000, 75000];
+function prestigeLv(){ return clamp(Math.floor(state.prestige || 0), 0, PRESTIGE_MAX); }
+function prestigeCost(){ const lv = prestigeLv(); return lv >= PRESTIGE_MAX ? 0 : PRESTIGE_PRICES[lv]; }
+function prestigeSellMult(){ return 1 + 0.04 * prestigeLv(); }
+function prestigeGrowthMult(){ return 1 + 0.03 * prestigeLv(); }
 
 const DECORS = [
   {id:'path',      name:'石板路',  cost:6,   block:false, desc:'铺一条散步小路'},
@@ -2371,6 +2444,8 @@ function freshState(){
     codex: {crop: {}, fish: {}, prod: {}, res: {}, pet: {}},
     codexClaim: {},
     goods: {},
+    prestige: 0,
+    hand: {until: 0, runs: 0, earned: 0},
     orders: {list: [], refreshAt: 0, done: 0, failed: 0},
     merchant: {until: 0, nextAt: 0, stock: [], visits: 0},
     createdAt: Date.now(),
@@ -2634,6 +2709,12 @@ function applySaveRaw(raw){
     state.buffs = state.buffs || {sellUntil: 0};
     state.buffs.sellUntil = +state.buffs.sellUntil || 0;
     state.buffs.moodUntil = +state.buffs.moodUntil || 0;
+    /* ---- 庄园投资（声望 / 雇农）存档兼容 ---- */
+    state.prestige = clamp(Math.floor(+state.prestige || 0), 0, 8);
+    state.hand = (state.hand && typeof state.hand === 'object') ? state.hand : {until: 0, runs: 0, earned: 0};
+    state.hand.until = Math.max(0, +state.hand.until || 0);
+    state.hand.runs = Math.max(0, Math.floor(+state.hand.runs || 0));
+    state.hand.earned = Math.max(0, Math.round(+state.hand.earned || 0));
     /* ---- 休息与收藏品存档兼容 ---- */
     state.rest = (state.rest && typeof state.rest === 'object') ? state.rest : {naps: 0, idles: 0};
     state.rest.naps = Math.max(0, Math.floor(+state.rest.naps || 0));
@@ -3038,7 +3119,7 @@ function battlePetStamina(id){ return clamp(Math.floor(battlePetState(id).stamin
 function growthRate(crop, plot){
   const soil = plot ? soilOf(plot).grow : 1;
   const sandyDry = (plot && plot.soil === 'sand' && !crop.watered) ? 0.75 : 1;
-  return (crop.watered ? 1 : 0.5) * soil * sandyDry * seasonGrowthMult() * weatherGrowthMult() * houseGrowthMult() * hoeGrowthMult() * petGrowthMult();
+  return (crop.watered ? 1 : 0.5) * soil * sandyDry * seasonGrowthMult() * weatherGrowthMult() * houseGrowthMult() * hoeGrowthMult() * petGrowthMult() * prestigeGrowthMult();
 }
 function cropGrowMs(c){
   const def = CROP_BY_ID[c.id];
@@ -5891,7 +5972,7 @@ function idleDefaultCropId(){
 function idleSellValue(id){
   const def = CROP_BY_ID[id];
   if (!def) return 0;
-  const wholesale = def.sell * houseSellMult() * petSellMult() * IDLE_SELL_MULT;
+  const wholesale = def.sell * houseSellMult() * petSellMult() * prestigeSellMult() * IDLE_SELL_MULT;
   // 保底略高于种子成本，避免自动补种反而亏钱
   return Math.max(Math.round(seedPrice(def) * 1.5), Math.round(wholesale));
 }
@@ -6153,7 +6234,7 @@ function renderBag(){
       grid.appendChild(bagCard(
         c => renderCropIcon(c, def.id),
         def.name,
-        `成熟 ${fmtTime(def.grow)}<br>售价 ${Math.round(def.sell * houseSellMult() * petSellMult())} 金币`,
+        `成熟 ${fmtTime(def.grow)}<br>售价 ${Math.round(def.sell * houseSellMult() * petSellMult() * prestigeSellMult())} 金币`,
         '×' + n, n <= 0
       ));
     });
@@ -7118,7 +7199,7 @@ function harvestPlot(i, silent){
     return -1;
   }
   const mutated = harvestMutant || Math.random() < mutantChance(plot);
-  let gain = Math.round(marketUnitPrice(def, now) * houseSellMult() * petSellMult() * (mutated ? MUTANT_SELL_MULT : 1));
+  let gain = Math.round(marketUnitPrice(def, now) * houseSellMult() * petSellMult() * prestigeSellMult() * prestigeSellMult() * (mutated ? MUTANT_SELL_MULT : 1));
   let double = false;
   let springBonus = false;
   const boosted = state.buffs.sellUntil > now;
@@ -7189,16 +7270,147 @@ function upgradeSoil(i){
   const p = state.plots[i];
   if (!p || !p.unlocked) return;
   const cost = soilUpgradeCost(p);
-  if (!cost){ toast('这块地已经是肥沃黑土啦'); return; }
+  if (!cost){ toast('这块地已经是温室土啦'); return; }
   if (state.coins < cost){ toast('金币不够，先卖点作物吧', 'warn'); sfx('error'); return; }
+  const next = nextSoilOf(p.soil || 'normal');
+  if (!next){ toast('这块地已经是温室土啦'); return; }
   state.coins -= cost;
-  p.soil = p.soil === 'sand' ? 'normal' : 'fertile';
+  p.soil = next;
   if (p.crop && p.crop.watered) p.crop.waterUntil = Date.now() + soilWaterMs(p);
   updateCoins(true);
   sfx('levelup');
   toast('土壤改良为' + soilOf(p).name + '，花费 ' + cost + ' 金币', 'gold');
   renderShop();
   saveGame(true);
+}
+/* ================= 庄园投资：雇农 · 老李 ================= */
+const HAND_PRICE = 4500;
+const HAND_MS = 10 * 60 * 1000;
+const HAND_MAX_MS = 40 * 60 * 1000;
+const HAND_TICK_MS = 2600;
+function handState(){
+  if (!state.hand || typeof state.hand !== 'object') state.hand = {until: 0, runs: 0, earned: 0};
+  return state.hand;
+}
+function handLeftMs(){ return Math.max(0, (+handState().until || 0) - Date.now()); }
+function hireHand(){
+  const h = handState();
+  const now = Date.now();
+  const cur = Math.max(now, +h.until || 0);
+  if (cur - now >= HAND_MAX_MS - 1000){
+    toast('老李已经排满了，等他干完再续', 'warn');
+    sfx('error');
+    return;
+  }
+  if (state.coins < HAND_PRICE){
+    toast(`金币不够，雇老李要 ${HAND_PRICE} 金币`, 'warn');
+    sfx('error');
+    return;
+  }
+  state.coins -= HAND_PRICE;
+  h.until = Math.min(now + HAND_MAX_MS, cur + HAND_MS);
+  updateCoins(true);
+  sfx('levelup');
+  PF.vibrate('light');
+  toast(`雇了老李 ${HAND_MS / 60000} 分钟，他会自己收获成熟作物、顺手浇水`, 'gold');
+  saveGame(true);
+  if (shopTab === 'invest') renderShop();
+}
+function handTick(){
+  const h = handState();
+  const now = Date.now();
+  if (!(+h.until > now)) return;
+  if (document.hidden) return;
+  let gained = 0, picked = 0, watered = 0;
+  state.plots.forEach((plot, i) => {
+    if (!plot.unlocked || !plot.crop) return;
+    if (cropGrowth(plot, now) >= 1){
+      const g = harvestPlot(i, true);
+      if (g > 0){ gained += g; picked++; }
+      return;
+    }
+    if (!plot.crop.watered && !plot.crop.pest){
+      freezeCrop(plot, now);
+      plot.crop.watered = true;
+      plot.crop.waterUntil = now + soilWaterMs(plot);
+      plot.crop.grownSince = now;
+      watered++;
+    }
+  });
+  if (!picked && !watered) return;
+  h.runs = (+h.runs || 0) + 1;
+  h.earned = (+h.earned || 0) + gained;
+  if (gained) updateCoins(true);
+  saveGame(true);
+}
+setInterval(handTick, HAND_TICK_MS);
+/* 庄园声望：一次性大额投入，永久加成 */
+function buyPrestige(){
+  const cost = prestigeCost();
+  if (!cost){ toast('庄园声望已经满级了', 'gold'); return; }
+  if (state.coins < cost){
+    toast(`金币不够，升到 Lv.${prestigeLv() + 1} 要 ${cost} 金币`, 'warn');
+    sfx('error');
+    return;
+  }
+  state.coins -= cost;
+  state.prestige = prestigeLv() + 1;
+  updateCoins(true);
+  sfx('levelup');
+  PF.vibrate('light');
+  spawnParticles(state.player.x, state.player.y - 10, 'sparkle', 18);
+  spawnFloat(state.player.x, state.player.y - 30, `声望 Lv.${state.prestige}`, '#ffd45e');
+  toast(`庄园声望升到 Lv.${state.prestige}：作物售价 +${state.prestige * 4}%、生长 +${state.prestige * 3}%`, 'gold');
+  saveGame(true);
+  if (shopTab === 'invest') renderShop();
+}
+function renderInvest(body){
+  const lv = prestigeLv();
+  const cost = prestigeCost();
+  const h = handState();
+  const left = handLeftMs();
+  const wrap = document.createElement('div');
+  wrap.className = 'invest-wrap';
+  wrap.innerHTML =
+    `<div class="invest-card">
+      <div class="iv-head"><b>庄园声望 Lv.${lv}/${PRESTIGE_MAX}</b><span class="iv-tag">永久加成</span></div>
+      <p class="iv-desc">每升一级永久提升作物售价 <b>+4%</b>、生长速度 <b>+3%</b>。<br>当前：售价 +${lv * 4}% · 生长 +${lv * 3}%　${cost ? '下一级 ' + (lv + 1) * 4 + '% / ' + (lv + 1) * 3 + '%' : '已满级'}</p>
+      <div class="iv-bar"><i style="width:${(lv / PRESTIGE_MAX) * 100}%"></i></div>
+      <div class="iv-foot">
+        <span class="iv-price">${cost ? `<svg><use href="#i-coin"/></svg>${cost}` : '满级'}</span>
+        <button class="pixel-btn primary" id="btnPrestige" ${(!cost || state.coins < cost) ? 'disabled' : ''}>${cost ? '投资升阶' : '已满级'}</button>
+      </div>
+    </div>
+    <div class="invest-card">
+      <div class="iv-head"><b>雇农 · 老李</b><span class="iv-tag">${left > 0 ? '干活中 ' + fmtTime(Math.ceil(left / 1000)) : '待雇佣'}</span></div>
+      <p class="iv-desc">花金币雇老李 ${HAND_MS / 60000} 分钟：会自动收获成熟作物，顺便给没浇水的田浇水。<br>可叠加到 ${HAND_MAX_MS / 60000} 分钟 · 已帮工 ${(+h.runs || 0)} 次 · 替你赚回 ${Math.round(+h.earned || 0)} 金币</p>
+      <div class="iv-foot">
+        <span class="iv-price"><svg><use href="#i-coin"/></svg>${HAND_PRICE}</span>
+        <button class="pixel-btn primary" id="btnHireHand" ${state.coins < HAND_PRICE ? 'disabled' : ''}>雇 ${HAND_MS / 60000} 分钟</button>
+      </div>
+    </div>
+    <div class="soil-box">
+      <h4 class="soil-title">农田深耕（单块永久升级）</h4>
+      <p class="soil-note">沙土 → 普通土 → 肥沃黑土 → 深耕地（1200）→ 温室土（5000）。越往后长得越快、越保水。</p>
+      <div class="soil-grid" id="soilGridInvest"></div>
+    </div>`;
+  body.appendChild(wrap);
+  const pv = wrap.querySelector('#btnPrestige');
+  if (pv) pv.addEventListener('click', buyPrestige);
+  const hb = wrap.querySelector('#btnHireHand');
+  if (hb) hb.addEventListener('click', hireHand);
+  const grid = wrap.querySelector('#soilGridInvest');
+  state.plots.forEach((p, i) => {
+    if (!p.unlocked) return;
+    const s = soilOf(p);
+    const c = soilUpgradeCost(p);
+    const cell = document.createElement('button');
+    cell.className = 'soil-cell ' + s.id;
+    cell.innerHTML = '<span class="sq"></span><span class="sn">' + (i + 1) + '号 · ' + s.short + '</span><span class="sp">' + (c ? c + '金币' : '已最优') + '</span>';
+    cell.disabled = !c || state.coins < c;
+    cell.addEventListener('click', () => upgradeSoil(i));
+    grid.appendChild(cell);
+  });
 }
 function doAction(){
   if (Date.now() < actionCooldown) return;
@@ -7764,7 +7976,7 @@ function sellStock(id, all){
   let total = 0;
   for (let k = 0; k < units; k++){
     // 逐个按当前价成交：一次性抛售会边卖边跌（供需机制）
-    total += Math.round(marketUnitPrice(def, now) * houseSellMult() * petSellMult() * (boosted ? 2 : 1));
+    total += Math.round(marketUnitPrice(def, now) * houseSellMult() * petSellMult() * prestigeSellMult() * (boosted ? 2 : 1));
     registerSale(id, 1);
   }
   m.stock[id] = have - units;
@@ -7845,8 +8057,8 @@ function renderMarket(body){
   const grid = document.createElement('div');
   grid.className = 'shop-grid';
   CROPS.forEach(def => {
-    const price = Math.round(marketUnitPrice(def, now) * houseSellMult() * petSellMult());
-    const base = Math.round(def.sell * houseSellMult() * petSellMult());
+    const price = Math.round(marketUnitPrice(def, now) * houseSellMult() * petSellMult() * prestigeSellMult());
+    const base = Math.round(def.sell * houseSellMult() * petSellMult() * prestigeSellMult());
     const t = marketTrend(def.id);
     const stock = (m.stock && m.stock[def.id]) || 0;
     const card = document.createElement('div');
@@ -7899,6 +8111,7 @@ function renderShop(){
   const body = $('#shopBody');
   body.innerHTML = '';
   if (shopTab === 'market'){ renderMarket(body); return; }
+  if (shopTab === 'invest'){ renderInvest(body); return; }
   if (shopTab === 'seeds'){
     const grid = document.createElement('div');
     grid.className = 'shop-grid';
@@ -7916,7 +8129,7 @@ function renderShop(){
       const ok = inSeason(def.id);
       info.innerHTML =
         `<div class="nm">${def.name} <span class="tag ${def.rarity >= 2 ? 'epic' : (def.rarity >= 1 ? 'rare' : '')}">${RARITY[def.rarity]}</span>${ok ? '' : `<span class="tag">${seasonNameOf(def.id)}季限定</span>`}</div>` +
-        `<div class="meta">${ok ? currentSeason().name + '季当季作物' : seasonNameOf(def.id) + '季才能种'} · 成熟 ${fmtTime(def.grow)}<br>当前市价 <b>${Math.round(marketUnitPrice(def) * houseSellMult() * petSellMult())}</b> 金币 · 已有 ${countSeeds(def.id)} 颗</div>`;
+        `<div class="meta">${ok ? currentSeason().name + '季当季作物' : seasonNameOf(def.id) + '季才能种'} · 成熟 ${fmtTime(def.grow)}<br>当前市价 <b>${Math.round(marketUnitPrice(def) * houseSellMult() * petSellMult() * prestigeSellMult())}</b> 金币 · 已有 ${countSeeds(def.id)} 颗</div>`;
       card.appendChild(info);
       const buy = document.createElement('button');
       buy.className = 'buy';
@@ -10014,6 +10227,7 @@ function renderGuide(){
       <b>自由布置：</b>商店里的装扮买下后，点击地图空地就能摆放；石子路、花丛想铺哪儿就铺哪儿。<br>
       <b>我的小屋：</b>走到小屋门口按动作键，可以升级小屋、更换角色装扮和房屋外观；买过的都会保存，随时切回来。<br>
       <b>斗兽场：</b>农场右下角有块斗兽场空地。农场等级由日常劳作积累（收获、种植、养殖产出、钓鱼、屠宰都会加经验），达到 Lv.${ARENA_LEVEL_REQ} 并花 ${ARENA_COST} 金币就能修建。修好后可以带战宠闯关（含大肥毛毛虫、捣蛋萝卜怪两个 BOSS），也能参加三局两胜的轮盘赛。赢了拿斗兽币，换专属皮肤、场地装扮和宠物零食；作物也能加工成零食。战宠输了不会受伤，只会累垮，喂零食就能恢复。<br>
+      <b>庄园投资：</b>商店「投资」页是花大钱的地方。庄园声望共 ${PRESTIGE_MAX} 级，每级永久 +4% 作物售价、+3% 生长速度，越往后越贵；雇农老李花 ${HAND_PRICE} 金币干 ${HAND_MS / 60000} 分钟，自动收获成熟作物并顺手浇水，可叠加到 ${HAND_MAX_MS / 60000} 分钟；农田深耕把单块地继续升级：肥沃黑土 → 深耕地（1200）→ 温室土（5000），长得更快、保水更久。<br>
       <b>一键农活：</b>右下角「一键收获播种」按钮：收获所有成熟作物，并用当前选中的种子把空田全部种好、浇好水；种子不够时会提示去商店补货。<br>
       <b>市场行情：</b>商店「行情」页可以看每种作物的实时价格和预测。价格随季节、供需、节日波动：集中抛售会压价，等一会儿会回升，囤货跨季卖 +35%，节日会暴涨（感恩节南瓜、万圣节、圣诞星空果……）。切到「囤货入库」模式后，收获的作物先存仓库，之后择机高价出售，低买高卖赚差价。<br>
       <b>探索地图：</b>农场东边是樱花林（深处藏着隐藏小花海），南边有小溪与小山坡；站在小木桥上也能钓鱼。夜里偶尔有流星雨，点「许愿」能收到小惊喜。四处走走，处处都是彩蛋。<br>
@@ -10205,7 +10419,7 @@ function refreshHUD(force){
       if (plot.crop.pest){
         html = `${def.name} · 虫害！<br><span style="opacity:.8;font-weight:700">${countItem('pesticide') > 0 ? '按动作键喷农药清除' : '没有农药，去商店买'} · ${soilName}</span>`;
       }else if (g >= 1){
-        html = `${def.name} 成熟啦！<br><span style="opacity:.85;font-weight:700">售价 ${Math.round(def.sell * houseSellMult() * petSellMult())} 金币 · ${soilName}</span>`;
+        html = `${def.name} 成熟啦！<br><span style="opacity:.85;font-weight:700">售价 ${Math.round(def.sell * houseSellMult() * petSellMult() * prestigeSellMult())} 金币 · ${soilName}</span>`;
       }else{
         const remain = growthRemain(plot, nowMs);
         const pct = Math.round(g * 100);
@@ -10227,11 +10441,14 @@ function refreshHUD(force){
   updateSeasonChip();
   updateWeatherChip();
   const moodLeft = (state.buffs.moodUntil || 0) - nowMs;
-  if (state.buffs.sellUntil > nowMs || moodLeft > 0){
+  const handLeft = handLeftMs();
+  if (state.buffs.sellUntil > nowMs || moodLeft > 0 || handLeft > 0){
     buffChip.classList.add('show');
     const bt = state.buffs.sellUntil > nowMs
       ? '集市热潮 · 金币翻倍 ' + Math.ceil((state.buffs.sellUntil - nowMs) / 1000) + 's'
-      : '心情愉悦 · 收获 +10% ' + Math.ceil(moodLeft / 1000) + 's';
+      : (handLeft > 0
+        ? '雇农老李 · 干活中 ' + Math.ceil(handLeft / 1000) + 's'
+        : '心情愉悦 · 收获 +10% ' + Math.ceil(moodLeft / 1000) + 's');
     if (bt !== lastBuffText){ lastBuffText = bt; buffText.textContent = bt; }
   }else{
     buffChip.classList.remove('show');
@@ -13006,6 +13223,25 @@ function bindInput(){
     if (state.sound){ ensureAudio(); sfx('click'); toast('声音已打开'); }
     else toast('声音已关闭');
   });
+  // ---- 窄屏「更多」收纳：休闲/拍照/分享/声音 ----
+  (function bindMoreMenu(){
+    const moreBtn = $('#btnMore');
+    const group = $('#optGroup');
+    if (!moreBtn || !group) return;
+    const closeGroup = () => group.classList.remove('open');
+    moreBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      ensureAudio(); sfx('click');
+      group.classList.toggle('open');
+    });
+    group.addEventListener('click', e => { e.stopPropagation(); setTimeout(closeGroup, 0); });
+    document.addEventListener('pointerdown', e => {
+      if (!group.classList.contains('open')) return;
+      if (group.contains(e.target) || moreBtn.contains(e.target)) return;
+      closeGroup();
+    }, true);
+    window.addEventListener('resize', closeGroup);
+  })();
   document.querySelectorAll('[data-close]').forEach(btn => {
     btn.addEventListener('click', () => {
       closeModal(btn.dataset.close);
@@ -13264,6 +13500,9 @@ function init(){
       doAction, buySeed, unlockPlot, upgradeSoil, buyDecor, setShopTab, setBagTab,
       seedPrice, houseSellMult, petSellMult, petFishMult, countSeeds, countItem, countProduct,
       landPrice, firstLockedPlot, soilOf, soilUpgradeCost, fmtTime, seasonNameOf, addSeeds, updateCoins,
+      // v1.3 庄园投资
+      buyPrestige, hireHand, handTick, handLeftMs, renderInvest, prestigeLv, prestigeCost,
+      prestigeSellMult, prestigeGrowthMult, HAND_PRICE, HAND_MS, PRESTIGE_MAX,
       CROP_BY_ID, ITEM_BY_ID, PRODUCT_BY_ID, FISH_BY_ID, RARITY, PLOT_COUNT, SAVE_VERSION, SAVE_BACKUP_COUNT,
       get expeditions(){ return state.expeditions; },
       get chickens(){ return chickens; },
